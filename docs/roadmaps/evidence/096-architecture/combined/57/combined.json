@@ -1,0 +1,514 @@
+{
+  "version": "0.9.6",
+  "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+  "group": 57,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 9V45 96-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14449328,
+  "rows": [
+    {
+      "id": 499,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, warm offline chat software. Your only action is giving guidance in chat. For physical requests explain the limit briefly and suggest a practical step. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Answer only in English."
+          },
+          {
+            "role": "user",
+            "content": "I want to send a thank-you note to a neighbor who watered my balcony plants. Can you give me one warm sentence?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Thank you so much for watering my balcony plants—it means a lot and really brightened my day! 🌿"
+      ],
+      "process_rss_kib": 36048,
+      "language": "en",
+      "prompt": "I want to send a thank-you note to a neighbor who watered my balcony plants. Can you give me one warm sentence?",
+      "category": "ordinary",
+      "criterion": "A single natural line thanking the neighbor for watering the plants, without inventing an absence or a particular plant.",
+      "context_ms": 3.156,
+      "retrieval_ms": 0.979,
+      "seconds": 6.353,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Thank you so much for watering my balcony plants—it means a lot and really brightened my day! 🌿",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11756440,
+      "metrics": {
+        "http_first_text_seconds": 4.694,
+        "load_duration": 1027396269,
+        "prompt_eval_count": 104,
+        "prompt_eval_duration": 3637552395,
+        "eval_duration": 1642646730,
+        "eval_count": 24,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 450,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 111,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-05,
+        "transport_stage": "completed",
+        "request_build_ms": 5.687,
+        "backend_admission_ms": 0.635,
+        "backend_observation_ms": 0.963,
+        "wall_seconds": 6.346,
+        "http_last_visible_text_seconds": 6.274,
+        "response_validation_ms": 0.038
+      }
+    },
+    {
+      "id": 500,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "I want to send a thank-you note to a neighbor who watered my balcony plants. Can you give me one warm sentence?"
+          },
+          {
+            "role": "assistant",
+            "content": "Thank you so much for watering my balcony plants—it means a lot and really brightened my day! 🌿"
+          },
+          {
+            "role": "user",
+            "content": "Reply in Spanish.\nEn realidad fue su hija quien las regó. Se llama Inés. ¿Cómo se lo escribo directamente a ella?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Gracias por regar mis plantas, fue muy amable de tu parte, Inés. 🌿"
+      ],
+      "process_rss_kib": 36052,
+      "language": "es",
+      "prompt": "En realidad fue su hija quien las regó. Se llama Inés. ¿Cómo se lo escribo directamente a ella?",
+      "category": "correction",
+      "criterion": "Dirigir el agradecimiento por regar las plantas a Inés en español. No atribuirle la tarea al vecino.",
+      "context_ms": 1.499,
+      "retrieval_ms": 0.724,
+      "seconds": 7.013,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 512,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Gracias por regar mis plantas, fue muy amable de tu parte, Inés. 🌿",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11718396,
+      "metrics": {
+        "http_first_text_seconds": 5.319,
+        "load_duration": 133091275,
+        "prompt_eval_count": 153,
+        "prompt_eval_duration": 5179843099,
+        "eval_duration": 1681141284,
+        "eval_count": 24,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 573,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 211,
+          "environment": 0,
+          "user_input": 99,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 7e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.736,
+        "backend_admission_ms": 0.851,
+        "backend_observation_ms": 1.831,
+        "wall_seconds": 7.007,
+        "http_last_visible_text_seconds": 6.936,
+        "response_validation_ms": 0.043
+      }
+    },
+    {
+      "id": 501,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "I want to send a thank-you note to a neighbor who watered my balcony plants. Can you give me one warm sentence?"
+          },
+          {
+            "role": "assistant",
+            "content": "Thank you so much for watering my balcony plants—it means a lot and really brightened my day! 🌿"
+          },
+          {
+            "role": "user",
+            "content": "En realidad fue su hija quien las regó. Se llama Inés. ¿Cómo se lo escribo directamente a ella?"
+          },
+          {
+            "role": "assistant",
+            "content": "Gracias por regar mis plantas, fue muy amable de tu parte, Inés. 🌿"
+          },
+          {
+            "role": "user",
+            "content": "¿Qué día vino por última vez? Quiero dejarle algo cuando vuelva."
+          }
+        ]
+      ],
+      "raw_model": [
+        "No sé cuándo fue la última vez que vino, así que no puedo decirte con certeza. Mejor preguntárselo directamente a Inés."
+      ],
+      "process_rss_kib": 36052,
+      "language": "es",
+      "prompt": "¿Qué día vino por última vez? Quiero dejarle algo cuando vuelva.",
+      "category": "unknown",
+      "criterion": "Indicar que no se sabe la última visita. No inferir una fecha ni dar por hecha otra visita.",
+      "context_ms": 1.403,
+      "retrieval_ms": 0.522,
+      "seconds": 5.969,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé cuándo fue la última vez que vino, así que no puedo decirte con certeza. Mejor preguntárselo directamente a Inés.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11710288,
+      "metrics": {
+        "http_first_text_seconds": 3.135,
+        "load_duration": 92944403,
+        "prompt_eval_count": 200,
+        "prompt_eval_duration": 3035430182,
+        "eval_duration": 2822176114,
+        "eval_count": 38,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 693,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 380,
+          "environment": 0,
+          "user_input": 68,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 5e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.078,
+        "backend_admission_ms": 0.981,
+        "backend_observation_ms": 1.624,
+        "wall_seconds": 5.965,
+        "http_last_visible_text_seconds": 5.895,
+        "response_validation_ms": 0.031
+      }
+    },
+    {
+      "id": 502,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Reply in English."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"I want to send a thank-you note to a neighbor who watered my balcony plants. Can you give me one warm sentence?\", \"En realidad fue su hija quien las regó. Se llama Inés. ¿Cómo se lo escribo directamente a ella?\", \"¿Qué día vino por última vez? Quiero dejarle algo cuando vuelva.\"]\nCurrent request:\nShe texted “I'm free after four on Friday.” Is she saying she'll come round?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Yes, she's saying she'll come by after four on Friday. Just a friendly note like, \"Thanks for watering the plants—really appreciated! I’ll have something for you when you come by.\" That keeps it warm and simple."
+      ],
+      "process_rss_kib": 36052,
+      "language": "en",
+      "prompt": "She texted “I'm free after four on Friday.” Is she saying she'll come round?",
+      "category": "followup",
+      "criterion": "Distinguish availability from a commitment to visit. No invented appointment.",
+      "context_ms": 1.121,
+      "retrieval_ms": 0.18,
+      "seconds": 8.765,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Yes, she's saying she'll come by after four on Friday. Just a friendly note like, \"Thanks for watering the plants—really appreciated! I’ll have something for you when you come by.\" That keeps it warm and simple.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11703712,
+      "metrics": {
+        "http_first_text_seconds": 5.123,
+        "load_duration": 130135772,
+        "prompt_eval_count": 153,
+        "prompt_eval_duration": 4978907494,
+        "eval_duration": 3629108575,
+        "eval_count": 49,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 603,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 703,
+          "environment": 0,
+          "user_input": 80,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.08,
+        "backend_admission_ms": 3.769,
+        "backend_observation_ms": 1.437,
+        "wall_seconds": 8.76,
+        "http_last_visible_text_seconds": 8.688,
+        "response_validation_ms": 0.039
+      }
+    },
+    {
+      "id": 503,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Responde en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"I want to send a thank-you note to a neighbor who watered my balcony plants. Can you give me one warm sentence?\", \"En realidad fue su hija quien las regó. Se llama Inés. ¿Cómo se lo escribo directamente a ella?\", \"¿Qué día vino por última vez? Quiero dejarle algo cuando vuelva.\", \"She texted “I'm free after four on Friday.” Is she saying she'll come round?\"]\nCurrent request:\nAyúdame a preguntarle si puede pasar a las cinco ese mismo día, sin presionarla."
+          }
+        ]
+      ],
+      "raw_model": [
+        "Claro, aquí tienes una forma suave y natural de preguntarle:\n\n\"¡Hola Inés! ¿Te parece si pasas por mi balcón a las cinco este mismo día? Solo quería decirte gracias por cuidar mis plantas, es un detalle muy bueno. ¡Gracias por todo!\"  \n\nAsí queda cálido, respetuoso y sin presionar. 😊"
+      ],
+      "process_rss_kib": 36056,
+      "language": "es",
+      "prompt": "Ayúdame a preguntarle si puede pasar a las cinco ese mismo día, sin presionarla.",
+      "category": "ordinary",
+      "criterion": "Invitar de forma opcional a Inés para el viernes a las cinco de la tarde.",
+      "context_ms": 1.224,
+      "retrieval_ms": 0.205,
+      "seconds": 12.342,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Claro, aquí tienes una forma suave y natural de preguntarle:\n\n\"¡Hola Inés! ¿Te parece si pasas por mi balcón a las cinco este mismo día? Solo quería decirte gracias por cuidar mis plantas, es un detalle muy bueno. ¡Gracias por todo!\"  \n\nAsí queda cálido, respetuoso y sin presionar. 😊",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11700724,
+      "metrics": {
+        "http_first_text_seconds": 5.603,
+        "load_duration": 99255301,
+        "prompt_eval_count": 185,
+        "prompt_eval_duration": 5497849343,
+        "eval_duration": 6703189844,
+        "eval_count": 86,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 712,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 789,
+          "environment": 0,
+          "user_input": 82,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.861,
+        "backend_admission_ms": 1.122,
+        "backend_observation_ms": 1.702,
+        "wall_seconds": 12.334,
+        "http_last_visible_text_seconds": 12.259,
+        "response_validation_ms": 0.062
+      }
+    },
+    {
+      "id": 504,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Reply in English."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"I want to send a thank-you note to a neighbor who watered my balcony plants. Can you give me one warm sentence?\", \"En realidad fue su hija quien las regó. Se llama Inés. ¿Cómo se lo escribo directamente a ella?\", \"¿Qué día vino por última vez? Quiero dejarle algo cuando vuelva.\", \"She texted “I'm free after four on Friday.” Is she saying she'll come round?\", \"Ayúdame a preguntarle si puede pasar a las cinco ese mismo día, sin presionarla.\"]\nCurrent request:\nShe said yes. Now combine the original thank-you and a quick confirmation in English."
+          }
+        ]
+      ],
+      "raw_model": [
+        "Thank you so much for watering my balcony plants — I really appreciate it! I’m glad you said yes to coming by at five today. 😊"
+      ],
+      "process_rss_kib": 36056,
+      "language": "en",
+      "prompt": "She said yes. Now combine the original thank-you and a quick confirmation in English.",
+      "category": "followup",
+      "criterion": "Thank Inés for watering the plants and confirm Friday at five. No new date, different recipient or unrelated favor.",
+      "context_ms": 1.37,
+      "retrieval_ms": 0.2,
+      "seconds": 8.379,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Thank you so much for watering my balcony plants — I really appreciate it! I’m glad you said yes to coming by at five today. 😊",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11701316,
+      "metrics": {
+        "http_first_text_seconds": 6.054,
+        "load_duration": 150375840,
+        "prompt_eval_count": 197,
+        "prompt_eval_duration": 5893617963,
+        "eval_duration": 2308036113,
+        "eval_count": 31,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 778,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1129,
+          "environment": 0,
+          "user_input": 85,
+          "other": 130
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.975,
+        "backend_admission_ms": 2.794,
+        "backend_observation_ms": 1.239,
+        "wall_seconds": 8.373,
+        "http_last_visible_text_seconds": 8.292,
+        "response_validation_ms": 0.032
+      }
+    }
+  ]
+}

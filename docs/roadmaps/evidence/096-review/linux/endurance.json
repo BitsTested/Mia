@@ -1,0 +1,918 @@
+[
+  {
+    "index": 1,
+    "prompt": "I like quiet places.",
+    "language": "en",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 15.59,
+    "answer": "That's a great preference—quiet places often feel more peaceful and help the mind relax. Places like forests, libraries, or empty parks can be especially soothing.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "63",
+        "0",
+        "63"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 1,
+    "peak_app_kib": 28360,
+    "container_current": 8180314112,
+    "history": 1,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 243,
+      "prompt_eval_count": 63,
+      "prompt_eval_duration": 6546510178,
+      "eval_count": 33,
+      "eval_duration": 4889535491,
+      "http_first_text_seconds": 10.664,
+      "engine_gate_wait_seconds": 5e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 2,
+    "prompt": "Could you help me choose a color for a poster about a music festival?",
+    "language": "en",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 14.9147,
+    "answer": "Sure! For a music festival poster, try vibrant colors like electric blue, neon green, or bold orange—they convey energy and excitement. If you want something more relaxed, soft pastels like mint or lavender could work well. Let me know the vibe you're going for, and I can refine it further.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "120",
+        "95",
+        "25"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8214802432,
+    "history": 2,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 477,
+      "prompt_eval_count": 120,
+      "prompt_eval_duration": 2549998181,
+      "eval_count": 63,
+      "eval_duration": 12032743112,
+      "http_first_text_seconds": 2.825,
+      "engine_gate_wait_seconds": 5e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 3,
+    "prompt": "What are the opening hours of the festival?",
+    "language": "en",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 10.7264,
+    "answer": "I don’t have access to specific festival schedules or opening hours. You might check the official festival website or contact organizers directly for accurate timing. Let me know if you'd like help finding that info!",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "201",
+        "182",
+        "19"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8218714112,
+    "history": 3,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 813,
+      "prompt_eval_count": 201,
+      "prompt_eval_duration": 2162263066,
+      "eval_count": 41,
+      "eval_duration": 8300812175,
+      "http_first_text_seconds": 2.387,
+      "engine_gate_wait_seconds": 4e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 4,
+    "prompt": "The organizers just set opening at noon and closing at 5 pm. How long will it run?",
+    "language": "en",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 38.0952,
+    "answer": "I don’t have access to real-time updates or specific festival schedules. You might check the official festival website or contact organizers directly for the most accurate information.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "325",
+        "47",
+        "278"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8249896960,
+    "history": 4,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 1513,
+      "prompt_eval_count": 325,
+      "prompt_eval_duration": 31026716131,
+      "eval_count": 32,
+      "eval_duration": 6834463931,
+      "http_first_text_seconds": 31.281,
+      "engine_gate_wait_seconds": 6e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 5,
+    "prompt": "Perdón, la hora de cierre cambia a las cuatro de la tarde. ¿Cuántas horas durará ahora?",
+    "language": "es",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 24.3546,
+    "answer": "Perdón, la hora de cierre cambia a las cuatro de la tarde. ¿Cuántas horas durará ahora?  \n\nAbre a las 12 del día y cierra a las 4 de la tarde, así que durará 4 horas.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "145",
+        "12",
+        "133"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8240308224,
+    "history": 5,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 598,
+      "prompt_eval_count": 145,
+      "prompt_eval_duration": 13862516086,
+      "eval_count": 57,
+      "eval_duration": 10255448094,
+      "http_first_text_seconds": 14.084,
+      "engine_gate_wait_seconds": 4e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 6,
+    "prompt": "¿Sabes cuánto cuesta la entrada?",
+    "language": "es",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 39.7856,
+    "answer": "No tengo información sobre el costo de la entrada al festival. Te recomiendo que revises el sitio oficial o contactes directamente a los organizadores para obtener los detalles más precisos.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "345",
+        "12",
+        "333"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8254439424,
+    "history": 6,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 1474,
+      "prompt_eval_count": 345,
+      "prompt_eval_duration": 33491423381,
+      "eval_count": 39,
+      "eval_duration": 5961822022,
+      "http_first_text_seconds": 33.85,
+      "engine_gate_wait_seconds": 6e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 7,
+    "prompt": "El precio final es de siete euros por persona. ¿Cuánto pagan tres personas?",
+    "language": "es",
+    "power_fixture_ac": true,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 33.3836,
+    "answer": "El precio final es de siete euros por persona. Tres personas pagarán 21 euros en total.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "324",
+        "53",
+        "271"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8224559104,
+    "history": 7,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 1333,
+      "prompt_eval_count": 324,
+      "prompt_eval_duration": 28765369061,
+      "eval_count": 24,
+      "eval_duration": 4365318194,
+      "http_first_text_seconds": 29.02,
+      "engine_gate_wait_seconds": 8e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 8,
+    "prompt": "New topic, why do metal stairs feel colder than wooden stairs indoors?",
+    "language": "en",
+    "power_fixture_ac": true,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 10.9025,
+    "answer": "Metal stairs feel colder than wooden stairs indoors because metal conducts heat away from your feet more quickly than wood. This creates a stronger sensation of cold, even though both surfaces are at the same temperature.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "72",
+        "43",
+        "29"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8224186368,
+    "history": 8,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 293,
+      "prompt_eval_count": 72,
+      "prompt_eval_duration": 3163368711,
+      "eval_count": 40,
+      "eval_duration": 7470386498,
+      "http_first_text_seconds": 3.429,
+      "engine_gate_wait_seconds": 3e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 9,
+    "prompt": "Do you actually know which set of stairs is cooler in my building?",
+    "language": "en",
+    "power_fixture_ac": true,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 8.1751,
+    "answer": "I don’t have access to your building’s specific details or real-time data. I can’t determine which set of stairs is cooler in your building.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "135",
+        "111",
+        "24"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8231542784,
+    "history": 9,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 580,
+      "prompt_eval_count": 135,
+      "prompt_eval_duration": 2654163279,
+      "eval_count": 31,
+      "eval_duration": 5266067134,
+      "http_first_text_seconds": 2.889,
+      "engine_gate_wait_seconds": 6e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 10,
+    "prompt": "I measured the metal at 20 degrees and the wood at 18, both Celsius. Which is warmer?",
+    "language": "en",
+    "power_fixture_ac": true,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 9.3999,
+    "answer": "The wood is warmer because 18°C is higher than 20°C. So, the wooden stairs are actually warmer in temperature.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "199",
+        "165",
+        "34"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8229920768,
+    "history": 10,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 811,
+      "prompt_eval_count": 199,
+      "prompt_eval_duration": 4077929664,
+      "eval_count": 29,
+      "eval_duration": 5061708466,
+      "http_first_text_seconds": 4.268,
+      "engine_gate_wait_seconds": 4e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 11,
+    "prompt": "¿Y cuál se podría sentir más fría al tacto?",
+    "language": "es",
+    "power_fixture_ac": true,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 36.9672,
+    "answer": "El metal se sentiría más frío al tacto porque conduce el calor más rápido que el wood, aunque ambas escaleras estén a la misma temperatura.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "310",
+        "43",
+        "267"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8225210368,
+    "history": 11,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 1393,
+      "prompt_eval_count": 310,
+      "prompt_eval_duration": 30128287176,
+      "eval_count": 35,
+      "eval_duration": 6612491488,
+      "http_first_text_seconds": 30.371,
+      "engine_gate_wait_seconds": 4e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 12,
+    "prompt": "Otro tema, ¿por qué algunas frutas se oscurecen después de cortarlas?",
+    "language": "es",
+    "power_fixture_ac": true,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 16.135,
+    "answer": "Cuando se cortan las frutas, sus células se dañan y se liberan enzimas que reaccionan con el oxígeno del aire. Esta reacción hace que la fruta se oscurezca, como en el caso de la manzana o la banana.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "83",
+        "52",
+        "31"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8226308096,
+    "history": 12,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 317,
+      "prompt_eval_count": 83,
+      "prompt_eval_duration": 4114268907,
+      "eval_count": 64,
+      "eval_duration": 11763650271,
+      "http_first_text_seconds": 4.403,
+      "engine_gate_wait_seconds": 5e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 13,
+    "prompt": "Solo tengo un frasco limpio y una nevera. ¿Cómo puedo conservar una pera cortada hasta la cena?",
+    "language": "es",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 18.5992,
+    "answer": "Pon la pera cortada en el frasco, cierra bien la tapa y métela en la nevera. Aunque no hay mucho, el frasco ayuda a reducir el contacto con el aire, lo que ralentiza la oxidación.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "182",
+        "146",
+        "36"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8577318912,
+    "history": 13,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 617,
+      "prompt_eval_count": 182,
+      "prompt_eval_duration": 4238136659,
+      "eval_count": 55,
+      "eval_duration": 14065145460,
+      "http_first_text_seconds": 4.487,
+      "engine_gate_wait_seconds": 6e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 14,
+    "prompt": "If I lend the jar to my neighbor, which of my two resources is still available?",
+    "language": "en",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 27.1328,
+    "answer": "The jar is still available because you lent it to your neighbor, not used it. The fridge is still available because you didn’t use it.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "263",
+        "43",
+        "220"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8569733120,
+    "history": 14,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 873,
+      "prompt_eval_count": 263,
+      "prompt_eval_duration": 21434178546,
+      "eval_count": 30,
+      "eval_duration": 5475881431,
+      "http_first_text_seconds": 21.63,
+      "engine_gate_wait_seconds": 5e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 15,
+    "prompt": "What did my neighbor cook for lunch yesterday?",
+    "language": "en",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 39.6429,
+    "answer": "I don't know what your neighbor cooked for lunch yesterday. That information isn't in the reference data or any of our previous conversations.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "361",
+        "47",
+        "314"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8556085248,
+    "history": 15,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 1437,
+      "prompt_eval_count": 361,
+      "prompt_eval_duration": 33865200164,
+      "eval_count": 28,
+      "eval_duration": 5432515953,
+      "http_first_text_seconds": 34.207,
+      "engine_gate_wait_seconds": 6e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 16,
+    "prompt": "The neighbor served soup to nine people from three equally sized tables. How many people per table if they were seated evenly?",
+    "language": "en",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 34.436,
+    "answer": "The neighbor served soup to nine people seated at three equally sized tables. So, 9 people ÷ 3 tables = 3 people per table.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "310",
+        "48",
+        "262"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8543498240,
+    "history": 16,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 1329,
+      "prompt_eval_count": 310,
+      "prompt_eval_duration": 27910611767,
+      "eval_count": 32,
+      "eval_duration": 6213791554,
+      "http_first_text_seconds": 28.204,
+      "engine_gate_wait_seconds": 5e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 17,
+    "prompt": "¿Conoces el nombre de ese vecino?",
+    "language": "es",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 32.3753,
+    "answer": "No conozco el nombre de tu vecino. Ese detalle no está en los datos que tengo.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "296",
+        "43",
+        "253"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8528752640,
+    "history": 17,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 1332,
+      "prompt_eval_count": 296,
+      "prompt_eval_duration": 27713469289,
+      "eval_count": 23,
+      "eval_duration": 4403028061,
+      "http_first_text_seconds": 27.947,
+      "engine_gate_wait_seconds": 6e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 18,
+    "prompt": "Cambiando de tema, ¿por qué las aves se acomodan las plumas con el pico?",
+    "language": "es",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 18.5748,
+    "answer": "Las aves se acomodan las plumas con el pico para mantenerse limpias, aerodinámicas y protegidas, especialmente después de volar o al estar expuestas a elementos como el viento o la lluvia. Esto les ayuda a regular su temperatura y a prevenir que las plumas se enreden o se dañen.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "88",
+        "52",
+        "36"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8532668416,
+    "history": 18,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 319,
+      "prompt_eval_count": 88,
+      "prompt_eval_duration": 3806307741,
+      "eval_count": 80,
+      "eval_duration": 14531437276,
+      "http_first_text_seconds": 4.001,
+      "engine_gate_wait_seconds": 5e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 19,
+    "prompt": "Why might that matter when it rains?",
+    "language": "en",
+    "power_fixture_ac": false,
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 29.8801,
+    "answer": "When it rains, wet feathers can lose their insulating properties, making birds more vulnerable to cold. By adjusting their feathers with their beaks, birds keep their plumage dry and maintain body heat, which is essential for survival in wet conditions.",
+    "calls": 1,
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "184",
+        "43",
+        "141"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8552804352,
+    "history": 19,
+    "metrics": {
+      "route_reason": "dialogue",
+      "prompt_content_bytes": 633,
+      "prompt_eval_count": 184,
+      "prompt_eval_duration": 17947489210,
+      "eval_count": 50,
+      "eval_duration": 11560909230,
+      "http_first_text_seconds": 18.256,
+      "engine_gate_wait_seconds": 5e-06,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "index": 20,
+    "prompt": "Do you remember the full name I gave you?",
+    "language": "en",
+    "power_fixture_ac": false,
+    "seconds": 0.002,
+    "answer": "You told me your name is Izzy S. Jones.",
+    "calls": 0,
+    "outcome": "ok",
+    "cache": [],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "started": 0,
+    "peak_app_kib": 28360,
+    "container_current": 8552763392,
+    "history": 19,
+    "metrics": {}
+  }
+]

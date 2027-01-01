@@ -1,0 +1,13 @@
+Unchanged application. Hosted Linux. Synthetic display backend under private Xvfb 1440x900.
+9273ae045e030fe399b2fde3ff259a60615c122f
+python -m unittest discover -s tests
+Ran 1100 tests in 25.119s
+OK (skipped=1)
+node tests/core.test.js and python evaluate_desktop.py exited 0. See adjacent logs.
+6bb7220fbb4955869b0ba6845c63211a9d5d5348
+python -m unittest qa.selection.test_lab qa.qualification.test_placement
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.241s
+
+OK

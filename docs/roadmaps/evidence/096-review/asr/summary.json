@@ -1,0 +1,345 @@
+{
+  "source": {
+    "prior": "97591fb9c0b33de15be931a58b793ac51ef97ff1",
+    "candidate": "6aaf4e8b6c216154de456515f7750bfd39435842"
+  },
+  "summary": {
+    "previous_speech": {
+      "prior": {
+        "n": 54,
+        "literal_exact": 21,
+        "blocked": [],
+        "errors": 107,
+        "words": 268,
+        "recording_to_review_or_rejection_ms": {
+          "median": 1963.4,
+          "p95": 4839.51,
+          "maximum": 5632.02,
+          "above_5000": 2
+        }
+      },
+      "candidate": {
+        "n": 54,
+        "literal_exact": 25,
+        "blocked": [
+          1,
+          2,
+          8,
+          21,
+          23
+        ],
+        "errors": 88,
+        "words": 268,
+        "recording_to_review_or_rejection_ms": {
+          "median": 1906.14,
+          "p95": 5963.79,
+          "maximum": 6533.59,
+          "above_5000": 8
+        }
+      }
+    },
+    "previous_mixed": {
+      "prior": {
+        "n": 7,
+        "literal_exact": 1,
+        "blocked": [],
+        "errors": 18,
+        "words": 39,
+        "recording_to_review_or_rejection_ms": {
+          "median": 2847.67,
+          "p95": 3398.98,
+          "maximum": 3398.98,
+          "above_5000": 0
+        }
+      },
+      "candidate": {
+        "n": 7,
+        "literal_exact": 4,
+        "blocked": [],
+        "errors": 9,
+        "words": 39,
+        "recording_to_review_or_rejection_ms": {
+          "median": 5693.04,
+          "p95": 6533.59,
+          "maximum": 6533.59,
+          "above_5000": 6
+        }
+      }
+    },
+    "native_read": {
+      "prior": {
+        "n": 7,
+        "literal_exact": 4,
+        "blocked": [],
+        "errors": 6,
+        "words": 67,
+        "recording_to_review_or_rejection_ms": {
+          "median": 1777.43,
+          "p95": 2046.88,
+          "maximum": 2046.88,
+          "above_5000": 0
+        }
+      },
+      "candidate": {
+        "n": 7,
+        "literal_exact": 4,
+        "blocked": [],
+        "errors": 6,
+        "words": 67,
+        "recording_to_review_or_rejection_ms": {
+          "median": 1521.98,
+          "p95": 1905.13,
+          "maximum": 1905.13,
+          "above_5000": 0
+        }
+      }
+    },
+    "held_out_speech": {
+      "prior": {
+        "n": 14,
+        "literal_exact": 4,
+        "blocked": [],
+        "errors": 19,
+        "words": 66,
+        "recording_to_review_or_rejection_ms": {
+          "median": 3165.16,
+          "p95": 4728.6,
+          "maximum": 4728.6,
+          "above_5000": 0
+        }
+      },
+      "candidate": {
+        "n": 14,
+        "literal_exact": 4,
+        "blocked": [],
+        "errors": 19,
+        "words": 66,
+        "recording_to_review_or_rejection_ms": {
+          "median": 3013.93,
+          "p95": 8220.26,
+          "maximum": 8220.26,
+          "above_5000": 3
+        }
+      }
+    },
+    "held_out_mixed": {
+      "prior": {
+        "n": 2,
+        "literal_exact": 0,
+        "blocked": [],
+        "errors": 5,
+        "words": 10,
+        "recording_to_review_or_rejection_ms": {
+          "median": 2982.74,
+          "p95": 3183.8,
+          "maximum": 3183.8,
+          "above_5000": 0
+        }
+      },
+      "candidate": {
+        "n": 2,
+        "literal_exact": 0,
+        "blocked": [],
+        "errors": 5,
+        "words": 10,
+        "recording_to_review_or_rejection_ms": {
+          "median": 7298.58,
+          "p95": 8220.26,
+          "maximum": 8220.26,
+          "above_5000": 2
+        }
+      }
+    },
+    "held_out_noisy_speech": {
+      "prior": {
+        "n": 4,
+        "literal_exact": 1,
+        "blocked": [],
+        "errors": 4,
+        "words": 17,
+        "recording_to_review_or_rejection_ms": {
+          "median": 2724.17,
+          "p95": 3092.59,
+          "maximum": 3092.59,
+          "above_5000": 0
+        }
+      },
+      "candidate": {
+        "n": 4,
+        "literal_exact": 1,
+        "blocked": [],
+        "errors": 4,
+        "words": 17,
+        "recording_to_review_or_rejection_ms": {
+          "median": 3073.98,
+          "p95": 5306.33,
+          "maximum": 5306.33,
+          "above_5000": 1
+        }
+      }
+    },
+    "all_speech": {
+      "prior": {
+        "n": 68,
+        "literal_exact": 25,
+        "blocked": [],
+        "errors": 126,
+        "words": 334,
+        "recording_to_review_or_rejection_ms": {
+          "median": 2497.99,
+          "p95": 4728.6,
+          "maximum": 5632.02,
+          "above_5000": 2
+        }
+      },
+      "candidate": {
+        "n": 68,
+        "literal_exact": 29,
+        "blocked": [
+          1,
+          2,
+          8,
+          21,
+          23
+        ],
+        "errors": 107,
+        "words": 334,
+        "recording_to_review_or_rejection_ms": {
+          "median": 2592.26,
+          "p95": 6189.66,
+          "maximum": 8220.26,
+          "above_5000": 11
+        }
+      }
+    },
+    "non_speech": {
+      "prior": {
+        "n": 4,
+        "literal_exact": 4,
+        "blocked": [
+          68,
+          69,
+          70,
+          71
+        ],
+        "errors": 0,
+        "words": 0,
+        "recording_to_review_or_rejection_ms": {
+          "median": 2289.69,
+          "p95": 2449.79,
+          "maximum": 2449.79,
+          "above_5000": 0
+        }
+      },
+      "candidate": {
+        "n": 4,
+        "literal_exact": 4,
+        "blocked": [
+          68,
+          69,
+          70,
+          71
+        ],
+        "errors": 0,
+        "words": 0,
+        "recording_to_review_or_rejection_ms": {
+          "median": 2058.22,
+          "p95": 2713.75,
+          "maximum": 2713.75,
+          "above_5000": 0
+        }
+      }
+    }
+  },
+  "changed": [
+    {
+      "id": 1,
+      "reference": "Voy para allá.",
+      "prior": "Boy, pal, I love you!",
+      "candidate": "",
+      "blocked": "Speech was too uncertain. Please repeat or select English/Spanish in Settings.",
+      "edits_delta": -2
+    },
+    {
+      "id": 2,
+      "reference": "Sí, de una.",
+      "prior": "C, B, N, R.",
+      "candidate": "",
+      "blocked": "Speech was too uncertain. Please repeat or select English/Spanish in Settings.",
+      "edits_delta": -1
+    },
+    {
+      "id": 5,
+      "reference": "My name is April.",
+      "prior": "My name is A. Pro",
+      "candidate": "My name is April",
+      "blocked": null,
+      "edits_delta": -2
+    },
+    {
+      "id": 8,
+      "reference": "Todavía no.",
+      "prior": "So now we are all",
+      "candidate": "",
+      "blocked": "Speech was too uncertain. Please repeat or select English/Spanish in Settings.",
+      "edits_delta": -3
+    },
+    {
+      "id": 18,
+      "reference": "Do not buy thirteen boxes.",
+      "prior": "2 out by 13 boxes",
+      "candidate": "Do not buy 13 boxes.",
+      "blocked": null,
+      "edits_delta": -3
+    },
+    {
+      "id": 21,
+      "reference": "¿Dónde dejé mi teléfono?",
+      "prior": "¿Dónde meje, mi teléfono?",
+      "candidate": "",
+      "blocked": "Speech was too uncertain. Please repeat or select English/Spanish in Settings.",
+      "edits_delta": 3
+    },
+    {
+      "id": 23,
+      "reference": "La taza está encima de la mesa.",
+      "prior": "Let's see if we can find anything else.",
+      "candidate": "",
+      "blocked": "Speech was too uncertain. Please repeat or select English/Spanish in Settings.",
+      "edits_delta": -2
+    },
+    {
+      "id": 28,
+      "reference": "How are you? ¿Vamos al cine?",
+      "prior": "How are you? I'm so sorry.",
+      "candidate": "How are you? Vamos al cine",
+      "blocked": null,
+      "edits_delta": -4
+    },
+    {
+      "id": 50,
+      "reference": "Is it raining? Gracias, amiga.",
+      "prior": "¿El atreling? Gracias, amiga.",
+      "candidate": "Is it raining? Gracias Amiga",
+      "blocked": null,
+      "edits_delta": -3
+    },
+    {
+      "id": 52,
+      "reference": "Do not call. No llames.",
+      "prior": "Do not call. No, I miss.",
+      "candidate": "Do not call! no llames",
+      "blocked": null,
+      "edits_delta": -2
+    },
+    {
+      "id": 62,
+      "reference": "Good morning. No quiero café.",
+      "prior": "Good morning, Nokia Café.",
+      "candidate": "Good morning, Nokia Café",
+      "blocked": null,
+      "edits_delta": 0
+    }
+  ],
+  "peak_rss_kib": 487660
+}

@@ -1,0 +1,113 @@
+{
+  "mode": "continuity",
+  "source": "2abef243e7320837bf8206bb73fbab1626922819",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "es",
+      "question": "¿Por qué se siente más fresca la sombra de un árbol?",
+      "confirmed_transcript": true,
+      "resident_before": false,
+      "answer": "Porque el árbol absorbe la luz del sol y la refleja, y al mismo tiempo, su estructura bloquea directamente la radiación solar que calienta el aire. El aire que pasa por la sombra se enfría por contacto con las superficies más frías del árbol y por la reducción de la temperatura por la falta de luz directa. Además, el agua que se evapora de las hojas también ayuda a enfriar el aire, como en el proceso de evaporación. Así que, la sombra de un árbol es más fresca porque reduce el calor y la temperatura del aire.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 34.056,
+      "metrics": {
+        "http_first_text_seconds": 14.705,
+        "prompt_eval_count": 106,
+        "prompt_eval_duration": 6668615271,
+        "eval_count": 138,
+        "eval_duration": 19230031919,
+        "load_duration": 7944540258,
+        "total_duration": 34032581436,
+        "context_scope": "fresh_standalone",
+        "route_reason": "fresh_standalone"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 761,
+      "content_sha256": "cca2ae8d42bfef39a5e48d7f73de67b925c1e110211424a1002ec0f026764a9f",
+      "cache": [
+        [
+          106,
+          0,
+          106
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "What if a cloud briefly blocks the sun too?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "If a cloud briefly blocks the sun, it temporarily reduces the direct sunlight, which can make the area feel cooler and more comfortable—similar to the effect of shade. But since the cloud only blocks the sun for a short time, the overall cooling effect is minimal and doesn't significantly change the feeling of freshness in the shade. The main reason the shadow feels cooler is still the absence of direct sunlight and the evaporation from leaves, not just the brief cloud cover. So, the shadow remains fresher, but the cloud's effect is just a small, temporary addition.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 30.537,
+      "metrics": {
+        "http_first_text_seconds": 14.404,
+        "prompt_eval_count": 283,
+        "prompt_eval_duration": 14174936121,
+        "eval_count": 115,
+        "eval_duration": 16078126012,
+        "load_duration": 204009903,
+        "total_duration": 30513599722,
+        "context_scope": "standalone_followup",
+        "route_reason": "standalone_followup"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1555,
+      "content_sha256": "65a91c0288cda8d0acbaff8d0dff302c119d18d4ee71455f2050a58ffb831452",
+      "cache": [
+        [
+          283,
+          76,
+          207
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

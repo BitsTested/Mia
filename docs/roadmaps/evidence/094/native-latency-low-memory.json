@@ -1,0 +1,51 @@
+{
+  "scope": "Tk on hosted software display, actual Ollama CPU and Claude synthesis",
+  "audio_boundary": "PCM and mouth cues prepared, no audio device output in this fixture",
+  "first_audible_ms": null,
+  "rows": [
+    {
+      "prompt": "Hola MIA, ¿cómo te va?",
+      "speech_prepared": false,
+      "answer": "La IA local se quedó sin memoria disponible. Libera memoria del sistema antes de volver a intentarlo.",
+      "full_window_turn_ms": 568.252,
+      "first_visible_ms": 559.578,
+      "pipeline": {
+        "input": "typed",
+        "submission_to_worker_ms": 3.73,
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "routing_context_and_reply_ms": 543.351,
+        "neural_answer_attempts": 1,
+        "context_ms": 3.358,
+        "retrieval_ms": 1.292,
+        "reply_ready_from_input_ms": 547.11,
+        "worker_complete_from_input_ms": 547.31,
+        "speech_cancelled": false,
+        "speech_failed": false
+      },
+      "inference": {}
+    },
+    {
+      "prompt": "¿Por qué tiembla una hoja cuando sopla el viento?",
+      "speech_prepared": true,
+      "answer": "La IA local se quedó sin memoria disponible. Libera memoria del sistema antes de volver a intentarlo.",
+      "full_window_turn_ms": 402.146,
+      "first_visible_ms": 398.487,
+      "pipeline": {
+        "input": "typed",
+        "submission_to_worker_ms": 0.487,
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "routing_context_and_reply_ms": 388.793,
+        "neural_answer_attempts": 1,
+        "context_ms": 1.189,
+        "retrieval_ms": 0.171,
+        "reply_ready_from_input_ms": 389.311,
+        "worker_complete_from_input_ms": 389.419,
+        "speech_cancelled": false,
+        "speech_failed": false
+      },
+      "inference": {}
+    }
+  ]
+}

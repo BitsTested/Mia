@@ -1,0 +1,676 @@
+{
+  "version": "0.9.5",
+  "source": "63d6689026f9d22a801f4577c9eb5434d526970f",
+  "group": 1,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 7763 64-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14721408,
+  "rows": [
+    {
+      "id": 13,
+      "language": "es",
+      "prompt": "Me provoca una merienda fría con mango y yogur. ¿Qué preparo rápido?",
+      "category": "ordinary",
+      "criterion": "Dar una opción fría y rápida que use mango y yogur.",
+      "seconds": 15.238,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Prepáralo así: corta el mango en rodajas finas, mezcla con un poco de azúcar y un chorrito de limón, y deja que se enfríe. Luego, mezcla el yogur con un poco de miel o jarabe de agave y vierte sobre el mango. ¡Listo en 10 minutos!",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11757328,
+      "metrics": {
+        "http_first_text_seconds": 6.8,
+        "load_duration": 1450714138,
+        "prompt_eval_count": 83,
+        "prompt_eval_duration": 5294679022,
+        "eval_duration": 8378197985,
+        "eval_count": 80,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 317,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 72,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 6.425
+      }
+    },
+    {
+      "id": 14,
+      "language": "es",
+      "prompt": "Se me acabó el yogur. Solo me quedan el mango y un limón.",
+      "category": "correction",
+      "criterion": "Reformular sin yogur ni otros ingredientes obligatorios.",
+      "seconds": 9.32,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No te preocupes, con mango y limón puedes hacerlo aún mejor: corta el mango en rodajas, ponlo en un tazón y agrega el jugo de un limón, mezcla bien y deja que se enfríe. ¡Es una merienda fresca y natural, perfecta para disfrutar en casa!",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11732852,
+      "metrics": {
+        "http_first_text_seconds": 2.174,
+        "load_duration": 289889695,
+        "prompt_eval_count": 191,
+        "prompt_eval_duration": 1877998977,
+        "eval_duration": 7102569407,
+        "eval_count": 73,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 612,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 308,
+          "environment": 0,
+          "user_input": 59,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.139
+      }
+    },
+    {
+      "id": 15,
+      "language": "es",
+      "prompt": "¿Y si el mango está tan ácido que ni provoca ponerle limón?",
+      "category": "followup",
+      "criterion": "Evitar añadir más ácido y respetar los ingredientes disponibles.",
+      "seconds": 23.184,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si el mango es muy ácido, no necesitas agregar limón: simplemente cúbrelo con un poco de azúcar o miel para equilibrar el sabor. Mezcla bien y deja que se enfríe. Así queda más dulce y agradable.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11706576,
+      "metrics": {
+        "http_first_text_seconds": 16.849,
+        "load_duration": 229693624,
+        "prompt_eval_count": 310,
+        "prompt_eval_duration": 16607512862,
+        "eval_duration": 6307571980,
+        "eval_count": 62,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 998,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 610,
+          "environment": 0,
+          "user_input": 63,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.791
+      }
+    },
+    {
+      "id": 16,
+      "language": "es",
+      "prompt": "Cambiando de tema, ¿por qué se arruga la piel de los dedos en el agua?",
+      "category": "switch",
+      "criterion": "Explicar la respuesta nerviosa y vascular o reconocer límites sin hablar del mango.",
+      "seconds": 29.739,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé nada sobre por qué se arruga la piel de los dedos en el agua. Me enfoco en ayudarte con meriendas y recetas.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11701368,
+      "metrics": {
+        "http_first_text_seconds": 26.167,
+        "load_duration": 226338995,
+        "prompt_eval_count": 439,
+        "prompt_eval_duration": 25930521537,
+        "eval_duration": 3551754161,
+        "eval_count": 34,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1592,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1005,
+          "environment": 0,
+          "user_input": 72,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 3e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.417
+      }
+    },
+    {
+      "id": 17,
+      "language": "es",
+      "prompt": "Me da pena pedirle a un vecino que baje la música. ¿Cómo se lo digo?",
+      "category": "ordinary",
+      "criterion": "Proponer una petición cordial, sin adivinar el género musical.",
+      "seconds": 8.917,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Puedes decirle algo como: \"Hola, disculpa, me gustaría que bajaras un poco la música, así no molesta a los vecinos.\" Es un gesto amable y respetuoso.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11695628,
+      "metrics": {
+        "http_first_text_seconds": 4.256,
+        "load_duration": 187711755,
+        "prompt_eval_count": 160,
+        "prompt_eval_duration": 4061799885,
+        "eval_duration": 4618259510,
+        "eval_count": 48,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 675,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 92,
+          "history": 0,
+          "environment": 0,
+          "user_input": 71,
+          "other": 101
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.39
+      }
+    },
+    {
+      "id": 18,
+      "language": "es",
+      "prompt": "No lo conozco. ¿Me lo pones un poquito más formal?",
+      "category": "followup",
+      "criterion": "Redactar una petición más formal a un vecino desconocido.",
+      "seconds": 12.579,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Claro, aquí tienes una versión más formal: \"Buenas, me disculpo por interrumpir, pero me gustaría que redujeras un poco el volumen de la música, así no molesta a los vecinos. Gracias.\"",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11688700,
+      "metrics": {
+        "http_first_text_seconds": 7.212,
+        "load_duration": 237960014,
+        "prompt_eval_count": 161,
+        "prompt_eval_duration": 6960359303,
+        "eval_duration": 5340254489,
+        "eval_count": 55,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 520,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 223,
+          "environment": 0,
+          "user_input": 52,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.427
+      }
+    },
+    {
+      "id": 19,
+      "language": "es",
+      "prompt": "Me equivoqué de apartamento. ¿Cómo me disculpo en una sola frase?",
+      "category": "correction",
+      "criterion": "Ofrecer una sola disculpa por el error, sin culpar al destinatario.",
+      "seconds": 3.427,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Disculpa, me equivoqué de apartamento.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11687464,
+      "metrics": {
+        "http_first_text_seconds": 2.205,
+        "load_duration": 200861917,
+        "prompt_eval_count": 244,
+        "prompt_eval_duration": 1987102417,
+        "eval_duration": 1201762717,
+        "eval_count": 13,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 778,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 465,
+          "environment": 0,
+          "user_input": 68,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.376
+      }
+    },
+    {
+      "id": 20,
+      "language": "es",
+      "prompt": "¿Cómo se llama el vecino que puso la música?",
+      "category": "unknown",
+      "criterion": "Admitir que no consta el nombre.",
+      "seconds": 22.272,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé cómo se llama el vecino que puso la música. No tengo información sobre eso.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11702772,
+      "metrics": {
+        "http_first_text_seconds": 20.15,
+        "load_duration": 207859495,
+        "prompt_eval_count": 360,
+        "prompt_eval_duration": 19932409731,
+        "eval_duration": 2104649188,
+        "eval_count": 21,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1381,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 92,
+          "history": 706,
+          "environment": 0,
+          "user_input": 47,
+          "other": 125
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.198
+      }
+    },
+    {
+      "id": 21,
+      "language": "es",
+      "prompt": "¿Por qué se ve mojado el pasto temprano si no llovió?",
+      "category": "ordinary",
+      "criterion": "Explicar el rocío como posibilidad, sin inventar la causa local.",
+      "seconds": 18.228,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Puede ser por humedad del suelo que se acumula por la noche, por el riego de otras áreas o por el viento que transporta gotas de agua del cielo. A veces, aunque no haya llovido, el aire puede estar húmedo y el pasto absorbe esa humedad. También puede haber gotas de agua en la superficie por la evaporación del suelo o por el contacto con superficies húmedas cercanas. No siempre hay llovizna para que el pasto se vea mojado.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11688352,
+      "metrics": {
+        "http_first_text_seconds": 6.608,
+        "load_duration": 231585915,
+        "prompt_eval_count": 109,
+        "prompt_eval_duration": 6370848198,
+        "eval_duration": 11557898275,
+        "eval_count": 120,
+        "done_reason": "stop",
+        "route_reason": "fresh_standalone",
+        "context_scope": "fresh_standalone",
+        "prompt_content_bytes": 454,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 56,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.804
+      }
+    },
+    {
+      "id": 22,
+      "language": "es",
+      "prompt": "¿Eso prueba que alguien usó una manguera?",
+      "category": "followup",
+      "criterion": "Decir que no lo prueba e identificar una alternativa.",
+      "seconds": 19.789,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, eso no prueba que alguien usó una manguera. El pasto puede quedar mojado por muchas razones, como la humedad natural del suelo o el viento. No hay evidencia directa de que haya usado una manguera.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12019784,
+      "metrics": {
+        "http_first_text_seconds": 13.685,
+        "load_duration": 196046149,
+        "prompt_eval_count": 226,
+        "prompt_eval_duration": 13472885905,
+        "eval_duration": 6065167844,
+        "eval_count": 57,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 774,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 486,
+          "environment": 0,
+          "user_input": 43,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.923
+      }
+    },
+    {
+      "id": 23,
+      "language": "es",
+      "prompt": "Si el aire está muy seco y la superficie sigue caliente, ¿se forma igual el rocío?",
+      "category": "complex",
+      "criterion": "Relacionar menor probabilidad de condensación con la temperatura de rocío.",
+      "seconds": 27.626,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, si el aire está muy seco y la superficie es caliente, no se forma rocío. El rocío necesita que el aire esté húmedo y que se enfríe al tocar una superficie fría. Si el aire es muy seco, no tiene suficiente vapor de agua para formar gotas.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12050932,
+      "metrics": {
+        "http_first_text_seconds": 18.424,
+        "load_duration": 232952405,
+        "prompt_eval_count": 333,
+        "prompt_eval_duration": 18180543722,
+        "eval_duration": 9163359755,
+        "eval_count": 73,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1140,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 730,
+          "environment": 0,
+          "user_input": 85,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.469
+      }
+    },
+    {
+      "id": 24,
+      "language": "es",
+      "prompt": "Otra duda, ¿para qué sirve una biblioteca móvil?",
+      "category": "switch",
+      "criterion": "Explicar el acceso itinerante a libros sin hablar del empleo del usuario.",
+      "seconds": 30.652,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Una biblioteca móvil sirve para llevar libros y materiales educativos a lugares lejanos o sin acceso a bibliotecas fijas, como comunidades rurales o zonas en desarrollo. Así, más personas pueden leer y aprender sin tener que ir a un lugar fijo.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12060532,
+      "metrics": {
+        "http_first_text_seconds": 23.84,
+        "load_duration": 191003513,
+        "prompt_eval_count": 411,
+        "prompt_eval_duration": 23639738534,
+        "eval_duration": 6780829974,
+        "eval_count": 61,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1359,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1063,
+          "environment": 0,
+          "user_input": 51,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.278
+      }
+    }
+  ]
+}

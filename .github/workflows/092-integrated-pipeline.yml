@@ -1,0 +1,73 @@
+name: MIA 1E-A integrated pipeline diagnostics
+on:
+  workflow_dispatch:
+  push:
+    branches: [mia/092-performance-recovery]
+    paths:
+      - 'evaluate_1ea_pipeline.py'
+      - '.github/workflows/092-integrated-pipeline.yml'
+      - 'mia_desktop_session.py'
+      - 'mia_voice.py'
+      - 'mia_mind.py'
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing speech stack and prepare pinned Base
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5
+          python evaluate_integrated_speech.py prepare
+      - name: Start isolated pinned hosted CPU engine
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Collect matched actual production timings
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python evaluate_1ea_pipeline.py --output pipeline.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pipeline-1ea
+          path: pipeline.json
+          if-no-files-found: warn
+      - name: Clean up isolated engine
+        if: always()
+        run: docker rm -f mia-ollama || true
+  strict-speech:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare unchanged pinned Base
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5
+          python evaluate_integrated_speech.py prepare
+      - name: Run original frozen strict speech evaluator
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python evaluate_integrated_speech.py strict

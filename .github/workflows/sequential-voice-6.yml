@@ -1,0 +1,37 @@
+name: MIA 6 actual sequential speech to cognition
+on:
+  push:
+    branches: [mia/6-integrated-regression]
+    paths: ['evaluate_sequential_voice_6.py','.github/workflows/sequential-voice-6.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sequential:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare exact Base and existing local language model
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5
+          python evaluate_integrated_speech.py prepare
+          docker run -d --name mia-ollama --cpus=4 --memory=8g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Actual local sequential speech recognition, review and cognition
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python evaluate_sequential_voice_6.py
+      - name: Cleanup
+        if: always()
+        run: docker rm -f mia-ollama || true

@@ -1,0 +1,98 @@
+{
+  "baseline": "5855e912cf433bed1b17484b923ec40930bd2cbe",
+  "baseline_sha256": "b47e12945ea8dc2e808be970ee52334e872fc170a5a3cd8488bd9eceb71cdcbe",
+  "source": "d05aa15d4cbf3f4807903f4dc90f202e589e6df0",
+  "candidate_commit": "706f065242d0b6b0df25dc893f1983d2511f331a",
+  "candidate_sha256": "30c308db162b39b479f90b847327bc31cd74798f8fe12440c5e691c18a01c684",
+  "assets_unchanged": 54,
+  "scope": "Linux public live feed, stock download and install, real synthetic SQLite profiles, offline reopen and rollback. Synthetic native selection. No Windows executable.",
+  "install": {
+    "version": "0.9.6",
+    "managed_files": 132,
+    "owner": "1. My name is Vera León.",
+    "guest": "1. Mi color favorito es azul.",
+    "synthetic_receipt_intact": true,
+    "profile_isolation": true,
+    "mismatched_tree_rejected": true,
+    "observed_unauthenticated_release": {
+      "version": "0.9.7",
+      "sha": "706f065242d0b6b0df25dc893f1983d2511f331a",
+      "tree": "a41e9142f7a7a15a13882ea2834edcfdf3982ef7"
+    },
+    "dependency_manifest_rechecked": true,
+    "verified_automatic_backups": [
+      "owner",
+      "other",
+      "shared"
+    ],
+    "unchanged_sql_rows": {
+      "owner": {
+        "memories": 1,
+        "memory_metadata": 1,
+        "desktop_preferences": 6,
+        "desktop_profiles": 2
+      },
+      "other": {
+        "memories": 1,
+        "memory_metadata": 1,
+        "desktop_preferences": 4
+      },
+      "shared": {
+        "memories": 1,
+        "memory_metadata": 1
+      }
+    }
+  },
+  "candidate": {
+    "version": "0.9.7",
+    "managed_files": 132,
+    "owner": "1. My name is Vera León.",
+    "guest": "1. Mi color favorito es azul.",
+    "synthetic_receipt_intact": true,
+    "profile_isolation": true,
+    "name_recalled_after_upgrade": "Me dijiste que tu nombre es Vera León.",
+    "synthetic_prior_selection_found": true,
+    "unchanged_sql_rows": {
+      "owner": {
+        "memories": 2,
+        "memory_metadata": 2,
+        "desktop_preferences": 6,
+        "desktop_profiles": 2
+      },
+      "other": {
+        "memories": 1,
+        "memory_metadata": 1,
+        "desktop_preferences": 4
+      },
+      "shared": {
+        "memories": 1,
+        "memory_metadata": 1
+      }
+    }
+  },
+  "restored": {
+    "version": "0.9.6",
+    "managed_files": 132,
+    "owner": "1. My name is Vera León.\n2. The new folder is red.",
+    "guest": "1. Mi color favorito es azul.",
+    "synthetic_receipt_intact": true,
+    "profile_isolation": true,
+    "unchanged_sql_rows": {
+      "owner": {
+        "memories": 2,
+        "memory_metadata": 2,
+        "desktop_preferences": 6,
+        "desktop_profiles": 2
+      },
+      "other": {
+        "memories": 1,
+        "memory_metadata": 1,
+        "desktop_preferences": 4
+      },
+      "shared": {
+        "memories": 1,
+        "memory_metadata": 1
+      }
+    }
+  }
+}

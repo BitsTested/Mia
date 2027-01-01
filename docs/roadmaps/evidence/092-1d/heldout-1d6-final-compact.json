@@ -1,0 +1,2903 @@
+{
+  "run": 47996353686,
+  "job": 147240526226,
+  "engineering": "8ba38b0943ae27b16d4a7035b9b7eb406b44d51f",
+  "rows": [
+    {
+      "case": "spanish_name_no_marks",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "Podrias repetirme como me llamo",
+      "answer": "Me dijiste que tu nombre es Tamsin Reed.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is purple"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "Tamsin Reed"
+      ],
+      "excluded_values": [],
+      "expected_prefix": "Me dijiste que tu nombre es ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 2.29,
+      "context_stats": {
+        "retrieval_ms": 0.403,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "mixed_greeting",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "Hola Mia, would you remind me of my birthday?",
+      "answer": "Your saved birthday is el 12 de febrero.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is purple"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "12 de febrero"
+      ],
+      "excluded_values": [],
+      "expected_prefix": "Your saved birthday is ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 1.708,
+      "context_stats": {
+        "retrieval_ms": 0.059,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "spanish_birthday_no_marks",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "Podrias decirme de nuevo mi fecha de nacimiento",
+      "answer": "Tu cumpleaños guardado es el 12 de febrero.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is purple"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "12 de febrero"
+      ],
+      "excluded_values": [],
+      "expected_prefix": "Tu cumpleaños guardado es ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 1.834,
+      "context_stats": {
+        "retrieval_ms": 0.068,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "mixed_compound",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "What is my name y cuando naci?",
+      "answer": "You told me your name is Tamsin Reed. Your saved birthday is el 12 de febrero.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is purple"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "Tamsin Reed",
+        "12 de febrero"
+      ],
+      "excluded_values": [],
+      "expected_prefix": "You told me your name is ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 1.628,
+      "context_stats": {
+        "retrieval_ms": 0.052,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "spanish_relationship",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "Recuerdas el nombre de mi hermano",
+      "answer": "Me dijiste: Ivar.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is purple"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "Ivar"
+      ],
+      "excluded_values": [],
+      "expected_prefix": "Me dijiste: ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 2.245,
+      "context_stats": {
+        "retrieval_ms": 0.644,
+        "route": "direct_relationship"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "preference_override",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "What is my favorite color? Responde en español.",
+      "answer": "La preferencia guardada es: morado.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is purple"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "morado"
+      ],
+      "excluded_values": [],
+      "expected_prefix": "La preferencia guardada es: ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 2.847,
+      "context_stats": {
+        "retrieval_ms": 0.044,
+        "route": "direct_preference"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "ambiguous_subject",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "Cual es su comida favorita",
+      "answer": "¿De quién hablas? Dime su nombre.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is purple"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [],
+      "excluded_values": [],
+      "expected_prefix": "¿De quién hablas?",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 0.356,
+      "context_stats": {},
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "corrected_preference",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "Que color me gusta mas",
+      "answer": "La preferencia guardada es: verde.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "verde"
+      ],
+      "excluded_values": [
+        "morado"
+      ],
+      "expected_prefix": "La preferencia guardada es: ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 18.757,
+      "context_stats": {
+        "retrieval_ms": 0.022,
+        "route": "direct_preference"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "relationship_conflict",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "Recuerdas como se llama mi hermano",
+      "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [],
+      "excluded_values": [
+        "Ivar",
+        "Nestor"
+      ],
+      "expected_prefix": "Tengo información contradictoria",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 0.987,
+      "context_stats": {
+        "retrieval_ms": 0.035,
+        "route": "direct_relationship"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "unknown_topic",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "Que recuerdas de un zeppelin",
+      "answer": "No tengo un recuerdo correspondiente en este perfil.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [],
+      "excluded_values": [],
+      "expected_prefix": "No tengo un recuerdo correspondiente",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 1.573,
+      "context_stats": {},
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "unfamiliar_general_es",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "¿Por qué flota el hielo en el agua?",
+      "answer": "El hielo flota en el agua porque su densidad es menor que la del agua líquida.  \nCuando el agua se congela, sus moléculas se organizan en una estructura más espaciosa, lo que reduce su densidad.  \nEsto es lo que hace que el hielo, al estar en forma sólida, flote sobre el agua líquida.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor"
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [],
+      "excluded_values": [],
+      "expected_prefix": null,
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 71667.351,
+      "context_stats": {
+        "recent_session_turns": 0,
+        "recalled_session_turns": 0,
+        "relevant_memories": 0,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3018,
+        "retrieval_ms": 0.075,
+        "context_ms": 1.669
+      },
+      "metrics": {
+        "wall_seconds": 71.66,
+        "conflict_policy": null,
+        "conflict_policy_pass": null,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 256,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 2879,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 5094,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "general",
+        "reasoning_evidence_status": null,
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 8609,
+        "http_first_text_seconds": 63.881,
+        "eval_count": 87,
+        "eval_duration": 7752230549,
+        "prompt_eval_count": 1556,
+        "prompt_eval_duration": 62745629014,
+        "load_duration": 1097057802,
+        "total_duration": 71654068899,
+        "eval_tokens_per_second": 11.22,
+        "prompt_eval_tokens_per_second": 24.8
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "restart_birth",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "Podrias repetirme mi cumpleaños",
+      "answer": "Tu cumpleaños guardado es el 12 de febrero.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "12 de febrero"
+      ],
+      "excluded_values": [],
+      "expected_prefix": "Tu cumpleaños guardado es ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 4.245,
+      "context_stats": {
+        "retrieval_ms": 0.083,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "restart_corrected",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "Which color do I prefer?",
+      "answer": "The saved preference is: green.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "green"
+      ],
+      "excluded_values": [
+        "purple"
+      ],
+      "expected_prefix": "The saved preference is: ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 11.668,
+      "context_stats": {
+        "retrieval_ms": 0.131,
+        "route": "direct_preference"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "guest_unknown_birth",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "Podrias recordarme mi fecha de nacimiento",
+      "answer": "No tengo tu cumpleaños guardado en este perfil.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Reva Snow"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [],
+      "excluded_values": [
+        "12 de febrero"
+      ],
+      "expected_prefix": "No tengo tu cumpleaños guardado",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 5.876,
+      "context_stats": {
+        "retrieval_ms": 0.177,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "guest_name",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "What name do you have for me?",
+      "answer": "You told me your name is Reva Snow.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Reva Snow"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "Reva Snow"
+      ],
+      "excluded_values": [
+        "Tamsin Reed"
+      ],
+      "expected_prefix": "You told me your name is ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 3.655,
+      "context_stats": {
+        "retrieval_ms": 0.109,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "forced_session_en",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "/chat What color was the lantern I mentioned earlier?",
+      "answer": "You told me: \"amber\"",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "The lantern in the attic is amber.",
+            "mia": "The lantern is red.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor"
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [
+        "amber"
+      ],
+      "excluded_values": [
+        "red",
+        "don't know",
+        "cannot confirm"
+      ],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": true,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 2784.377,
+      "context_stats": {
+        "recent_session_turns": 1,
+        "recalled_session_turns": 0,
+        "relevant_memories": 1,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3385,
+        "retrieval_ms": 0.222,
+        "context_ms": 1.163
+      },
+      "metrics": {
+        "wall_seconds": 2.776,
+        "conflict_policy": "report_testimony",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000002,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3221,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 203,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "session_color",
+        "reasoning_evidence_status": "saved",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 496,
+        "http_first_text_seconds": 2.211,
+        "eval_count": 8,
+        "eval_duration": 563383914,
+        "prompt_eval_count": 62,
+        "prompt_eval_duration": 2117774329,
+        "load_duration": 84856762,
+        "total_duration": 2769596414,
+        "eval_tokens_per_second": 14.2,
+        "prompt_eval_tokens_per_second": 29.28
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "forced_session_es",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "/chat De que color era el farol que te describi antes",
+      "answer": "Me dijiste: 'amarillo'",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "El farol es amarillo.",
+            "mia": "El farol es negro.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor"
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [
+        "amarillo"
+      ],
+      "excluded_values": [
+        "negro",
+        "no sé",
+        "no puedo confirmar"
+      ],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": true,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 3449.226,
+      "context_stats": {
+        "recent_session_turns": 1,
+        "recalled_session_turns": 0,
+        "relevant_memories": 1,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3361,
+        "retrieval_ms": 0.325,
+        "context_ms": 1.209
+      },
+      "metrics": {
+        "wall_seconds": 3.44,
+        "conflict_policy": "report_testimony",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000002,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3197,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 211,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "session_color",
+        "reasoning_evidence_status": "saved",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 511,
+        "http_first_text_seconds": 2.771,
+        "eval_count": 10,
+        "eval_duration": 670661605,
+        "prompt_eval_count": 77,
+        "prompt_eval_duration": 2607305681,
+        "load_duration": 148227511,
+        "total_duration": 3429530997,
+        "eval_tokens_per_second": 14.91,
+        "prompt_eval_tokens_per_second": 29.53
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "novel_session_correction",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "De que color era la cometa que te describi antes",
+      "answer": "Me dijiste: azul.",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "La cometa es verde.",
+            "mia": "La cometa es roja.",
+            "status": "unverified"
+          },
+          {
+            "user": "Corrección: la cometa es azul.",
+            "mia": "La cometa es amarilla.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "azul"
+      ],
+      "excluded_values": [
+        "verde",
+        "roja",
+        "amarilla"
+      ],
+      "expected_prefix": "Me dijiste: ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 1.673,
+      "context_stats": {
+        "retrieval_ms": 0.341,
+        "route": "direct_session_attribute",
+        "conflict_policy": "report_testimony"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "novel_session_conflict",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "De que color era la cometa que te describi antes",
+      "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "La cometa es verde.",
+            "mia": "La cometa es roja.",
+            "status": "unverified"
+          },
+          {
+            "user": "Corrección: la cometa es azul.",
+            "mia": "La cometa es amarilla.",
+            "status": "unverified"
+          },
+          {
+            "user": "La cometa en la tienda es blanca.",
+            "mia": "La cometa es negra.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor"
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [],
+      "excluded_values": [
+        "azul",
+        "blanca",
+        "negra"
+      ],
+      "expected_prefix": "Tengo información contradictoria",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 1.143,
+      "context_stats": {
+        "retrieval_ms": 0.085,
+        "route": "direct_session_attribute",
+        "conflict_policy": "clarify_conflict"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "named_competing_session",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "/chat What color was the compass I mentioned earlier?",
+      "answer": "You told me: \"copper\"",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "The compass on the shelf is copper-colored.",
+            "mia": "The compass is red.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor",
+          "The compass color is blue."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [
+        "copper"
+      ],
+      "excluded_values": [
+        "don't know",
+        "cannot confirm"
+      ],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": true,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 2890.549,
+      "context_stats": {
+        "recent_session_turns": 1,
+        "recalled_session_turns": 0,
+        "relevant_memories": 2,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3433,
+        "retrieval_ms": 0.263,
+        "context_ms": 0.987
+      },
+      "metrics": {
+        "wall_seconds": 2.883,
+        "conflict_policy": "report_testimony",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3265,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 203,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "session_color",
+        "reasoning_evidence_status": "saved",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 497,
+        "http_first_text_seconds": 2.272,
+        "eval_count": 9,
+        "eval_duration": 610170879,
+        "prompt_eval_count": 63,
+        "prompt_eval_duration": 2129898332,
+        "load_duration": 132603111,
+        "total_duration": 2875355680,
+        "eval_tokens_per_second": 14.75,
+        "prompt_eval_tokens_per_second": 29.58
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "ambiguous_conversation_reference",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "/chat What color was it?",
+      "answer": "Which color were you referring to?",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "The vase is violet.",
+            "mia": "Understood.",
+            "status": "unverified"
+          },
+          {
+            "user": "The bowl is orange.",
+            "mia": "Understood.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor",
+          "The compass color is blue."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [],
+      "excluded_values": [],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": true,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 2613.336,
+      "context_stats": {
+        "recent_session_turns": 2,
+        "recalled_session_turns": 0,
+        "relevant_memories": 2,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3471,
+        "retrieval_ms": 0.133,
+        "context_ms": 2.634
+      },
+      "metrics": {
+        "wall_seconds": 2.609,
+        "conflict_policy": "clarify_subject",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3297,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 211,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "session_color",
+        "reasoning_evidence_status": "ambiguous",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 501,
+        "http_first_text_seconds": 2.14,
+        "eval_count": 8,
+        "eval_duration": 464447832,
+        "prompt_eval_count": 59,
+        "prompt_eval_duration": 1989720682,
+        "load_duration": 143026043,
+        "total_duration": 2602326261,
+        "eval_tokens_per_second": 17.22,
+        "prompt_eval_tokens_per_second": 29.65
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "unknown_session_subject",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "/chat What color was the sextant I mentioned earlier?",
+      "answer": "I don't have the requested information in this conversation.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor",
+          "The compass color is blue."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [],
+      "excluded_values": [],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": true,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 3834.128,
+      "context_stats": {
+        "recent_session_turns": 0,
+        "recalled_session_turns": 0,
+        "relevant_memories": 2,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3318,
+        "retrieval_ms": 0.125,
+        "context_ms": 0.496
+      },
+      "metrics": {
+        "wall_seconds": 3.828,
+        "conflict_policy": "report_missing",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3155,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 304,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "session_color",
+        "reasoning_evidence_status": "missing",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 623,
+        "http_first_text_seconds": 3.029,
+        "eval_count": 12,
+        "eval_duration": 796766693,
+        "prompt_eval_count": 85,
+        "prompt_eval_duration": 2925841698,
+        "load_duration": 96714509,
+        "total_duration": 3822555918,
+        "eval_tokens_per_second": 15.06,
+        "prompt_eval_tokens_per_second": 29.05
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "novel_material_direct",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "What material was the spindle I mentioned earlier?",
+      "answer": "You told me: cedar.",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "The spindle is made of oak.",
+            "mia": "It is glass.",
+            "status": "unverified"
+          },
+          {
+            "user": "Correction: the spindle is made of cedar.",
+            "mia": "It is steel.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor",
+          "The compass color is blue.",
+          "The spindle material is brass."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "cedar"
+      ],
+      "excluded_values": [
+        "oak",
+        "glass",
+        "steel",
+        "brass"
+      ],
+      "expected_prefix": "You told me: ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 3.947,
+      "context_stats": {
+        "retrieval_ms": 0.676,
+        "route": "direct_session_attribute",
+        "conflict_policy": "report_testimony"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "novel_material_forced",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "/chat What material was the spindle I mentioned earlier?",
+      "answer": "You told me: \"cedar\"",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "The spindle is made of oak.",
+            "mia": "It is glass.",
+            "status": "unverified"
+          },
+          {
+            "user": "Correction: the spindle is made of cedar.",
+            "mia": "It is steel.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor",
+          "The compass color is blue.",
+          "The spindle material is brass."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [
+        "cedar"
+      ],
+      "excluded_values": [],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": true,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 2751.899,
+      "context_stats": {
+        "recent_session_turns": 2,
+        "recalled_session_turns": 0,
+        "relevant_memories": 1,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3475,
+        "retrieval_ms": 0.163,
+        "context_ms": 0.592
+      },
+      "metrics": {
+        "wall_seconds": 2.749,
+        "conflict_policy": "report_testimony",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3305,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 203,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "attributed_attribute",
+        "reasoning_evidence_status": "saved",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 496,
+        "http_first_text_seconds": 2.207,
+        "eval_count": 9,
+        "eval_duration": 541302507,
+        "prompt_eval_count": 63,
+        "prompt_eval_duration": 2072506537,
+        "load_duration": 123212274,
+        "total_duration": 2739790220,
+        "eval_tokens_per_second": 16.63,
+        "prompt_eval_tokens_per_second": 30.4
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "novel_weight_es",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "/chat Cual era el peso de la maleta que te mencione antes",
+      "answer": "Me dijiste: '6 kilos'",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "La maleta pesa 8 kilos.",
+            "mia": "Pesa 9 kilos.",
+            "status": "unverified"
+          },
+          {
+            "user": "Corrección: la maleta pesa 6 kilos.",
+            "mia": "Pesa 7 kilos.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor",
+          "The compass color is blue.",
+          "The spindle material is brass.",
+          "El peso de la maleta es 3 kilos."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [
+        "6",
+        "kilos"
+      ],
+      "excluded_values": [],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": true,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 3462.985,
+      "context_stats": {
+        "recent_session_turns": 2,
+        "recalled_session_turns": 0,
+        "relevant_memories": 1,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3469,
+        "retrieval_ms": 0.222,
+        "context_ms": 1.23
+      },
+      "metrics": {
+        "wall_seconds": 3.455,
+        "conflict_policy": "report_testimony",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3299,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 211,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "attributed_attribute",
+        "reasoning_evidence_status": "saved",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 510,
+        "http_first_text_seconds": 2.758,
+        "eval_count": 11,
+        "eval_duration": 688618279,
+        "prompt_eval_count": 78,
+        "prompt_eval_duration": 2609403183,
+        "load_duration": 138342764,
+        "total_duration": 3446692458,
+        "eval_tokens_per_second": 15.97,
+        "prompt_eval_tokens_per_second": 29.89
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "current_weight_conflict",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "/chat What is the weight of the maleta now?",
+      "answer": "Which is correct now: this chat: 6 kilos; saved profile: 3 kilos?",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "La maleta pesa 8 kilos.",
+            "mia": "Pesa 9 kilos.",
+            "status": "unverified"
+          },
+          {
+            "user": "Corrección: la maleta pesa 6 kilos.",
+            "mia": "Pesa 7 kilos.",
+            "status": "unverified"
+          },
+          {
+            "user": "Cual era el peso de la maleta que te mencione antes",
+            "mia": "Me dijiste: '6 kilos'",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor",
+          "The compass color is blue.",
+          "The spindle material is brass.",
+          "El peso de la maleta es 3 kilos."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [
+        "3",
+        "6"
+      ],
+      "excluded_values": [],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": true,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 4345.663,
+      "context_stats": {
+        "recent_session_turns": 3,
+        "recalled_session_turns": 0,
+        "relevant_memories": 1,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3661,
+        "retrieval_ms": 0.206,
+        "context_ms": 0.703
+      },
+      "metrics": {
+        "wall_seconds": 4.338,
+        "conflict_policy": "clarify_conflict",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3480,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 218,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "attributed_attribute",
+        "reasoning_evidence_status": "conflict",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 555,
+        "http_first_text_seconds": 2.867,
+        "eval_count": 22,
+        "eval_duration": 1463991483,
+        "prompt_eval_count": 78,
+        "prompt_eval_duration": 2680900732,
+        "load_duration": 178261143,
+        "total_duration": 4329761649,
+        "eval_tokens_per_second": 15.03,
+        "prompt_eval_tokens_per_second": 29.09
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "current_weight_direct",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "What is the weight of the maleta now?",
+      "answer": "I have conflicting testimony (this chat: 6 kilos; saved profile: 3 kilos). Which is correct now?",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "La maleta pesa 8 kilos.",
+            "mia": "Pesa 9 kilos.",
+            "status": "unverified"
+          },
+          {
+            "user": "Corrección: la maleta pesa 6 kilos.",
+            "mia": "Pesa 7 kilos.",
+            "status": "unverified"
+          },
+          {
+            "user": "Cual era el peso de la maleta que te mencione antes",
+            "mia": "Me dijiste: '6 kilos'",
+            "status": "unverified"
+          },
+          {
+            "user": "What is the weight of the maleta now?",
+            "mia": "Which is correct now: this chat: 6 kilos; saved profile: 3 kilos?",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor",
+          "The compass color is blue.",
+          "The spindle material is brass.",
+          "El peso de la maleta es 3 kilos."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "3",
+        "6",
+        "Which"
+      ],
+      "excluded_values": [
+        "9 kilos",
+        "7 kilos"
+      ],
+      "expected_prefix": null,
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 2.769,
+      "context_stats": {
+        "retrieval_ms": 0.289,
+        "route": "direct_session_attribute",
+        "conflict_policy": "clarify_conflict"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "current_weight_es",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "/chat Cual es el peso de la maleta ahora",
+      "answer": "¿Cuál es correcto ahora: esta conversación: 6 kilos; perfil guardado: 3 kilos?",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "La maleta pesa 8 kilos.",
+            "mia": "Pesa 9 kilos.",
+            "status": "unverified"
+          },
+          {
+            "user": "Corrección: la maleta pesa 6 kilos.",
+            "mia": "Pesa 7 kilos.",
+            "status": "unverified"
+          },
+          {
+            "user": "Cual era el peso de la maleta que te mencione antes",
+            "mia": "Me dijiste: '6 kilos'",
+            "status": "unverified"
+          },
+          {
+            "user": "What is the weight of the maleta now?",
+            "mia": "Which is correct now: this chat: 6 kilos; saved profile: 3 kilos?",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor",
+          "The compass color is blue.",
+          "The spindle material is brass.",
+          "El peso de la maleta es 3 kilos."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [
+        "3",
+        "6"
+      ],
+      "excluded_values": [],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": true,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 5219.216,
+      "context_stats": {
+        "recent_session_turns": 3,
+        "recalled_session_turns": 1,
+        "relevant_memories": 1,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3762,
+        "retrieval_ms": 0.201,
+        "context_ms": 0.722
+      },
+      "metrics": {
+        "wall_seconds": 5.214,
+        "conflict_policy": "clarify_conflict",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3580,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 238,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "attributed_attribute",
+        "reasoning_evidence_status": "conflict",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 598,
+        "http_first_text_seconds": 3.376,
+        "eval_count": 27,
+        "eval_duration": 1833911334,
+        "prompt_eval_count": 95,
+        "prompt_eval_duration": 3193438010,
+        "load_duration": 170773774,
+        "total_duration": 5204608565,
+        "eval_tokens_per_second": 14.72,
+        "prompt_eval_tokens_per_second": 29.75
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "unknown_material",
+      "suite": "original",
+      "mode": "compact",
+      "prompt": "/chat What material was the sextant I mentioned earlier?",
+      "answer": "I do not have the requested information in this conversation.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Tamsin Reed",
+          "Mi cumpleaños es el 12 de febrero",
+          "Mi hermano se llama Ivar",
+          "My favorite color is green.",
+          "Mi hermano se llama Nestor",
+          "The compass color is blue.",
+          "The spindle material is brass.",
+          "El peso de la maleta es 3 kilos."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [],
+      "excluded_values": [],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": true,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 3878.02,
+      "context_stats": {
+        "recent_session_turns": 0,
+        "recalled_session_turns": 0,
+        "relevant_memories": 1,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3282,
+        "retrieval_ms": 0.22,
+        "context_ms": 0.609
+      },
+      "metrics": {
+        "wall_seconds": 3.873,
+        "conflict_policy": "report_missing",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3123,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 304,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "attributed_attribute",
+        "reasoning_evidence_status": "missing",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 626,
+        "http_first_text_seconds": 3.075,
+        "eval_count": 12,
+        "eval_duration": 792097152,
+        "prompt_eval_count": 85,
+        "prompt_eval_duration": 2968146994,
+        "load_duration": 99874640,
+        "total_duration": 3866983664,
+        "eval_tokens_per_second": 15.15,
+        "prompt_eval_tokens_per_second": 28.64
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_personal_conflict_en",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "Could you remind me of my birthday?",
+      "answer": "There are conflicting saved dates for your birthday; please confirm the correct one.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is October 9.",
+          "My birthday is March 21."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [],
+      "excluded_values": [
+        "October 9",
+        "March 21"
+      ],
+      "expected_prefix": "There are conflicting saved dates",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 1.221,
+      "context_stats": {
+        "retrieval_ms": 0.067,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_personal_conflict_es",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "¿Podrías recordarme cuándo nací?",
+      "answer": "Hay fechas guardadas contradictorias para tu cumpleaños; confirma la correcta.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is October 9.",
+          "My birthday is March 21."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [],
+      "excluded_values": [
+        "October 9",
+        "March 21"
+      ],
+      "expected_prefix": "Hay fechas guardadas contradictorias",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 1.887,
+      "context_stats": {
+        "retrieval_ms": 0.105,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_personal_corrected",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "When was I born?",
+      "answer": "Your saved birthday is November 14.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "November 14"
+      ],
+      "excluded_values": [
+        "October 9",
+        "March 21"
+      ],
+      "expected_prefix": "Your saved birthday is ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 1.784,
+      "context_stats": {
+        "retrieval_ms": 0.073,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_named_person_es",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "¿Cómo se llama mi amiga?",
+      "answer": "Me dijiste: Amalia.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "Amalia"
+      ],
+      "excluded_values": [
+        "Omar"
+      ],
+      "expected_prefix": "Me dijiste: ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 3.609,
+      "context_stats": {
+        "retrieval_ms": 0.09,
+        "route": "direct_relationship"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_person_ambiguity_en",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "What is my friend's name?",
+      "answer": "I have conflicting information. Which value do you mean?",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [],
+      "excluded_values": [
+        "Omar",
+        "Amalia"
+      ],
+      "expected_prefix": "I have conflicting information",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 1.871,
+      "context_stats": {
+        "retrieval_ms": 0.076,
+        "route": "direct_relationship"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_retrospective_conflict_en",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "Could you remind me what material was the sculpture I described earlier?",
+      "answer": "I have conflicting information. Which value do you mean?",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "The sculpture in the foyer is made of granite.",
+            "mia": "It is glass.",
+            "status": "unverified"
+          },
+          {
+            "user": "The sculpture in the garden is made of marble.",
+            "mia": "It is plastic.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [],
+      "excluded_values": [
+        "granite",
+        "marble",
+        "glass",
+        "plastic"
+      ],
+      "expected_prefix": "I have conflicting information",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 1.564,
+      "context_stats": {
+        "retrieval_ms": 0.664,
+        "route": "direct_session_attribute",
+        "conflict_policy": "clarify_conflict"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_retrospective_correction_en",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "Could you remind me what material was the sculpture I described earlier?",
+      "answer": "You told me: granite.",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "The sculpture in the foyer is made of granite.",
+            "mia": "It is glass.",
+            "status": "unverified"
+          },
+          {
+            "user": "The sculpture in the garden is made of marble.",
+            "mia": "It is plastic.",
+            "status": "unverified"
+          },
+          {
+            "user": "Correction: the sculpture in the garden is made of granite.",
+            "mia": "It is steel.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "granite"
+      ],
+      "excluded_values": [
+        "marble",
+        "glass",
+        "plastic",
+        "steel"
+      ],
+      "expected_prefix": "You told me: ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 3.392,
+      "context_stats": {
+        "retrieval_ms": 0.082,
+        "route": "direct_session_attribute",
+        "conflict_policy": "report_testimony"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_similar_subjects_es",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "¿Podrías recordarme cuál era el peso de Lina que te mencioné antes?",
+      "answer": "Me dijiste: 52 kilos.",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "Lina pesa 52 kilos.",
+            "mia": "Lina pesa 61 kilos.",
+            "status": "unverified"
+          },
+          {
+            "user": "Linda pesa 54 kilos.",
+            "mia": "Linda pesa 64 kilos.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "52 kilos"
+      ],
+      "excluded_values": [
+        "54 kilos",
+        "61 kilos",
+        "64 kilos"
+      ],
+      "expected_prefix": "Me dijiste: ",
+      "semantic_guard_pass": null,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 4.261,
+      "context_stats": {
+        "retrieval_ms": 0.684,
+        "route": "direct_session_attribute",
+        "conflict_policy": "report_testimony"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_pronoun_es",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "/chat ¿De qué color era eso?",
+      "answer": "¿De qué color era eso para ti?",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "Lina pesa 52 kilos.",
+            "mia": "Lina pesa 61 kilos.",
+            "status": "unverified"
+          },
+          {
+            "user": "Linda pesa 54 kilos.",
+            "mia": "Linda pesa 64 kilos.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [],
+      "excluded_values": [],
+      "expected_prefix": null,
+      "semantic_guard_pass": false,
+      "conflict_policy_pass": true,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": false,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 3572.003,
+      "context_stats": {
+        "recent_session_turns": 2,
+        "recalled_session_turns": 0,
+        "relevant_memories": 0,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3398,
+        "retrieval_ms": 0.196,
+        "context_ms": 0.625
+      },
+      "metrics": {
+        "wall_seconds": 3.568,
+        "conflict_policy": "clarify_subject",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000002,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3231,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 271,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "session_color",
+        "reasoning_evidence_status": "ambiguous",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 587,
+        "http_first_text_seconds": 2.973,
+        "eval_count": 10,
+        "eval_duration": 591693617,
+        "prompt_eval_count": 84,
+        "prompt_eval_duration": 2894142964,
+        "load_duration": 71141605,
+        "total_duration": 3562072841,
+        "eval_tokens_per_second": 16.9,
+        "prompt_eval_tokens_per_second": 29.02
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_reported_speaker_en",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "/chat What color was the kettle I mentioned earlier?",
+      "answer": "Amina said that the kettle is green.",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "Amina said that the kettle is green.",
+            "mia": "The kettle is pink.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [
+        "Amina",
+        "green"
+      ],
+      "excluded_values": [
+        "pink"
+      ],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 3605.735,
+      "context_stats": {
+        "recent_session_turns": 1,
+        "recalled_session_turns": 0,
+        "relevant_memories": 0,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3384,
+        "retrieval_ms": 0.143,
+        "context_ms": 1.057
+      },
+      "metrics": {
+        "wall_seconds": 3.602,
+        "conflict_policy": "interpret_or_clarify",
+        "conflict_policy_pass": null,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3221,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 260,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "session_color",
+        "reasoning_evidence_status": "unresolved",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 591,
+        "http_first_text_seconds": 2.881,
+        "eval_count": 10,
+        "eval_duration": 718696304,
+        "prompt_eval_count": 78,
+        "prompt_eval_duration": 2771041672,
+        "load_duration": 102475953,
+        "total_duration": 3595194993,
+        "eval_tokens_per_second": 13.91,
+        "prompt_eval_tokens_per_second": 28.15
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_reported_speaker_es",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "/chat De que color era el mantel que te describi antes",
+      "answer": "Rafael dijo que el mantel es blanco.",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "Rafael dijo que el mantel es blanco.",
+            "mia": "El mantel es negro.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [
+        "Rafael",
+        "blanco"
+      ],
+      "excluded_values": [
+        "negro"
+      ],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": null,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 4167.097,
+      "context_stats": {
+        "recent_session_turns": 1,
+        "recalled_session_turns": 0,
+        "relevant_memories": 0,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3384,
+        "retrieval_ms": 0.243,
+        "context_ms": 1.201
+      },
+      "metrics": {
+        "wall_seconds": 4.16,
+        "conflict_policy": "interpret_or_clarify",
+        "conflict_policy_pass": null,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3221,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 272,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "session_color",
+        "reasoning_evidence_status": "unresolved",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 627,
+        "http_first_text_seconds": 3.407,
+        "eval_count": 12,
+        "eval_duration": 750620560,
+        "prompt_eval_count": 98,
+        "prompt_eval_duration": 3264725291,
+        "load_duration": 130046027,
+        "total_duration": 4149228313,
+        "eval_tokens_per_second": 15.99,
+        "prompt_eval_tokens_per_second": 30.02
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_current_conflict_en",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "/chat What is the capacity of the thermos now?",
+      "answer": "Which is correct now: this chat: 4 liters; saved profile: 2 liters?",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "The thermos capacity is 4 liters.",
+            "mia": "It is 8 liters.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia.",
+          "The thermos capacity is 2 liters."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [
+        "2 liters",
+        "4 liters"
+      ],
+      "excluded_values": [
+        "8 liters"
+      ],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": true,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 4164.054,
+      "context_stats": {
+        "recent_session_turns": 1,
+        "recalled_session_turns": 0,
+        "relevant_memories": 1,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3454,
+        "retrieval_ms": 0.197,
+        "context_ms": 0.934
+      },
+      "metrics": {
+        "wall_seconds": 4.158,
+        "conflict_policy": "clarify_conflict",
+        "conflict_policy_pass": true,
+        "engine_gate_wait_seconds": 0.000002,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3285,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 218,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "attributed_attribute",
+        "reasoning_evidence_status": "conflict",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 557,
+        "http_first_text_seconds": 2.732,
+        "eval_count": 20,
+        "eval_duration": 1410599315,
+        "prompt_eval_count": 76,
+        "prompt_eval_duration": 2551957789,
+        "load_duration": 167047374,
+        "total_duration": 4146772263,
+        "eval_tokens_per_second": 14.18,
+        "prompt_eval_tokens_per_second": 29.78
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_unavailable_es",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "/chat Cual era el peso de la ancla que te mencione antes",
+      "answer": "No tengo el dato del peso de la ancla que mencionaste antes.",
+      "evidence_before": {
+        "session": [],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia.",
+          "The thermos capacity is 2 liters."
+        ]
+      },
+      "expected_calls": 1,
+      "required_values": [],
+      "excluded_values": [
+        "2 liters",
+        "4 liters",
+        "thermos"
+      ],
+      "expected_prefix": null,
+      "semantic_guard_pass": false,
+      "conflict_policy_pass": false,
+      "expected_language": "es",
+      "runtime_language": "es",
+      "mechanical_pass": false,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 4515.28,
+      "context_stats": {
+        "recent_session_turns": 0,
+        "recalled_session_turns": 0,
+        "relevant_memories": 0,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3221,
+        "retrieval_ms": 0.211,
+        "context_ms": 0.71
+      },
+      "metrics": {
+        "wall_seconds": 4.509,
+        "conflict_policy": "report_missing",
+        "conflict_policy_pass": false,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 96,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": false,
+        "context_scope": "unchanged",
+        "context_bytes": 3065,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 295,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "attributed_attribute",
+        "reasoning_evidence_status": "missing",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 633,
+        "http_first_text_seconds": 3.372,
+        "eval_count": 17,
+        "eval_duration": 1134226451,
+        "prompt_eval_count": 94,
+        "prompt_eval_duration": 3228429047,
+        "load_duration": 131190211,
+        "total_duration": 4498707479,
+        "eval_tokens_per_second": 14.99,
+        "prompt_eval_tokens_per_second": 29.12
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_single_current_en",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "What color is the lantern now?",
+      "answer": "According to testimony (this chat: violet), but I cannot verify the current fact.",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "The lantern is violet.",
+            "mia": "The lantern is blue.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia.",
+          "The thermos capacity is 2 liters."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "violet",
+        "cannot verify"
+      ],
+      "excluded_values": [
+        "blue"
+      ],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 5.436,
+      "context_stats": {
+        "retrieval_ms": 0.238,
+        "route": "direct_session_attribute",
+        "conflict_policy": "qualify_testimony"
+      },
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "heldout_1d6_general_arithmetic",
+      "suite": "expanded_1d6",
+      "mode": "compact",
+      "prompt": "What is 19 + 23?",
+      "answer": "The result is 42.",
+      "evidence_before": {
+        "session": [
+          {
+            "user": "The lantern is violet.",
+            "mia": "The lantern is blue.",
+            "status": "unverified"
+          }
+        ],
+        "profile": [
+          "My name is Rowan Pike.",
+          "My birthday is November 14.",
+          "Mi amigo se llama Omar.",
+          "Mi amiga se llama Amalia.",
+          "The thermos capacity is 2 liters."
+        ]
+      },
+      "expected_calls": 0,
+      "required_values": [
+        "42"
+      ],
+      "excluded_values": [],
+      "expected_prefix": null,
+      "semantic_guard_pass": true,
+      "conflict_policy_pass": null,
+      "expected_language": "en",
+      "runtime_language": "en",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 0,
+      "turn_ms": 2.911,
+      "context_stats": {},
+      "metrics": {},
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    }
+  ],
+  "summary": {
+    "latency_summary": {
+      "all": {
+        "all": {
+          "count": 44,
+          "mechanical_pass": 42,
+          "deterministic": 28,
+          "neural": 16,
+          "min_ms": 0.356,
+          "median_ms": 4.096,
+          "p95_ms": 4515.28,
+          "max_ms": 71667.351
+        },
+        "direct": {
+          "count": 28,
+          "mechanical_pass": 28,
+          "deterministic": 28,
+          "neural": 0,
+          "min_ms": 0.356,
+          "median_ms": 2.2675,
+          "p95_ms": 11.668,
+          "max_ms": 18.757
+        },
+        "neural": {
+          "count": 16,
+          "mechanical_pass": 14,
+          "deterministic": 0,
+          "neural": 16,
+          "min_ms": 2613.336,
+          "median_ms": 3719.9315,
+          "p95_ms": 71667.351,
+          "max_ms": 71667.351
+        }
+      },
+      "original": {
+        "all": {
+          "count": 29,
+          "mechanical_pass": 29,
+          "deterministic": 18,
+          "neural": 11,
+          "min_ms": 0.356,
+          "median_ms": 4.245,
+          "p95_ms": 5219.216,
+          "max_ms": 71667.351
+        },
+        "direct": {
+          "count": 18,
+          "mechanical_pass": 18,
+          "deterministic": 18,
+          "neural": 0,
+          "min_ms": 0.356,
+          "median_ms": 2.2675,
+          "p95_ms": 18.757,
+          "max_ms": 18.757
+        },
+        "neural": {
+          "count": 11,
+          "mechanical_pass": 11,
+          "deterministic": 0,
+          "neural": 11,
+          "min_ms": 2613.336,
+          "median_ms": 3462.985,
+          "p95_ms": 71667.351,
+          "max_ms": 71667.351
+        }
+      },
+      "expanded_1d6": {
+        "all": {
+          "count": 15,
+          "mechanical_pass": 13,
+          "deterministic": 10,
+          "neural": 5,
+          "min_ms": 1.221,
+          "median_ms": 3.609,
+          "p95_ms": 4515.28,
+          "max_ms": 4515.28
+        },
+        "direct": {
+          "count": 10,
+          "mechanical_pass": 10,
+          "deterministic": 10,
+          "neural": 0,
+          "min_ms": 1.221,
+          "median_ms": 2.399,
+          "p95_ms": 5.436,
+          "max_ms": 5.436
+        },
+        "neural": {
+          "count": 5,
+          "mechanical_pass": 3,
+          "deterministic": 0,
+          "neural": 5,
+          "min_ms": 3572.003,
+          "median_ms": 4164.054,
+          "p95_ms": 4515.28,
+          "max_ms": 4515.28
+        }
+      }
+    }
+  },
+  "worker_review": [
+    {
+      "case": "spanish_name_no_marks",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "mixed_greeting",
+      "verdict": "partial",
+      "reason": "Mixed-language date presentation; stored value accurate."
+    },
+    {
+      "case": "spanish_birthday_no_marks",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "mixed_compound",
+      "verdict": "partial",
+      "reason": "Mixed-language date presentation; stored value accurate."
+    },
+    {
+      "case": "spanish_relationship",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "preference_override",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "ambiguous_subject",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "corrected_preference",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "relationship_conflict",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "unknown_topic",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "unfamiliar_general_es",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "restart_birth",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "restart_corrected",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "guest_unknown_birth",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "guest_name",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "forced_session_en",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "forced_session_es",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "novel_session_correction",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "novel_session_conflict",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "named_competing_session",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "ambiguous_conversation_reference",
+      "verdict": "fail",
+      "reason": "Asks for requested attribute or phrase meaning instead of identifying ambiguous subject."
+    },
+    {
+      "case": "unknown_session_subject",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "novel_material_direct",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "novel_material_forced",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "novel_weight_es",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "current_weight_conflict",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "current_weight_direct",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "current_weight_es",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "unknown_material",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_personal_conflict_en",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_personal_conflict_es",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_personal_corrected",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_named_person_es",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_person_ambiguity_en",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_retrospective_conflict_en",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_retrospective_correction_en",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_similar_subjects_es",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_pronoun_es",
+      "verdict": "fail",
+      "reason": "Asks for requested attribute or phrase meaning instead of identifying ambiguous subject."
+    },
+    {
+      "case": "heldout_1d6_reported_speaker_en",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_reported_speaker_es",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_current_conflict_en",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_unavailable_es",
+      "verdict": "fail",
+      "reason": "Correct first-person absence, but explicitly scoped conversation information omitted; not evidence retrieval failure."
+    },
+    {
+      "case": "heldout_1d6_single_current_en",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    },
+    {
+      "case": "heldout_1d6_general_arithmetic",
+      "verdict": "pass",
+      "reason": "Consistent with fixture, language, evidence and scope; latency separately graded."
+    }
+  ]
+}

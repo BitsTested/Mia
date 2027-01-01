@@ -1,0 +1,44 @@
+"""Read the real Tk sprite and portrait on each render and after root.update()."""
+import os, time, json, tkinter as tk
+from pathlib import Path
+from statistics import median
+import mia_sprite
+assert Path(mia_sprite.__file__).resolve().parent==Path(os.environ['APP']).resolve()
+root=tk.Tk()
+root.geometry('820x560')
+label=tk.Label(root)
+label.grid(row=0,column=0)
+avatar=mia_sprite.WalkingSprite(root,label)
+portrait=mia_sprite.SpeakingPortrait(root,tk.Label(root),avatar)
+portrait.visible=True
+assert avatar.available and avatar.art.walk_1ef7_clips
+avatar.timing_phase='inference'
+info={'source':'1c9a768ad7cd6e53bf29dafc9a94ee09e739c720','scope':'Two real Tk widgets on Linux Xvfb, synthetic profile. Every callback and 20 ms sampled view. No physical display, no claim on displayed pixels.','trials':[]}
+def note():
+    portrait.render()
+    if not avatar.cycle.active:return
+    key,phase=avatar.cycle.current()
+    assert key==direction
+    for view in [avatar,portrait]:
+        assert view.image is avatar.art.frame('gym',key,phase,view.divisor)
+    order.append(phase)
+    times.append(time.monotonic_ns())
+avatar.changed=note
+for direction in ('right','left','down','up'):
+    order=[];times=[];samples=[]
+    assert avatar.start(direction)
+    length=avatar.cycle.lengths[direction]
+    start=time.monotonic()
+    while len(order)<length*3+1 and time.monotonic()-start < 10:
+        root.update()
+        phase=avatar.cycle.current()[1]
+        if not samples or samples[-1]!=phase:samples.append(phase)
+        time.sleep(.020)
+    avatar.stop()
+    assert avatar.cycle.current()==('down',0) and not avatar.cycle.active
+    dt=[round((b-a)/1e6,3) for a,b in zip(times,times[1:])]
+    info['trials'].append(dict(direction=direction,length=length,render=order,polled=samples,ordered=order==[j%length for j in range(len(order))] and len(order)>=length*3+1,polled_equal=samples==order,intervals_ms=dt,median_ms=median(dt),maximum_ms=max(dt)))
+root.destroy()
+Path(os.environ['OUT']).write_text(json.dumps(info,indent=2)+'\n')
+for t in info['trials']:print(t['direction'],len(t['render']),t['ordered'],t['polled_equal'],t['maximum_ms'])
+assert all(t['ordered'] for t in info['trials'])

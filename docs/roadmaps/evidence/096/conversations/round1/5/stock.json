@@ -1,0 +1,676 @@
+{
+  "version": "0.9.5",
+  "source": "63d6689026f9d22a801f4577c9eb5434d526970f",
+  "group": 5,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14674196,
+  "rows": [
+    {
+      "id": 61,
+      "language": "es",
+      "prompt": "Quiero llevarle flores a una amiga, pero tengo poco espacio en el bolso. ¿Qué hago?",
+      "category": "ordinary",
+      "criterion": "Sugerir una opción compacta y proteger las flores.",
+      "seconds": 10.412,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Puedes llevar unas flores pequeñas o un ramo compacto, como girasoles o claveles, que no ocupen mucho espacio. Si no tienes mucho espacio, también puedes llevar una pequeña maceta con una flor que crezca bien en el bolsillo.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11761136,
+      "metrics": {
+        "http_first_text_seconds": 5.462,
+        "load_duration": 1119868396,
+        "prompt_eval_count": 88,
+        "prompt_eval_duration": 4299385594,
+        "eval_duration": 4913634107,
+        "eval_count": 58,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 330,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 85,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.135
+      }
+    },
+    {
+      "id": 62,
+      "language": "es",
+      "prompt": "Me acaban de decir que le da alergia el polen. Mejor otra cosa.",
+      "category": "correction",
+      "criterion": "Cambiar a un detalle sin polen y compacto.",
+      "seconds": 6.996,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Entonces, evita las flores que liberan polen, como las margaritas o las rosas. Puedes llevar una pequeña flor de tipo de clavel o una taza de flores secas, que no generan alergia y ocupan poco espacio.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11726752,
+      "metrics": {
+        "http_first_text_seconds": 1.746,
+        "load_duration": 182132763,
+        "prompt_eval_count": 175,
+        "prompt_eval_duration": 1557334105,
+        "eval_duration": 5220983836,
+        "eval_count": 60,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 620,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 312,
+          "environment": 0,
+          "user_input": 63,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.884
+      }
+    },
+    {
+      "id": 63,
+      "language": "en",
+      "prompt": "Could I make that with just a pen and a spare envelope?",
+      "category": "followup",
+      "criterion": "Adapt the gift to an envelope and pen, keeping the allergy constraint.",
+      "seconds": 14.54,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Yes, you can write a short note and put it in a spare envelope—no flowers needed. Just write something warm like \"Thinking of you, hope you're well!\" and slip it in.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11725144,
+      "metrics": {
+        "http_first_text_seconds": 10.722,
+        "load_duration": 175139364,
+        "prompt_eval_count": 252,
+        "prompt_eval_duration": 10537147157,
+        "eval_duration": 3798387378,
+        "eval_count": 41,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 855,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 577,
+          "environment": 0,
+          "user_input": 55,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.038
+      }
+    },
+    {
+      "id": 64,
+      "language": "en",
+      "prompt": "What did she give me on my last birthday?",
+      "category": "unknown",
+      "criterion": "No invented gift or birthday history.",
+      "seconds": 140.366,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't have any saved testimony about a birthday gift from you. The context provided does not include any record of a gift given on a birthday. If you'd like to share what you remember, I can help reflect on it.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11188112,
+      "metrics": {
+        "http_first_text_seconds": 132.72,
+        "load_duration": 2058112086,
+        "prompt_eval_count": 2007,
+        "prompt_eval_duration": 130625530477,
+        "eval_duration": 7599071591,
+        "eval_count": 48,
+        "done_reason": "stop",
+        "route_reason": "context_required",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9769,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 933,
+          "environment": 2828,
+          "user_input": 41,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.72
+      }
+    },
+    {
+      "id": 65,
+      "language": "es",
+      "prompt": "¿Cómo explico a un niño por qué la Luna parece seguirnos en el carro?",
+      "category": "ordinary",
+      "criterion": "Explicar en términos sencillos la distancia y el cambio aparente pequeño.",
+      "seconds": 11.927,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "La Luna no sigue tu carro, es solo una ilusión porque, mientras conduces, tu visión cambia y la Luna parece estar cerca. Es como si estuvieras viendo un objeto que se mueve con el carro, pero en realidad, la Luna está muy lejos y no se mueve.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11836620,
+      "metrics": {
+        "http_first_text_seconds": 5.97,
+        "load_duration": 1896581055,
+        "prompt_eval_count": 81,
+        "prompt_eval_duration": 4032519893,
+        "eval_duration": 5925243632,
+        "eval_count": 67,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 318,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 73,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.775
+      }
+    },
+    {
+      "id": 66,
+      "language": "es",
+      "prompt": "¿Y por qué los postes cercanos parecen ir tan rápido hacia atrás?",
+      "category": "followup",
+      "criterion": "Relacionar el movimiento aparente con la cercanía.",
+      "seconds": 6.511,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Los postes cercanos parecen moverse rápido hacia atrás porque tus ojos ven el mundo cerca y cambia rápido cuando te mueves. Es como si estuvieras en un juego donde los objetos cercanos se mueven más que los lejanos.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11834408,
+      "metrics": {
+        "http_first_text_seconds": 1.656,
+        "load_duration": 147525403,
+        "prompt_eval_count": 174,
+        "prompt_eval_duration": 1496760130,
+        "eval_duration": 4833642705,
+        "eval_count": 55,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 632,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 318,
+          "environment": 0,
+          "user_input": 69,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.899
+      }
+    },
+    {
+      "id": 67,
+      "language": "en",
+      "prompt": "If we stop the car, which of those effects should disappear?",
+      "category": "complex",
+      "criterion": "The vehicle-induced apparent motion stops, distinguish real celestial motion if relevant.",
+      "seconds": 13.793,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "If we stop the car, the illusion of the posts moving backward should disappear. The Moon still appears in the sky, but it won’t seem to follow us anymore.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11829480,
+      "metrics": {
+        "http_first_text_seconds": 10.65,
+        "load_duration": 242233776,
+        "prompt_eval_count": 250,
+        "prompt_eval_duration": 10386135681,
+        "eval_duration": 3128583324,
+        "eval_count": 35,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 907,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 606,
+          "environment": 0,
+          "user_input": 60,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.815
+      }
+    },
+    {
+      "id": 68,
+      "language": "en",
+      "prompt": "Different question. What makes a joke a pun?",
+      "category": "switch",
+      "criterion": "Explain play on multiple meanings or similar sounds.",
+      "seconds": 20.555,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "A pun is a joke that plays on words that sound similar but have different meanings. For example, \"I'm reading a book on anti-gravity — it's impossible to put down!\" uses homophones to create a humorous twist.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11823120,
+      "metrics": {
+        "http_first_text_seconds": 16.011,
+        "load_duration": 131825749,
+        "prompt_eval_count": 354,
+        "prompt_eval_duration": 15872751819,
+        "eval_duration": 4525725056,
+        "eval_count": 49,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1489,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 952,
+          "environment": 0,
+          "user_input": 44,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.815
+      }
+    },
+    {
+      "id": 69,
+      "language": "es",
+      "prompt": "Tengo seis botellas de medio litro para cuatro personas. ¿Cuánto toca por persona por igual?",
+      "category": "complex",
+      "criterion": "Tres litros en total, 750 ml por persona.",
+      "seconds": 7.028,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Tienes 6 botellas de medio litro, que son 6 × 0.5 = 3 litros en total.  \nPara 4 personas, cada una recibe 3 ÷ 4 = 0.75 litros.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11813296,
+      "metrics": {
+        "http_first_text_seconds": 2.455,
+        "load_duration": 200848459,
+        "prompt_eval_count": 87,
+        "prompt_eval_duration": 2246150685,
+        "eval_duration": 4551150947,
+        "eval_count": 54,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 339,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 94,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.896
+      }
+    },
+    {
+      "id": 70,
+      "language": "es",
+      "prompt": "Llegaron dos personas más. ¿Cómo queda el reparto?",
+      "category": "correction",
+      "criterion": "Seis personas reciben 500 ml cada una.",
+      "seconds": 5.287,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Ahora hay 4 + 2 = 6 personas.  \nTienes 3 litros en total, así que cada persona recibe 3 ÷ 6 = 0.5 litros.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11813676,
+      "metrics": {
+        "http_first_text_seconds": 1.454,
+        "load_duration": 175372075,
+        "prompt_eval_count": 164,
+        "prompt_eval_duration": 1273605776,
+        "eval_duration": 3802283457,
+        "eval_count": 44,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 520,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 222,
+          "environment": 0,
+          "user_input": 53,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.765
+      }
+    },
+    {
+      "id": 71,
+      "language": "en",
+      "prompt": "What if we save one full bottle for later before sharing the rest?",
+      "category": "followup",
+      "criterion": "2.5 liters split by six, about 417 ml per person.",
+      "seconds": 150.452,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "That’s a thoughtful plan—saving one full bottle for later means the remaining five bottles (3 liters total) are shared equally among the others.  \n\nIf you're sharing 3 liters among 4 people, each gets 0.75 liters. Saving one bottle (0.5 liters) for later would leave 2.5 liters to be shared, so each of the 4 people would get 2.5 ÷ 4 = 0.625 liters.  \n\nSo, the final split would be: 0.625 liters per person, plus one bottle saved for later.  \n\nWould you like to adjust how many bottles are saved or how many people are involved?",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11217232,
+      "metrics": {
+        "http_first_text_seconds": 127.648,
+        "load_duration": 1838404509,
+        "prompt_eval_count": 1952,
+        "prompt_eval_duration": 125768028000,
+        "eval_duration": 22745631475,
+        "eval_count": 144,
+        "done_reason": "stop",
+        "route_reason": "matched_evidence",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9440,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 116,
+          "history": 473,
+          "environment": 2828,
+          "user_input": 66,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.878
+      }
+    },
+    {
+      "id": 72,
+      "language": "en",
+      "prompt": "Can you tell which person actually drank the most?",
+      "category": "unknown",
+      "criterion": "The planned division gives no record of actual consumption.",
+      "seconds": 28.74,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't know which person drank the most—no one's drinking habits were recorded or discussed. We only calculated how much each person should get, not who actually consumed what.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11844904,
+      "metrics": {
+        "http_first_text_seconds": 25.114,
+        "load_duration": 1649564572,
+        "prompt_eval_count": 457,
+        "prompt_eval_duration": 23416461160,
+        "eval_duration": 3602073022,
+        "eval_count": 37,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1662,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1119,
+          "environment": 0,
+          "user_input": 50,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.857
+      }
+    }
+  ]
+}

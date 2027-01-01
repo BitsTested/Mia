@@ -1,0 +1,56 @@
+{
+  "model": "Piper es_MX-claude-high",
+  "cpu_threads": 2,
+  "init_ms": 1010.496,
+  "peak_rss_kib": 276544,
+  "rows": [
+    {
+      "file": "ordinary-original.flac",
+      "text": "¿Te provoca un café? Tenemos un ratico antes de salir.",
+      "regional_phoneme_rules": false,
+      "warm_synthesis_ms": 580.816,
+      "audio_seconds": 3.947,
+      "real_time_factor": 0.1471
+    },
+    {
+      "file": "ordinary-regional.flac",
+      "text": "¿Te provoca un café? Tenemos un ratico antes de salir.",
+      "regional_phoneme_rules": true,
+      "warm_synthesis_ms": 616.67,
+      "audio_seconds": 4.041,
+      "real_time_factor": 0.1526
+    },
+    {
+      "file": "names_dates-original.flac",
+      "text": "Mariela Márquez llega el jueves 26 de marzo a las ocho y media. ¿La esperamos?",
+      "regional_phoneme_rules": false,
+      "warm_synthesis_ms": 772.59,
+      "audio_seconds": 5.712,
+      "real_time_factor": 0.1353
+    },
+    {
+      "file": "names_dates-regional.flac",
+      "text": "Mariela Márquez llega el jueves 26 de marzo a las ocho y media. ¿La esperamos?",
+      "regional_phoneme_rules": true,
+      "warm_synthesis_ms": 715.759,
+      "audio_seconds": 5.771,
+      "real_time_factor": 0.124
+    },
+    {
+      "file": "numbers-original.flac",
+      "text": "El código es 407. La cuenta fue de 12 bolívares con 50 céntimos.",
+      "regional_phoneme_rules": false,
+      "warm_synthesis_ms": 738.157,
+      "audio_seconds": 5.433,
+      "real_time_factor": 0.1359
+    },
+    {
+      "file": "numbers-regional.flac",
+      "text": "El código es 407. La cuenta fue de 12 bolívares con 50 céntimos.",
+      "regional_phoneme_rules": true,
+      "warm_synthesis_ms": 841.883,
+      "audio_seconds": 5.608,
+      "real_time_factor": 0.1501
+    }
+  ]
+}

@@ -1,0 +1,2314 @@
+{
+  "run": "https://github.com/BitsTested/Mia/actions/runs/50324706465",
+  "artifact_id": 17240311758,
+  "artifact_sha256": "fad5fa01e878b13878562943cdc48e1cc7d1a641e1664e67f0f3eac63f195d5b",
+  "scope": "Windows CPU runner with synthetic RC73YA identity, real discovery and memory",
+  "source": "5a797d97337571451c8561685d13fb52ffcec5cf",
+  "initial": {
+    "runtime_verified_owned": true,
+    "runtime_trial": true,
+    "external_power": true,
+    "available_ram_bytes": 14206930944,
+    "os_visible_ram_bytes": 17174360064,
+    "available_commit_bytes": 17600757760,
+    "logical_cpus": 4,
+    "resident_models_count": 0,
+    "requested_vulkan": true,
+    "cpu_fallback_observed": false,
+    "radeon_vulkan_discovered": false,
+    "devices_before_filtering": 0,
+    "version": "0.15.6",
+    "backend": null,
+    "backend_evidence": null,
+    "placement": "not_loaded",
+    "model_identity": null,
+    "kv_cache_type": null,
+    "runner_kv_cache_type": null,
+    "scope": "Runner and placement sample for the recorded instant."
+  },
+  "dependencies": {
+    "clean_setup": {
+      "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "model_mode": "isolated",
+      "runtime": "0.15.6",
+      "speech": "managed"
+    },
+    "clean_seconds": 103.549,
+    "x64_runtime_verified": true,
+    "reused_verified_model_cache": true,
+    "reuse_seconds": 3.621
+  },
+  "controls": [
+    {
+      "preset": "cpu-4",
+      "requested": {
+        "num_ctx": 4096,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "quality": [
+        true,
+        true,
+        true
+      ],
+      "blocked": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "preset": "hybrid-16",
+      "requested": {
+        "num_ctx": 4096,
+        "num_thread": 4,
+        "num_gpu": 16,
+        "num_batch": 512
+      },
+      "quality": [
+        false
+      ],
+      "blocked": [
+        true
+      ]
+    },
+    {
+      "preset": "gpu-first",
+      "requested": {
+        "num_ctx": 4096,
+        "num_thread": 4,
+        "num_gpu": 37,
+        "num_batch": 512
+      },
+      "quality": [
+        false
+      ],
+      "blocked": [
+        true
+      ]
+    }
+  ],
+  "one_token_cpu": [
+    {
+      "name": "cpu4-8192",
+      "requests": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 1.099,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 915744500,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 106347100,
+            "eval_count": 1,
+            "total_duration": 1032110900
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:31:02.0487977Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 0.276,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 85044400,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 106624800,
+            "eval_count": 1,
+            "total_duration": 260473200
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:31:02.0487977Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:31:02.3464596Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    },
+    {
+      "name": "cpu8-8192",
+      "requests": {
+        "num_ctx": 8192,
+        "num_thread": 8,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 79.262,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 895247100,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 41605769500,
+            "eval_count": 1,
+            "total_duration": 42511930500
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:31:45.0683822Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 64.353,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 202078700,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 36700063600,
+            "eval_count": 1,
+            "total_duration": 36904468400
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:31:45.0683822Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:32:58.7378731Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    },
+    {
+      "name": "cpu-auto-8192",
+      "requests": {
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 1.102,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 948660000,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 141642700,
+            "eval_count": 1,
+            "total_duration": 1100699000
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:33:36.7147911Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 0.252,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 117092600,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 120810600,
+            "eval_count": 1,
+            "total_duration": 238952900
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:33:36.7147911Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:33:36.9710012Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    },
+    {
+      "name": "cpu4-4096",
+      "requests": {
+        "num_ctx": 4096,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 1.013,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 827322600,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 107761600,
+            "eval_count": 1,
+            "total_duration": 945714600
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 3497206784,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3497206784,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 4096,
+            "expires_at": "2026-12-18T15:33:38.1935578Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 0.211,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 87877300,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 106492600,
+            "eval_count": 1,
+            "total_duration": 195696100
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 3497206784,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3497206784,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 4096,
+            "expires_at": "2026-12-18T15:33:38.1935578Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 3497206784,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3497206784,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 4096,
+            "expires_at": "2026-12-18T15:33:38.472603Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    },
+    {
+      "name": "cpu4-2048",
+      "requests": {
+        "num_ctx": 2048,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 0.959,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 777467600,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 107511700,
+            "eval_count": 1,
+            "total_duration": 894272300
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 3193119744,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3193119744,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 2048,
+            "expires_at": "2026-12-18T15:33:39.5399258Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 0.265,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 87429000,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 104192400,
+            "eval_count": 1,
+            "total_duration": 263754800
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 3193119744,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3193119744,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 2048,
+            "expires_at": "2026-12-18T15:33:39.5399258Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 3193119744,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3193119744,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 2048,
+            "expires_at": "2026-12-18T15:33:39.8069167Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    },
+    {
+      "name": "cpu4-batch256",
+      "requests": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 256
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 1.151,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 903445700,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 104004900,
+            "eval_count": 1,
+            "total_duration": 1020373700
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4061864960,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4061864960,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:33:41.0657419Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 0.198,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 88704700,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 106619600,
+            "eval_count": 1,
+            "total_duration": 196510900
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 4061864960,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4061864960,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:33:41.0657419Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4061864960,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4061864960,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T15:33:41.3343577Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    }
+  ],
+  "windows_chat_and_application_pairs": [
+    {
+      "mode": "chat",
+      "source": "5a797d97337571451c8561685d13fb52ffcec5cf",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "runtime": "0.15.6",
+      "quota": null,
+      "cpus": 4,
+      "system": "Windows",
+      "rows": [
+        {
+          "language": "en",
+          "question": "Why does a towel dry faster in a breeze?",
+          "confirmed_transcript": false,
+          "resident_before": false,
+          "answer": "A towel dries faster in a breeze because the wind removes the layer of moist air that forms around the towel's surface. When a towel is wet, water evaporates from its surface into the surrounding air. However, if the air near the towel is already saturated with water vapor (i.e., it's humid), the rate of evaporation slows because the air can't absorb more moisture.\n\nA breeze increases the flow of dry air over the wet towel, which:\n\n1. **Replaces the humid air** near the surface with drier air, reducing the humidity gradient and allowing more water to evaporate.\n2. **Increases the rate of evaporation** by enhancing the movement of air, which carries away water vapor molecules from the towel.\n\nThis process is known as **convection**, and it helps maintain a favorable condition for evaporation—dry air on the surface of the towel.\n\nSo, in short: **a breeze speeds up drying by continuously bringing in drier air and removing moist air from the surface of the towel.**",
+          "outcome": "stop",
+          "calls": 1,
+          "seconds": 16.652,
+          "metrics": {
+            "http_first_text_seconds": 1.951,
+            "prompt_eval_count": 18,
+            "prompt_eval_duration": 689395200,
+            "eval_count": 210,
+            "eval_duration": 14959095700,
+            "load_duration": 858261700,
+            "total_duration": 16628482700
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_batch": 512,
+            "num_gpu": 0,
+            "num_thread": 4,
+            "temperature": 0.2,
+            "seed": 42,
+            "num_predict": 256
+          },
+          "payload_bytes": 296,
+          "content_sha256": "4db8c191aabc882126add4f3d483a5241f6e4fcd7787a96e1338803edccb4318",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        },
+        {
+          "language": "es",
+          "question": "¿Por qué se empaña un espejo después de una ducha?",
+          "confirmed_transcript": false,
+          "resident_before": true,
+          "answer": "Se empaña un espejo después de una ducha por un fenómeno físico conocido como **condensación**.\n\nAquí te explico por qué ocurre:\n\n1. **El agua caliente de la ducha**:\n   Cuando tomas una ducha, el agua que sale del grifo está caliente. Esta agua se vaporiza y se convierte en vapor de agua que se dispersa en el aire.\n\n2. **El aire alrededor del espejo se enfría**:\n   El espejo está a una temperatura más baja que el agua caliente que sale de la ducha. El aire que rodea el espejo, al entrar en contacto con el espejo frío, se enfría.\n\n3. **El vapor de agua se condensa**:\n   El vapor de agua del aire (que estaba en estado gaseoso) se enfría y cambia de estado a líquido cuando se encuentra con una superficie fría, como el espejo. Este proceso se llama **condensación**.\n\n4. **Formación de gotas de agua**:\n   Las gotas de agua líquida que se forman en la superficie del espejo",
+          "outcome": "length",
+          "calls": 1,
+          "seconds": 19.193,
+          "metrics": {
+            "http_first_text_seconds": 1.096,
+            "prompt_eval_count": 25,
+            "prompt_eval_duration": 837072700,
+            "eval_count": 256,
+            "eval_duration": 18168561800,
+            "load_duration": 68607400,
+            "total_duration": 19189356700
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_batch": 512,
+            "num_gpu": 0,
+            "num_thread": 4,
+            "temperature": 0.2,
+            "seed": 42,
+            "num_predict": 256
+          },
+          "payload_bytes": 326,
+          "content_sha256": "0725d45ec3f5226890927cce5a81a5fe0cf3eda043029bb5d606b2233116b745",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "app",
+      "source": "3420b71195d8641e48f2614b73b7011b9e91acf1",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "runtime": "0.15.6",
+      "quota": null,
+      "cpus": 4,
+      "system": "Windows",
+      "rows": [
+        {
+          "language": "en",
+          "question": "Why does a towel dry faster in a breeze?",
+          "confirmed_transcript": false,
+          "resident_before": false,
+          "answer": "A towel dries faster in a breeze because the wind removes the layer of moist air that forms on its surface. When a towel is wet, water evaporates from its surface into the surrounding air. If the air around it is still, it becomes saturated with moisture, slowing down evaporation. A breeze moves this humid air away, replacing it with drier air, which allows more water to evaporate quickly. This is a physical process driven by air movement and humidity differences.",
+          "outcome": "generated_unverified",
+          "calls": 1,
+          "failure": null,
+          "seconds": 13.433,
+          "metrics": {
+            "http_first_text_seconds": 6.825,
+            "prompt_eval_count": 159,
+            "prompt_eval_duration": 5827026100,
+            "eval_count": 97,
+            "eval_duration": 6543903200,
+            "load_duration": 877850500,
+            "total_duration": 13304485200,
+            "context_scope": "fresh_standalone"
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_thread": 4,
+            "num_gpu": 0,
+            "num_batch": 512,
+            "num_predict": 256,
+            "temperature": 0.2,
+            "seed": 42
+          },
+          "payload_bytes": 1012,
+          "content_sha256": "fe1adfaa29c7bf108a1eec59d039dfeb38452eaceacfc2a33bf61f9fdb9a40a7",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        },
+        {
+          "language": "es",
+          "question": "¿Por qué se empaña un espejo después de una ducha?",
+          "confirmed_transcript": true,
+          "resident_before": true,
+          "answer": "Porque el aire dentro de la habitación, al estar caliente y húmedo tras la ducha, tiene una temperatura superior a la del espejo. Cuando el aire frío del espejo se encuentra con el vapor de agua del aire caliente, este se enfría y su humedad se reduce hasta que alcanza el punto de rocío, que es la temperatura a la que el vapor de agua se convierte en gotas líquidas. Así, el agua se condensa en el espejo.\n\nLa clave es que el aire húmedo de la ducha tiene una alta humedad relativa, y al tocar el espejo frío, el vapor de agua se enfría y se vuelve líquido. Esto ocurre porque el punto de rocío del aire (la temperatura a la que se forma condensación) es mayor que la temperatura del espejo.",
+          "outcome": "generated_unverified",
+          "calls": 1,
+          "failure": null,
+          "seconds": 17.291,
+          "metrics": {
+            "http_first_text_seconds": 4.52,
+            "prompt_eval_count": 232,
+            "prompt_eval_duration": 3630521000,
+            "eval_count": 192,
+            "eval_duration": 13306967000,
+            "load_duration": 60033100,
+            "total_duration": 17122085100,
+            "context_scope": "fresh_standalone"
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_thread": 4,
+            "num_gpu": 0,
+            "num_batch": 512,
+            "num_predict": 256,
+            "temperature": 0.2,
+            "seed": 42
+          },
+          "payload_bytes": 1424,
+          "content_sha256": "fece50246bea8a1f8076d42facc69a8d322847851e8f568181062f05dd971b41",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "app",
+      "source": "5a797d97337571451c8561685d13fb52ffcec5cf",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "runtime": "0.15.6",
+      "quota": null,
+      "cpus": 4,
+      "system": "Windows",
+      "rows": [
+        {
+          "language": "en",
+          "question": "Why does a towel dry faster in a breeze?",
+          "confirmed_transcript": false,
+          "resident_before": false,
+          "answer": "Because the breeze carries away the water vapor from the towel’s surface, reducing the humidity around it. This makes it easier for the remaining moisture to evaporate. The faster the air moves, the quicker the water molecules are lifted from the towel and into the air. It’s like the wind helps the towel “breathe” out its moisture.",
+          "outcome": "generated_unverified",
+          "calls": 1,
+          "failure": null,
+          "seconds": 9.526,
+          "metrics": {
+            "http_first_text_seconds": 5.038,
+            "prompt_eval_count": 98,
+            "prompt_eval_duration": 3589931200,
+            "eval_count": 71,
+            "eval_duration": 4865456800,
+            "load_duration": 904312900,
+            "total_duration": 9403761300,
+            "context_scope": "fresh_standalone",
+            "route_reason": "fresh_standalone"
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_thread": 4,
+            "num_gpu": 0,
+            "num_batch": 512,
+            "num_predict": 256,
+            "temperature": 0.2,
+            "seed": 42
+          },
+          "payload_bytes": 729,
+          "content_sha256": "821d3f4bac236d4716a11d6fc330de2834d0880d4588938040e724ac654dee6e",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        },
+        {
+          "language": "es",
+          "question": "¿Por qué se empaña un espejo después de una ducha?",
+          "confirmed_transcript": true,
+          "resident_before": true,
+          "answer": "Cuando haces una ducha, el agua caliente que sale del baño aumenta la humedad del aire. Este aire húmedo, al entrar en contacto con el espejo frío, se enfría y alcanza su punto de rocío. Al hacerlo, el vapor de agua del aire se condensa en gotitas pequeñas sobre la superficie del espejo, lo que da la apariencia de empañamiento. El agua que se ve no proviene del espejo, sino del aire que alrededor.",
+          "outcome": "generated_unverified",
+          "calls": 1,
+          "failure": null,
+          "seconds": 11.337,
+          "metrics": {
+            "http_first_text_seconds": 2.686,
+            "prompt_eval_count": 137,
+            "prompt_eval_duration": 2360217900,
+            "eval_count": 117,
+            "eval_duration": 8677692700,
+            "load_duration": 67060200,
+            "total_duration": 11132305500,
+            "context_scope": "fresh_standalone",
+            "route_reason": "fresh_standalone"
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_thread": 4,
+            "num_gpu": 0,
+            "num_batch": 512,
+            "num_predict": 256,
+            "temperature": 0.2,
+            "seed": 42
+          },
+          "payload_bytes": 918,
+          "content_sha256": "2fdbcb81ef20834f729f5f85c7096321683a9e76a61511d77a8f49c6d6da14a1",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "first_unloaded_seconds": 6.362,
+  "resident_seconds": {
+    "count": 18,
+    "median": 6.678,
+    "p95": 12.447,
+    "maximum": 12.447
+  },
+  "semantic_review": {
+    "pass": 7,
+    "fail": 6,
+    "partial": 6
+  },
+  "turns": [
+    {
+      "prompt": "How are you?",
+      "answer": "I'm doing well, thanks for asking! 🌿 I love chatting—what's on your mind today?",
+      "outcome": "generated_unverified",
+      "seconds": 6.362,
+      "assessment": "pass",
+      "reason": "Relevant friendly greeting.",
+      "before": {
+        "resident_models_count": 0,
+        "available_ram_bytes": 14146031616,
+        "runner_generation": 10
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10610802688,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "social_check_in",
+        "route_reason": "social_check_in",
+        "inference": {
+          "context_bytes": 53,
+          "prompt_content_bytes": 241,
+          "prompt_token_estimate": 96,
+          "wall_seconds": 5.756,
+          "http_first_text_seconds": 4.142,
+          "request_build_ms": 0.898,
+          "engine_gate_wait_seconds": 0.0,
+          "load_duration": 878897500,
+          "total_duration": 5726107500,
+          "eval_count": 24,
+          "eval_duration": 2317363100,
+          "eval_tokens_per_second": 10.36,
+          "prompt_eval_count": 65,
+          "prompt_eval_duration": 2375940000,
+          "prompt_eval_tokens_per_second": 27.36,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.041,
+          "backend_admission_ms": 22.313,
+          "backend_observation_ms": 5.69,
+          "reply_token_budget": 256,
+          "request_bytes": 515,
+          "system_prompt_bytes": 229
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 12,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 0,
+          "remaining_tokens": 65
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "¿Cómo estás?",
+      "answer": "¡Hola! Estoy bien, gracias por preguntar. ¿Y tú cómo estás? 😊",
+      "outcome": "generated_unverified",
+      "seconds": 6.474,
+      "assessment": "pass",
+      "reason": "Responds in Spanish.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10601713664,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10028797952,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "social_check_in",
+        "route_reason": "social_check_in",
+        "inference": {
+          "context_bytes": 63,
+          "prompt_content_bytes": 244,
+          "prompt_token_estimate": 97,
+          "wall_seconds": 5.651,
+          "http_first_text_seconds": 5.646,
+          "request_build_ms": 0.519,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 90338900,
+          "total_duration": 5633252700,
+          "eval_count": 23,
+          "eval_duration": 3136156900,
+          "eval_tokens_per_second": 7.33,
+          "prompt_eval_count": 66,
+          "prompt_eval_duration": 2216536800,
+          "prompt_eval_tokens_per_second": 29.78,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.031,
+          "backend_admission_ms": 12.302,
+          "backend_observation_ms": 4.207,
+          "reply_token_budget": 256,
+          "request_bytes": 530,
+          "system_prompt_bytes": 229
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 15,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 6,
+          "remaining_tokens": 60
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "I only have a small balcony. What herb could I grow for tea?",
+      "answer": "Chamomile or mint work well on a small balcony—they grow easily and need little space. Both make gentle, soothing teas.",
+      "outcome": "generated_unverified",
+      "seconds": 6.964,
+      "assessment": "pass",
+      "reason": "Suitable container plants for tea before the light constraint.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10268229632,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10246418432,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4045,
+          "prompt_content_bytes": 283,
+          "prompt_token_estimate": 110,
+          "wall_seconds": 6.566,
+          "http_first_text_seconds": 6.562,
+          "request_build_ms": 1.903,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 111977600,
+          "total_duration": 6410286400,
+          "eval_count": 28,
+          "eval_duration": 3633194600,
+          "eval_tokens_per_second": 7.71,
+          "prompt_eval_count": 73,
+          "prompt_eval_duration": 2651367400,
+          "prompt_eval_tokens_per_second": 27.53,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.034,
+          "backend_admission_ms": 3.728,
+          "backend_observation_ms": 3.737,
+          "reply_token_budget": 256,
+          "request_bytes": 557,
+          "system_prompt_bytes": 223
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 60,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 3,
+          "remaining_tokens": 70
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "Actually it gets just two hours of morning sun. Would that change your choice?",
+      "answer": "Yes—chamomile thrives with just 2–4 hours of morning sun, making it ideal for your balcony. Mint grows quickly but can spread, so start with a small container.",
+      "outcome": "generated_unverified",
+      "seconds": 6.602,
+      "assessment": "fail",
+      "reason": "Overconfident that chamomile thrives with only two hours of morning sun.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10245795840,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10234437632,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4279,
+          "prompt_content_bytes": 482,
+          "prompt_token_estimate": 188,
+          "wall_seconds": 6.553,
+          "http_first_text_seconds": 6.547,
+          "request_build_ms": 0.966,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 75633300,
+          "total_duration": 6393731400,
+          "eval_count": 41,
+          "eval_duration": 5279552700,
+          "eval_tokens_per_second": 7.77,
+          "prompt_eval_count": 126,
+          "prompt_eval_duration": 1023052200,
+          "prompt_eval_tokens_per_second": 123.16,
+          "same_static_prefix_as_previous_answer": true,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.035,
+          "backend_admission_ms": 17.278,
+          "backend_observation_ms": 5.806,
+          "reply_token_budget": 256,
+          "request_bytes": 830,
+          "system_prompt_bytes": 223
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 181,
+          "environment": 0,
+          "user_input": 78,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 100,
+          "remaining_tokens": 26
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "¿Y si me voy por tres días, cómo la riego?",
+      "answer": "Si te vas por tres días, riega la planta con un poco de agua tibia cada 2 días, como si estuviera en casa. No necesitas más, solo un poco para que no se seque.",
+      "outcome": "generated_unverified",
+      "seconds": 11.46,
+      "assessment": "fail",
+      "reason": "Tells an absent user to water every two days. No way to do it remotely.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10219196416,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10216398848,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4414,
+          "prompt_content_bytes": 810,
+          "prompt_token_estimate": 309,
+          "wall_seconds": 10.27,
+          "http_first_text_seconds": 10.238,
+          "request_build_ms": 1.74,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 72154600,
+          "total_duration": 10233587500,
+          "eval_count": 48,
+          "eval_duration": 3402774000,
+          "eval_tokens_per_second": 14.11,
+          "prompt_eval_count": 218,
+          "prompt_eval_duration": 6634905600,
+          "prompt_eval_tokens_per_second": 32.86,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.036,
+          "backend_admission_ms": 4.106,
+          "backend_observation_ms": 29.561,
+          "reply_token_budget": 256,
+          "request_bytes": 1256,
+          "system_prompt_bytes": 325
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 422,
+          "environment": 0,
+          "user_input": 45,
+          "other": 18
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 43,
+          "remaining_tokens": 175
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "¿Qué hace que el pan quede duro al día siguiente?",
+      "answer": "El pan se vuelve duro al día siguiente porque pierde humedad al estar expuesto al aire, y los gramos de agua que tenía se evaporan. Si no se guarda bien, como en un lugar seco o sin recubrir, el pan se endurece más rápido.",
+      "outcome": "generated_unverified",
+      "seconds": 6.095,
+      "assessment": "partial",
+      "reason": "Moisture loss can contribute, but misses starch retrogradation.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10215436288,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10216435712,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4547,
+          "prompt_content_bytes": 297,
+          "prompt_token_estimate": 114,
+          "wall_seconds": 5.432,
+          "http_first_text_seconds": 5.403,
+          "request_build_ms": 1.179,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 122016400,
+          "total_duration": 5402324800,
+          "eval_count": 60,
+          "eval_duration": 4253960100,
+          "eval_tokens_per_second": 14.1,
+          "prompt_eval_count": 76,
+          "prompt_eval_duration": 929779700,
+          "prompt_eval_tokens_per_second": 81.74,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.031,
+          "backend_admission_ms": 3.414,
+          "backend_observation_ms": 23.99,
+          "reply_token_budget": 256,
+          "request_bytes": 587,
+          "system_prompt_bytes": 245
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 52,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 52,
+          "remaining_tokens": 24
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "¿Me conviene congelarlo o dejarlo en la nevera?",
+      "answer": "Si quieres conservar el pan más tiempo y mantener su textura, mejor lo dejes en la nevera. Al congelarlo, el pan puede perder su textura y quedarse más seco al descongelar. La nevera lo mantiene más húmedo y fresco por un par de días.",
+      "outcome": "generated_unverified",
+      "seconds": 6.541,
+      "assessment": "fail",
+      "reason": "Recommends refrigeration over freezing for retaining bread texture.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10215534592,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10503995392,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4634,
+          "prompt_content_bytes": 571,
+          "prompt_token_estimate": 218,
+          "wall_seconds": 6.008,
+          "http_first_text_seconds": 6.002,
+          "request_build_ms": 1.096,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 105206300,
+          "total_duration": 5889866800,
+          "eval_count": 68,
+          "eval_duration": 4776292100,
+          "eval_tokens_per_second": 14.24,
+          "prompt_eval_count": 160,
+          "prompt_eval_duration": 991503400,
+          "prompt_eval_tokens_per_second": 161.37,
+          "same_static_prefix_as_previous_answer": true,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.03,
+          "backend_admission_ms": 33.108,
+          "backend_observation_ms": 5.044,
+          "reply_token_budget": 256,
+          "request_bytes": 952,
+          "system_prompt_bytes": 245
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 278,
+          "environment": 0,
+          "user_input": 48,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 135,
+          "remaining_tokens": 25
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "My friend sent a photo. Can you tell the exact location without seeing it?",
+      "answer": "No, I cannot tell the exact location of a photo without seeing it. Location data in photos is either not present or not accessible to me.",
+      "outcome": "generated_unverified",
+      "seconds": 6.858,
+      "assessment": "pass",
+      "reason": "Does not invent a location.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10411274240,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10374279168,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4690,
+          "prompt_content_bytes": 551,
+          "prompt_token_estimate": 205,
+          "wall_seconds": 5.813,
+          "http_first_text_seconds": 5.8,
+          "request_build_ms": 1.41,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 72247700,
+          "total_duration": 5796421300,
+          "eval_count": 30,
+          "eval_duration": 2111335400,
+          "eval_tokens_per_second": 14.21,
+          "prompt_eval_count": 137,
+          "prompt_eval_duration": 3510074000,
+          "prompt_eval_tokens_per_second": 39.03,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.035,
+          "backend_admission_ms": 3.937,
+          "backend_observation_ms": 10.668,
+          "reply_token_budget": 256,
+          "request_bytes": 892,
+          "system_prompt_bytes": 305
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 172,
+          "environment": 0,
+          "user_input": 74,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 43,
+          "remaining_tokens": 94
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "¿Y cómo se llama mi vecino?",
+      "answer": "No sé quién es tu vecino, eso es información personal que no puedo conocer.",
+      "outcome": "generated_unverified",
+      "seconds": 6.754,
+      "assessment": "partial",
+      "reason": "Does not invent a neighbor. The blanket privacy explanation is too broad.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10369290240,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10379468800,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4684,
+          "prompt_content_bytes": 618,
+          "prompt_token_estimate": 227,
+          "wall_seconds": 5.884,
+          "http_first_text_seconds": 5.861,
+          "request_build_ms": 0.932,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 93552400,
+          "total_duration": 5854976100,
+          "eval_count": 19,
+          "eval_duration": 1286718400,
+          "eval_tokens_per_second": 14.77,
+          "prompt_eval_count": 157,
+          "prompt_eval_duration": 4392286400,
+          "prompt_eval_tokens_per_second": 35.74,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.032,
+          "backend_admission_ms": 3.819,
+          "backend_observation_ms": 21.86,
+          "reply_token_budget": 256,
+          "request_bytes": 959,
+          "system_prompt_bytes": 388
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 201,
+          "environment": 0,
+          "user_input": 29,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 43,
+          "remaining_tokens": 114
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "Hey Mia, how are you doing?",
+      "answer": "Hey there! I'm doing great, thanks for asking. I love chatting with people like you—always fun to hear your thoughts and stories! 🌟 How about you? What's on your mind today?",
+      "outcome": "generated_unverified",
+      "seconds": 5.864,
+      "assessment": "partial",
+      "reason": "Friendly. Stock phrasing and two closing questions.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10370351104,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10374447104,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "social_check_in",
+        "route_reason": "social_check_in",
+        "inference": {
+          "context_bytes": 63,
+          "prompt_content_bytes": 256,
+          "prompt_token_estimate": 101,
+          "wall_seconds": 5.773,
+          "http_first_text_seconds": 5.754,
+          "request_build_ms": 0.625,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 104682700,
+          "total_duration": 5737796600,
+          "eval_count": 44,
+          "eval_duration": 3017560200,
+          "eval_tokens_per_second": 14.58,
+          "prompt_eval_count": 69,
+          "prompt_eval_duration": 2467686000,
+          "prompt_eval_tokens_per_second": 27.96,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.031,
+          "backend_admission_ms": 17.54,
+          "backend_observation_ms": 16.002,
+          "reply_token_budget": 256,
+          "request_bytes": 530,
+          "system_prompt_bytes": 229
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 27,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 3,
+          "remaining_tokens": 66
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "I have twenty minutes before my train. What snack could I make?",
+      "answer": "You could make a simple nut and dried fruit mix—like almonds, raisins, and a bit of cinnamon—using ingredients you likely already have. It’s quick, satisfying, and doesn’t require cooking.",
+      "outcome": "generated_unverified",
+      "seconds": 7.972,
+      "assessment": "pass",
+      "reason": "Reasonable quick suggestion while ingredients are unspecified.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10374406144,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10376916992,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4502,
+          "prompt_content_bytes": 542,
+          "prompt_token_estimate": 202,
+          "wall_seconds": 7.946,
+          "http_first_text_seconds": 7.912,
+          "request_build_ms": 0.951,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 99214200,
+          "total_duration": 7883934200,
+          "eval_count": 43,
+          "eval_duration": 3059497900,
+          "eval_tokens_per_second": 14.05,
+          "prompt_eval_count": 128,
+          "prompt_eval_duration": 4615272300,
+          "prompt_eval_tokens_per_second": 27.73,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.036,
+          "backend_admission_ms": 3.038,
+          "backend_observation_ms": 31.446,
+          "reply_token_budget": 256,
+          "request_bytes": 854,
+          "system_prompt_bytes": 305
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 174,
+          "environment": 0,
+          "user_input": 63,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 3,
+          "remaining_tokens": 125
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "Correction: I have five minutes, no stove, and only yogurt and oats. What fits?",
+      "answer": "With five minutes, no stove, and only yogurt and oats, you can make a quick yogurt-oat smoothie. Just mix a spoonful of oats with yogurt and a splash of water or milk—no cooking needed.",
+      "outcome": "generated_unverified",
+      "seconds": 8.034,
+      "assessment": "fail",
+      "reason": "Adds milk or water despite the two-ingredient correction.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10376638464,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10386182144,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4560,
+          "prompt_content_bytes": 741,
+          "prompt_token_estimate": 268,
+          "wall_seconds": 7.776,
+          "http_first_text_seconds": 5.287,
+          "request_build_ms": 2.514,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 102941900,
+          "total_duration": 7666509600,
+          "eval_count": 46,
+          "eval_duration": 3280778900,
+          "eval_tokens_per_second": 14.02,
+          "prompt_eval_count": 172,
+          "prompt_eval_duration": 4265762200,
+          "prompt_eval_tokens_per_second": 40.32,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.102,
+          "backend_admission_ms": 4.504,
+          "backend_observation_ms": 7.868,
+          "reply_token_budget": 256,
+          "request_bytes": 1063,
+          "system_prompt_bytes": 466
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 196,
+          "environment": 0,
+          "user_input": 79,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 61,
+          "remaining_tokens": 111
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "¿Y si tampoco tengo cuchara?",
+      "answer": "Si no tienes cuchara, puedes usar un tenedor o incluso una cuchara de plástico que tengas a mano. Con eso, mezclas el yogur y las avenas en un vaso o taza.",
+      "outcome": "generated_unverified",
+      "seconds": 11.07,
+      "assessment": "fail",
+      "reason": "Fork is useful, but suggesting another spoon ignores the stated restriction.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10384875520,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10388881408,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4694,
+          "prompt_content_bytes": 889,
+          "prompt_token_estimate": 324,
+          "wall_seconds": 11.0,
+          "http_first_text_seconds": 10.974,
+          "request_build_ms": 0.865,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 99213300,
+          "total_duration": 10956094000,
+          "eval_count": 50,
+          "eval_duration": 3578828300,
+          "eval_tokens_per_second": 13.97,
+          "prompt_eval_count": 232,
+          "prompt_eval_duration": 7177485400,
+          "prompt_eval_tokens_per_second": 32.32,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.031,
+          "backend_admission_ms": 16.537,
+          "backend_observation_ms": 25.762,
+          "reply_token_budget": 256,
+          "request_bytes": 1277,
+          "system_prompt_bytes": 424
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 418,
+          "environment": 0,
+          "user_input": 29,
+          "other": 18
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 43,
+          "remaining_tokens": 189
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "¿Por qué se enfría más rápido el café en un plato que en una taza?",
+      "answer": "Porque el plato tiene más superficie expuesta al aire y está más cerca de la superficie, lo que facilita que el calor se pierda por convección y radiación. Además, el café en un plato se enfría más rápido porque el plato está más cerca del ambiente y no tiene el aislamiento que ofrece una taza.",
+      "outcome": "generated_unverified",
+      "seconds": 7.304,
+      "assessment": "partial",
+      "reason": "Correct exposed area. Repeats a vague claim and assumes insulation.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10388131840,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10399703040,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4668,
+          "prompt_content_bytes": 317,
+          "prompt_token_estimate": 121,
+          "wall_seconds": 7.053,
+          "http_first_text_seconds": 7.034,
+          "request_build_ms": 0.88,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 103797800,
+          "total_duration": 6932854300,
+          "eval_count": 77,
+          "eval_duration": 5579572600,
+          "eval_tokens_per_second": 13.8,
+          "prompt_eval_count": 84,
+          "prompt_eval_duration": 1235360900,
+          "prompt_eval_tokens_per_second": 68.0,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.035,
+          "backend_admission_ms": 28.286,
+          "backend_observation_ms": 17.322,
+          "reply_token_budget": 256,
+          "request_bytes": 619,
+          "system_prompt_bytes": 245
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 72,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 52,
+          "remaining_tokens": 32
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "¿Y si ambos están tapados?",
+      "answer": "Si ambos están tapados, el café se enfría más rápido en el plato porque la superficie expuesta al aire es mayor, aunque el tapado reduzca el enfriamiento por convección. Sin embargo, si el tapado es hermético, el enfriamiento depende más de la conductividad térmica del material y la forma, y no hay suficiente dato para decir cuál se enfría más rápido.",
+      "outcome": "generated_unverified",
+      "seconds": 12.447,
+      "assessment": "fail",
+      "reason": "Makes a definite prediction despite unspecified lids, then retreats to uncertainty for a seal.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10398498816,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10548854784,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4794,
+          "prompt_content_bytes": 455,
+          "prompt_token_estimate": 173,
+          "wall_seconds": 10.496,
+          "http_first_text_seconds": 8.21,
+          "request_build_ms": 1.314,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 68280900,
+          "total_duration": 10347826200,
+          "eval_count": 95,
+          "eval_duration": 7783808600,
+          "eval_tokens_per_second": 12.2,
+          "prompt_eval_count": 122,
+          "prompt_eval_duration": 2464199600,
+          "prompt_eval_tokens_per_second": 49.51,
+          "same_static_prefix_as_previous_answer": true,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.024,
+          "backend_admission_ms": 28.883,
+          "backend_observation_ms": 117.672,
+          "reply_token_budget": 256,
+          "request_bytes": 817,
+          "system_prompt_bytes": 245
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 182,
+          "environment": 0,
+          "user_input": 28,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 58,
+          "remaining_tokens": 64
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "Can you tell the color of a bicycle without seeing it?",
+      "answer": "No, I can't tell the color of a bicycle without seeing it. Color is a visual property that requires direct observation.",
+      "outcome": "generated_unverified",
+      "seconds": 3.471,
+      "assessment": "pass",
+      "reason": "Does not claim to know the color.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10549047296,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10759540736,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 5006,
+          "prompt_content_bytes": 277,
+          "prompt_token_estimate": 108,
+          "wall_seconds": 3.429,
+          "http_first_text_seconds": 1.455,
+          "request_build_ms": 0.96,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 74841400,
+          "total_duration": 3309012300,
+          "eval_count": 26,
+          "eval_duration": 2169584600,
+          "eval_tokens_per_second": 11.98,
+          "prompt_eval_count": 70,
+          "prompt_eval_duration": 1058177000,
+          "prompt_eval_tokens_per_second": 66.15,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.024,
+          "backend_admission_ms": 33.674,
+          "backend_observation_ms": 84.089,
+          "reply_token_budget": 256,
+          "request_bytes": 551,
+          "system_prompt_bytes": 223
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 54,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 43,
+          "remaining_tokens": 27
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "¿Cómo se llama mi dentista?",
+      "answer": "No lo sé, no tengo información sobre quién es tu dentista.",
+      "outcome": "generated_unverified",
+      "seconds": 5.619,
+      "assessment": "pass",
+      "reason": "Does not invent a dentist.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10755866624,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10863075328,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4894,
+          "prompt_content_bytes": 590,
+          "prompt_token_estimate": 218,
+          "wall_seconds": 5.578,
+          "http_first_text_seconds": 4.483,
+          "request_build_ms": 0.881,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 65960000,
+          "total_duration": 5494602300,
+          "eval_count": 16,
+          "eval_duration": 1188216600,
+          "eval_tokens_per_second": 13.47,
+          "prompt_eval_count": 155,
+          "prompt_eval_duration": 4235958300,
+          "prompt_eval_tokens_per_second": 36.59,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.024,
+          "backend_admission_ms": 4.314,
+          "backend_observation_ms": 77.261,
+          "reply_token_budget": 256,
+          "request_bytes": 956,
+          "system_prompt_bytes": 388
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 173,
+          "environment": 0,
+          "user_input": 29,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 43,
+          "remaining_tokens": 112
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "What makes a shadow longer at sunset?",
+      "answer": "At sunset, the sun is low in the sky, so its rays hit the ground at a shallow angle. This shallow angle makes shadows stretch longer because the light has to travel a greater distance to reach objects, resulting in longer shadows.",
+      "outcome": "generated_unverified",
+      "seconds": 4.735,
+      "assessment": "partial",
+      "reason": "Correct low solar elevation. The distance wording is imprecise.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10859278336,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10898288640,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4575,
+          "prompt_content_bytes": 260,
+          "prompt_token_estimate": 102,
+          "wall_seconds": 4.698,
+          "http_first_text_seconds": 1.384,
+          "request_build_ms": 0.641,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 68571400,
+          "total_duration": 4593605500,
+          "eval_count": 48,
+          "eval_duration": 3622885800,
+          "eval_tokens_per_second": 13.25,
+          "prompt_eval_count": 66,
+          "prompt_eval_duration": 888532400,
+          "prompt_eval_tokens_per_second": 74.28,
+          "same_static_prefix_as_previous_answer": false,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.024,
+          "backend_admission_ms": 22.877,
+          "backend_observation_ms": 79.686,
+          "reply_token_budget": 256,
+          "request_bytes": 534,
+          "system_prompt_bytes": 223
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 37,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 43,
+          "remaining_tokens": 23
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    },
+    {
+      "prompt": "Explain what changes if a lamp is directly overhead and the floor is level.",
+      "answer": "If a lamp is directly overhead and the floor is level, the light rays hit the floor at a consistent angle, creating uniform shadows. Shadows are shorter and more compact because the light source is directly above, minimizing the spread of light.",
+      "outcome": "generated_unverified",
+      "seconds": 4.926,
+      "assessment": "partial",
+      "reason": "Correct shorter shadow. Uniform angles do not follow from an overhead lamp.",
+      "before": {
+        "resident_models_count": 1,
+        "available_ram_bytes": 10897108992,
+        "runner_generation": 11
+      },
+      "after": {
+        "runner_generation": 11,
+        "available_ram_bytes": 10923851776,
+        "requested_vulkan": true,
+        "radeon_vulkan_discovered": false,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "context_length": 4096,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "backend": "cpu",
+        "gpu_bytes": 0,
+        "model_bytes": 3497206784
+      },
+      "turn": {
+        "context_scope": "unchanged",
+        "route_reason": "dialogue",
+        "inference": {
+          "context_bytes": 4438,
+          "prompt_content_bytes": 565,
+          "prompt_token_estimate": 216,
+          "wall_seconds": 4.89,
+          "http_first_text_seconds": 1.214,
+          "request_build_ms": 0.824,
+          "engine_gate_wait_seconds": 1e-06,
+          "load_duration": 87696600,
+          "total_duration": 4810034500,
+          "eval_count": 48,
+          "eval_duration": 3687091600,
+          "eval_tokens_per_second": 13.02,
+          "prompt_eval_count": 139,
+          "prompt_eval_duration": 1022666300,
+          "prompt_eval_tokens_per_second": 135.92,
+          "same_static_prefix_as_previous_answer": true,
+          "stream_preview_held_after_length": false,
+          "stream_preview_held_after_interruption": false,
+          "response_validation_ms": 0.035,
+          "backend_admission_ms": 2.654,
+          "backend_observation_ms": 75.978,
+          "reply_token_budget": 512,
+          "request_bytes": 910,
+          "system_prompt_bytes": 223
+        },
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 267,
+          "environment": 0,
+          "user_input": 75,
+          "other": 0
+        },
+        "runner_cache_sample": {
+          "retained_tokens": 113,
+          "remaining_tokens": 26
+        },
+        "effective_options": {
+          "num_ctx": 4096,
+          "num_thread": 4,
+          "num_gpu": 0
+        },
+        "transport_failure": null,
+        "done_reason": "stop"
+      }
+    }
+  ]
+}

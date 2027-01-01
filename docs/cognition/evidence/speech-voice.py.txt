@@ -1,0 +1,38 @@
+"""Run from repository root, once per isolated voice environment, no audio sink."""
+import io, hashlib, json, resource, sys, time, wave
+from pathlib import Path
+import mia_neural_voice as v
+from cognitive_lab.speech import avatar_cue
+sys.addaudithook(v.prohibit_network)
+def ms(t):
+    return round((time.perf_counter()-t)*1000,3)
+voice=sys.argv[1]
+t=time.perf_counter()
+assert v.ready(voice)
+verify=ms(t)
+t=time.perf_counter()
+engine=v.load_engine(voice,threads=1)
+load=ms(t)
+for lang,text in [('en','Can we talk about Jesus Christ?'),('es','¿Podemos hablar de Jesucristo?')]:
+    for regional in (False,True):
+        if voice=='Claude' and lang=='en' and not regional:continue
+        start=time.perf_counter()
+        audio=v.synthesize(text,voice,lang,engines={voice:engine},regional=regional)
+        synthesis=ms(start)
+        cues=v.wave_visemes(audio)
+        ready=ms(start)
+        rows=[]
+        for speed in (1,1.5,2):
+            t=time.perf_counter()
+            prepared=v.retime_prepared({'audio':audio,'cues':cues},speed)
+            elapsed=ms(t)
+            with wave.open(io.BytesIO(prepared['audio'])) as wav:
+                duration=round(1000*wav.getnframes()/wav.getframerate(),3)
+            positions=prepared['cues']
+            assert all(avatar_cue("speaking",visemes=positions,played_ms=x)["mouth"]==pose for x,pose in positions)
+            assert all(avatar_cue("failed",visemes=positions,played_ms=x)["mouth"]==0 for x,_ in positions)
+            rows.append(dict(speed=speed,retime_ms=elapsed,duration_ms=duration,cue_changes=len(positions),
+                             sha256=hashlib.sha256(prepared['audio']).hexdigest()))
+        print(json.dumps(dict(voice=voice,language=lang,text=text,regional=regional,one_time_verify_ms=verify,
+            one_time_load_ms=load,peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,synthesis_ms=synthesis,
+            preparation_ms=ready,playback=rows,rtf=round(synthesis/rows[0]['duration_ms'],3)),ensure_ascii=False),flush=True)

@@ -1,0 +1,161 @@
+{
+  "mode": "continuity",
+  "source": "isolated fluid force comparison",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "Hey Mia, how are you feeling today?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "Hey there! I'm doing great, thanks for asking—feeling bright and full of curiosity today! 🌿 What's on your mind?",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 11.648,
+      "metrics": {
+        "http_first_text_seconds": 8.201,
+        "prompt_eval_count": 70,
+        "prompt_eval_duration": 4536112464,
+        "eval_count": 31,
+        "eval_duration": 3423769309,
+        "load_duration": 3516351670,
+        "total_duration": 11631864230,
+        "context_scope": "social_check_in",
+        "route_reason": "social_check_in"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 555,
+      "content_sha256": "203f092e8e916187efae8a42b937ac6c8faa39f1ced1b8c8c1d74ed00c3d6484",
+      "cache": [
+        [
+          70,
+          0,
+          70
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Why does a cork float on water?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "A cork floats because it's less dense than water. Even though it's made of solid material, it has a lot of air trapped inside, which makes its overall average density lower than that of water. So when it's placed in water, the upward force from the water pushes it up, and it stays on the surface—just like a tiny boat! 🚤✨",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 21.747,
+      "metrics": {
+        "http_first_text_seconds": 12.802,
+        "prompt_eval_count": 212,
+        "prompt_eval_duration": 12636905624,
+        "eval_count": 77,
+        "eval_duration": 8903293273,
+        "load_duration": 143364437,
+        "total_duration": 21727631434,
+        "context_scope": "standalone_followup",
+        "route_reason": "standalone_followup"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1320,
+      "content_sha256": "a8af3fabb55d686df02bb49805063f8b09b90c4dd86829bc50533307e6438b83",
+      "cache": [
+        [
+          212,
+          3,
+          209
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si lo empujo hasta el fondo y lo suelto?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si lo empujas hasta el fondo y lo sueltas, al principio se hundirá un poco porque el agua lo empuja hacia abajo más que lo sostiene hacia arriba. Pero como el cordero es muy ligero y tiene mucho aire, cuando llega al fondo, el agua lo empuja hacia arriba con fuerza, y se levanta nuevamente hasta la superficie. Así que no se queda hundido, solo se mueve hasta volver a flotar. 🌊😄",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 26.229,
+      "metrics": {
+        "http_first_text_seconds": 11.847,
+        "prompt_eval_count": 336,
+        "prompt_eval_duration": 11680654121,
+        "eval_count": 111,
+        "eval_duration": 14326494521,
+        "load_duration": 142477874,
+        "total_duration": 26210743913,
+        "context_scope": "standalone_followup",
+        "route_reason": "standalone_followup"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1884,
+      "content_sha256": "fa7d33bb75e4a87f64f55a46245aa1d4789d1836c817ecabb08897db96e94679",
+      "cache": [
+        [
+          336,
+          143,
+          193
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

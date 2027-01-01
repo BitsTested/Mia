@@ -1,0 +1,48 @@
+import ctypes as c, espeakng_loader as el
+import json,numpy as np
+from pathlib import Path
+import subprocess,os,wave
+from scipy.signal import resample_poly
+D=Path(os.environ['TMPDIR'])
+lib=el.load_library()
+rate=lib.espeak_Initialize(2,0,str(Path(el.get_data_path()).parent).encode(),0)
+assert rate>=16000, rate
+chunks=[]
+@c.CFUNCTYPE(c.c_int,c.c_void_p,c.c_int,c.c_void_p)
+def cb(ptr,n,events):
+ if ptr and n: chunks.append(c.string_at(ptr,n*2))
+ return 0
+lib.espeak_SetSynthCallback(cb)
+def synth(text,voice,speed):
+ assert lib.espeak_SetVoiceByName(voice.replace("en-gb","en").encode())==0,voice
+ assert lib.espeak_SetParameter(1,speed,0)==0
+ chunks.clear()
+ b=text.encode('utf8')
+ assert lib.espeak_Synth(b,len(b)+1,0,1,0,1|4096,None,None)==0
+ data=np.frombuffer(b''.join(chunks),dtype='<i2').astype('f')/32768
+ return resample_poly(data,16000,rate).astype('f')
+cases=[]
+def store(text,lang,prior,group,a,source):
+ n=len(cases);np.save(D/f'{n}.npy',a)
+ cases.append(dict(id=n,reference=text,lang=lang,prior=prior,group=group,source=source))
+selected=json.loads(Path('docs/roadmaps/evidence/095-ally-correction/asr-short.json').read_text())['released']['turns']
+for row in selected:
+ if row['set']=='unsupported_switch':
+    store(row['reference'],row['lang'],row['prior'],row['set'],synth(row['reference'],row['voice'],row['speed']),[row['voice'],row['speed']])
+bank=[('en-us','Hello there.'),('es','Hola, ¿todo bien?'),('en-us','Ready?'),('es','Buenas tardes.'),('en-gb','Good evening.'),('es','Muchísimas gracias.'),('en-us','Please call Naomi tomorrow.'),('es','El martes vi a Carlos en Mérida.'),('en-us','Do not buy thirteen boxes.'),('es','El viernes llegan cinco personas.'),('en-gb','Could you check the time again?'),('es','¿Dónde dejé mi teléfono?'),('en-us','Try the blue one first.'),('es','La taza está encima de la mesa.'),('es','Chévere, vamos a comer.'),('en-us','My name is Cameron.')]
+for n,(voice,t) in enumerate(bank):
+ speed=185 if n>9 else 140
+ a=synth(t,voice,speed)
+ if n in (11,12):a+=np.random.default_rng(n).normal(0,.005,len(a)).astype('f')
+ store(t,voice[:2],'es' if voice.startswith('en') else 'en','fresh',a,[voice,speed])
+for a,b,v,w in [('Give me a minute.','Gracias por esperar.','en-us','es'),('Llama a Elena.','Please confirm.','es','en-us'),('How are you?','¿Vamos al cine?','en-us','es')]:
+ store(a+' '+b,None,w[:2],'mixed',np.concatenate((synth(a,v,160),np.zeros(4000,dtype='f'),synth(b,w,155))),[v,w])
+slr=Path(os.environ['SLR75_DIR'])
+for k,v in json.loads((slr/'texts.json').read_text()).items():
+ wav=slr/(k+'.wav')
+ with wave.open(str(wav)) as w:
+    assert w.getnchannels()==1 and w.getsampwidth()==2
+    data=resample_poly(np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype("f")/32768,16000,w.getframerate())
+ store(v,'es','en','slr75',data,k)
+(D/'cases.json').write_text(json.dumps(cases,ensure_ascii=False,indent=2))
+print(len(cases))

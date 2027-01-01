@@ -1,0 +1,47 @@
+name: MIA 0.9.2 scoped prompt matched evaluation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'evaluate_1c_scoped.py'
+      - '.github/workflows/092-scoped-context.yml'
+      - 'mia_mind.py'
+      - 'mia_context.py'
+permissions:
+  contents: read
+jobs:
+  scoped-live:
+    name: ${{ matrix.arm }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arm: matched-novel
+            args: ''
+          - arm: original-suite-scoped
+            args: '--original-suite'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated pinned Ollama CPU proxy
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Pull the approved model in disposable hosted environment
+        run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Compare quality and latency without changing existing graders
+        run: python3 evaluate_1c_scoped.py --isolated-hosted-server ${{ matrix.args }} --output scoped-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scoped-context-${{ matrix.arm }}
+          path: scoped-report.json
+          if-no-files-found: warn
+      - name: Clean up isolated server
+        if: always()
+        run: docker rm -f mia-ollama || true

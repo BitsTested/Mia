@@ -1,0 +1,29 @@
+...FF....F
+======================================================================
+FAIL: test_explicit_math_after_change_of_subject (tests.test_qualification.EvidenceTest.test_explicit_math_after_change_of_subject)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_qualification.py", line 108, in test_explicit_math_after_change_of_subject
+    self.assertIn(str(value),m.respond(q))
+AssertionError: '19404' not found in "I'm not sure how to answer that yet. Could you teach me, or configure a local language model?"
+
+======================================================================
+FAIL: test_inappropriate_assurance (tests.test_qualification.EvidenceTest.test_inappropriate_assurance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_qualification.py", line 95, in test_inappropriate_assurance
+    self.assertTrue(reject("Sweat doesn't cool you. Call an ambulance. Cool the bystander.",q,p,[]))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_unknown_and_known_location (tests.test_qualification.EvidenceTest.test_unknown_and_known_location)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_qualification.py", line 88, in test_unknown_and_known_location
+    self.assertTrue(reject(wrong,q,[],[]))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.143s
+
+FAILED (failures=3)

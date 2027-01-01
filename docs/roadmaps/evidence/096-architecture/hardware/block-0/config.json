@@ -1,0 +1,30 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "verified_manifest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "verified_gguf": "85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+  "native_version": "version: 1.1.1-dev (build 13171, commit 88405c1af)\nbuilt with GNU 11.4.0 for Linux x86_64",
+  "native_libs": {
+    "libllama-server-impl.so": "17696f2b49a138cc03a8a13e6d662373aaf3edc42c24304513fef31dfe3261e8",
+    "libllama.so": "060f96f1356ad8ac76da8772dce581a18ea74bb622d4b6561419de6dbc97012d"
+  },
+  "measured_binary_sha256": {
+    "ollama": "915dac9f443dc4803363890dc9408ae669a9a6a346372ff8dec5fa0106883920",
+    "native-no-repack": "cadf98b72412985bf5504a512f158d7e422a14db81c07c1d14e0b55b8de81527"
+  },
+  "previously_verified_archive_sha256": {
+    "ollama": "273a4ee80c7837c586922b0814350acbd893014e1be8f139503b5178f0111453",
+    "native": "9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b"
+  },
+  "host": "model name\t: AMD EPYC 9V45 96-Core Processor",
+  "cpu_max": null,
+  "memory_max": null,
+  "logical_cpus": 4,
+  "prefix": "<|im_start|>system\nYou are MIA, a warm, practical local companion. Reply in the user's language. Answer directly in one sentence unless more is needed.<|im_end|>\n<|im_start|>user\n",
+  "suffix": "<|im_end|>\n<|im_start|>assistant\n",
+  "order": [
+    "ollama",
+    "native-no-repack"
+  ],
+  "threads": 4,
+  "block": 0
+}

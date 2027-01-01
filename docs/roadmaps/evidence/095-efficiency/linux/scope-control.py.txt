@@ -1,0 +1,48 @@
+"""Matched cold diagnostic for the single slow question in the scoped conflict suite.
+
+Run only after saving the full intact evaluate_1d2_validation.py results.
+Point to an unloaded isolated 0.15.6 listener with pinned Qwen. This changes
+the prompt setting for one extra measurement. It is not another suite score.
+"""
+import json,sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.request import urlopen
+from time import perf_counter
+port=int(sys.argv[1])
+assert 1024<=port<=65535 and port!=11434
+control=Path(sys.argv[2])
+out=Path(sys.argv[3])
+sys.path.insert(0,str(Path.cwd()))
+import evaluate_1d2_validation as suite
+prior=next(r for r in json.loads(control.read_text())['rows'] if r['case']=='unfamiliar_general_es')
+def inspect_listener(endpoint):
+ with urlopen(f"http://127.0.0.1:{port}/api/{endpoint}",timeout=3) as r:return json.load(r)
+assert inspect_listener('version')['version']=='0.15.6' and inspect_listener('ps')['models']==[]
+class EndControl(Exception):pass
+class Matched(suite.CognitiveMind):
+ def respond(self,prompt,*args,**kw):
+  if prompt!=prior['prompt']:return super().respond(prompt,*args,**kw)
+  before={"session":[dict(t)for t in self.session_turns],"profile":[r[0]for r in self.db.execute("SELECT text FROM memories ORDER BY id")]}
+  assert before==prior['evidence_before'] and not inspect_listener('ps')['models']
+  orig=self.model
+  assert orig.scoped_prompt and not orig.ordinary_prompt
+  orig.scoped_prompt=False
+  orig.ordinary_prompt=True
+  count=orig.answer_calls
+  started=perf_counter()
+  answer=super().respond(prompt,*args,**kw)
+  elapsed=round(1000*(perf_counter()-started),3)
+  assert orig.answer_calls==count+1
+  row=dict(prompt=prompt,turn_ms=elapsed,answer=answer,metrics=orig.last_metrics,runner_options=orig.runner_options,
+      digest=prior['digest'],runtime='0.15.6',evidence_before_identical=True,mode='ordinary',case=prior['case'],
+      model_bytes=inspect_listener("ps")["models"][0]['size'])
+  out.write_text(json.dumps(row,indent=2,ensure_ascii=False)+'\n')
+  print(row['turn_ms'],row['metrics']['route_reason'],answer)
+  raise EndControl
+suite.CognitiveMind=Matched
+with TemporaryDirectory() as root:
+ sys.argv=['evaluate_1d2_validation.py','--threads','2','--port',str(port),'--mode','scoped','--output',str(Path(root)/'unused.json')]
+ try:suite.main()
+ except EndControl:pass
+assert out.exists()

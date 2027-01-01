@@ -1,0 +1,16 @@
+# 0.9.6 experiment · pre-change audit
+
+Stable and playtest hold. The main startup pointer still describes the December 8 review. Remote refs and ancestry put the December 23 handoff on research/mia-096-offline-architecture at 41397c6, ahead of mia/095-performance-recovery at 0f64052. An isolated mia/experimental-cognitive-architecture starts at the former. Latest release at inspection was v0.9.5. There were no workspace modifications. No production or release pointer change.
+
+The initial inspection enumerated and hashed the 3,010 tracked files, checked the single applicable AGENTS file, walked the source and test inventory and examined the [previous audit](../roadmaps/evidence/096-architecture/pipeline.md), [validation](../roadmaps/096_ARCHITECTURE_VALIDATION.md), [management handoff](../roadmaps/096_ARCHITECTURE_WORKER_TO_MANAGER_HANDOFF.md) and [36 workflow results](../roadmaps/evidence/096-architecture/ci.json). [Rerunnable audit](../../qa/cognitive/audit.py) records the Git tree and [independent recount](evidence/baseline.json). No comparable record established the cited 0.9.2 combined 81.5 percent as a strict neural baseline.
+
+| Boundary | Verified evidence and unresolved risk |
+|---|---|
+| Ollama 0.15.6, Qwen3 4B Instruct 2507 Q4_K_M | Primary 142/334, 83 partial, 109 failed, six over a minute. Load median 0.194 s versus prefill 9.756 s. Clock and activity mentions projected the full environment, up to 2,133 new tokens. Case 509 repeated in QA with a 110.018 s first-text timeout. A faster prior projection reduced correctness. |
+| Context and memory | SQLite profile metadata, explicit saves and date recall in mia_memory and mia_cognition. 60/60 synthetic restart controls. Prior assistant statements crowd out speaker testimony, especially across corrections and withheld replies. Electrical exposure 350/353/354, helmet 513, lost negation, contradictory calculations and a stale Spanish reply instruction remain. See [failures](../roadmaps/evidence/096-architecture/frozen/scored.jsonl). |
+| Device and resource policy | Only prior physical 0.9.5 counters. AMD discovery, 0/37 layers. Never add model bytes or GPU reservation to available physical memory. Prior native CPU prefill beats Ollama in short trials only. |
+| Recognition and delivery | LocalSpeech uses multilingual Whisper Base int8 and selective review. 42 edits in 158 words with weak mixed speech. Dora and Claude synthesis, visemes, Stop, speed and replay are separate from locale. Prior 3 verified waveforms took 14.564–36.466 s to prepare. No acoustic proof. |
+| Avatar, installer and rollback | Preserve verified mia_sprite, mia_character and exercise atlases byte-for-byte. Physical frame pacing remains unknown. mia_installation, mia_update and release projection passed a controlled stock 0.9.5 upgrade and restore. No new dependency belongs in the public updater. |
+| Remaining issue tracker | Historical issues 4–12 concern art, updates, memory classification, activity, accents, keyboard and physical latency. Review PRs 20, 22, 23 are not promotion authority. Earlier Windows cancellation and Gemma incompatibilities stay recorded. |
+
+This experiment uses its own disposable storage. It never points at a live profile. The existing handoff remains the restore point. No results below are physical measurements.

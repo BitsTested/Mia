@@ -1,0 +1,108 @@
+"""One-core native whisper.cpp ASR experiment on matched 16 kHz captures.
+
+Preserve actual language and raw hypotheses. No model calls beyond one decode
+per nonempty clip. Four extra raw no-speech controls bypass only the QA VAD.
+"""
+import os,sys,time,hashlib,json,resource
+from pathlib import Path
+import numpy as np
+import importlib.metadata
+from faster_whisper.vad import VadOptions, get_speech_timestamps, collect_chunks
+
+d=Path(os.environ['TMPDIR'])
+sys.path[:0]=[str(d/'cpp'/'wheel'),str(d/'frozen'),'qa/1ef7']
+import _pywhispercpp as w
+from asr import words,errors
+from evaluate_voice import reject_network
+import mia_voice as speech
+
+assert importlib.metadata.version('pywhispercpp')=='1.5.1'
+assert hashlib.sha256(Path(speech.__file__).read_bytes()).hexdigest()=='e68fd349112569d60d424edbdaf3b08a2a2c5f5200560768fbc82cfd3435609a'
+model=d/'cpp'/'ggml-base-q8_0.bin'
+with model.open('rb') as f:
+    digest=hashlib.file_digest(f,'sha256').hexdigest()
+assert digest=='c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9'
+assert len(os.sched_getaffinity(0))==1
+sys.addaudithook(reject_network)
+
+rows=json.loads((d/'clips.json').read_text())
+frozen={r['id']:r for r in map(json.loads,(d/'base.jsonl').read_text().splitlines())}
+assert len(frozen)==len(rows)==27
+result=d/'cpp-results.jsonl'
+assert not result.exists()
+vad=VadOptions(speech_pad_ms=400,min_silence_duration_ms=500)
+get_speech_timestamps(np.zeros(16000,dtype='f'),vad)
+def peak():return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+def ms(t):return round((time.perf_counter()-t)*1000,3)
+rss_before=peak()
+cp=w.whisper_context_default_params()
+cp.use_gpu=False
+started=time.perf_counter()
+ctx=w.whisper_init_from_file_with_params(str(model),cp)
+init=ms(started)
+assert ctx is not None
+
+def decode(inputs):
+    opts=w.whisper_full_default_params(w.whisper_sampling_strategy.WHISPER_SAMPLING_BEAM_SEARCH)
+    opts.n_threads=1
+    opts.translate=False
+    opts.no_context=True
+    opts.no_timestamps=False
+    opts.print_progress=opts.print_realtime=opts.print_timestamps=opts.print_special=False
+    opts.language=''       # native auto-detection followed by transcription
+    opts.detect_language=False
+    opts.token_timestamps=True
+    opts.temperature=0.
+    opts.temperature_inc=0.
+    assert opts.language=='' and opts.beam_search['beam_size']==5
+    code=w.whisper_full(ctx,opts,inputs,len(inputs))
+    if code:return [],None,code
+    lang=w.whisper_lang_str(w.whisper_full_lang_id(ctx))
+    segments=[]
+    for i in range(w.whisper_full_n_segments(ctx)):
+        text=w.whisper_full_get_segment_text(ctx,i).decode('utf-8',errors='replace')
+        segments.append(text)
+    return segments,lang,0
+
+try:
+    meta=dict(engine='whisper.cpp 1.8.5',wrapper='pywhispercpp 1.5.1',model='multilingual base Q8_0',
+              model_sha256=digest,backend=w.whisper_print_system_info(),use_gpu=cp.use_gpu,
+              flash_attention=cp.flash_attn,threads=1,beam=5,load_ms=init,
+              peak_before_load_kib=rss_before,peak_after_load_kib=peak())
+    (d/'cpp-engine.json').write_text(json.dumps(meta,indent=2)+'\n')
+    for raw in (False,True):
+        for row in rows:
+            if raw and row['reference']:continue
+            cid=row['id']
+            pcm=np.load(d/f'{cid}.npy',allow_pickle=False)
+            sha=hashlib.sha256(pcm.tobytes()).hexdigest()
+            assert sha==frozen[cid]['pcm_sha256'] and row['reference']==frozen[cid]['reference']
+            cpu=time.process_time()
+            t=time.perf_counter()
+            if raw:
+                audio=pcm
+            else:
+                audio=speech._prepare_onset(pcm)
+                chunks,metadata=collect_chunks(audio,get_speech_timestamps(audio,vad))
+                audio=np.concatenate(chunks,axis=0)
+            preprocessing=ms(t)
+            failure=None
+            text=[]
+            language=None
+            if audio.size:
+                text,language,code=decode(audio)
+                if code:failure=f'whisper_full returned {code}'
+            else:
+                failure='no_vad_content'
+            elapsed=ms(t)
+            cost=round(time.process_time()-cpu,5)
+            heard=' '.join(segment.strip() for segment in text).strip()
+            ref=words(row['reference'])
+            output=dict(**row,arm='cpp-raw-empty' if raw else 'cpp',pcm_sha256=sha,processed_samples=len(audio),
+                        language=language,segments=text,heard=heard,words=len(ref),
+                        errors=errors(ref,words(heard)),failure=failure,ms=elapsed,
+                        preprocess_ms=preprocessing,cpu_seconds=cost,peak_kib=peak())
+            with result.open('a') as f:f.write(json.dumps(output,ensure_ascii=False)+'\n')
+            print(cid,output['arm'],elapsed,language,heard,flush=True)
+finally:
+    w.whisper_free(ctx)

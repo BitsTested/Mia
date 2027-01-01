@@ -1,0 +1,182 @@
+{
+  "exact_source": "9cf28de67459c5568bff12b215a8d3ecc509f974",
+  "cognitive": {
+    "conclusion": "success",
+    "headSha": "9cf28de67459c5568bff12b215a8d3ecc509f974",
+    "jobs": [
+      {
+        "completedAt": "2026-12-14T22:47:36Z",
+        "conclusion": "success",
+        "databaseId": 152090744667,
+        "name": "cognitive-tests",
+        "startedAt": "2026-12-14T22:46:57Z",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Python mind functional tests",
+            "number": 3,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Full Python regression suite",
+            "number": 4,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Browser core regression tests",
+            "number": 5,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run the deterministic Cognitive Refresh battery",
+            "number": 6,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "number": 7,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 14,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49412344357/job/152090744667"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/BitsTested/Mia/actions/runs/49412344357"
+  },
+  "windows": {
+    "conclusion": "success",
+    "headSha": "9cf28de67459c5568bff12b215a8d3ecc509f974",
+    "jobs": [
+      {
+        "completedAt": "2026-12-14T22:54:34Z",
+        "conclusion": "success",
+        "databaseId": 152090760160,
+        "name": "installation",
+        "startedAt": "2026-12-14T22:46:58Z",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-python@v5",
+            "number": 3,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run Windows unified installation, failure, recovery and cognitive regressions",
+            "number": 4,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Exercise native Windows desktop",
+            "number": 5,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Verify the canonical package and exact supported legacy-updater transition",
+            "number": 6,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "number": 7,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@v5",
+            "number": 13,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 14,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49412349151/job/152090760160"
+      },
+      {
+        "completedAt": "2026-12-14T22:46:56Z",
+        "conclusion": "skipped",
+        "databaseId": 152090763234,
+        "name": "official-dependencies",
+        "startedAt": "2026-12-14T22:46:56Z",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49412349151/job/152090763234"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/BitsTested/Mia/actions/runs/49412349151"
+  },
+  "deterministic_cases_passed": 33,
+  "windows_python_tests": 571,
+  "windows_python_seconds": 146.744,
+  "windows_exact_package": {
+    "source": "9cf28de67459c5568bff12b215a8d3ecc509f974",
+    "projection_tree": "a69cea30aefe9071e6b6f08d1ab65b7770084323",
+    "archive_sha256": "d97d5cadd2b07c023c60d80a54cb055f839cb81d859e551f6a6c3510e2eb1d6c",
+    "archive_bytes": 23564161,
+    "expanded_bytes": 26087337,
+    "legacy_download_limit": 41943040,
+    "legacy_expanded_limit": 104857600,
+    "canonical_blob_mode_verification": true
+  },
+  "windows_artifact": {
+    "name": "mia-unified-installation-evidence",
+    "url": "https://github.com/BitsTested/Mia/actions/runs/49412349151/artifacts/16819905228"
+  }
+}

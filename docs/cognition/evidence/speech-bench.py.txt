@@ -1,0 +1,94 @@
+import ctypes as c, espeakng_loader as el
+import json,numpy as np
+from pathlib import Path
+import subprocess,os,wave
+from scipy.signal import resample_poly
+D=Path(os.environ['TMPDIR'])
+lib=el.load_library()
+rate=lib.espeak_Initialize(2,0,str(Path(el.get_data_path()).parent).encode(),0)
+assert rate>=16000, rate
+chunks=[]
+@c.CFUNCTYPE(c.c_int,c.c_void_p,c.c_int,c.c_void_p)
+def cb(ptr,n,events):
+ if ptr and n: chunks.append(c.string_at(ptr,n*2))
+ return 0
+lib.espeak_SetSynthCallback(cb)
+def synth(text,voice,speed):
+ assert lib.espeak_SetVoiceByName(voice.replace("en-gb","en").encode())==0,voice
+ assert lib.espeak_SetParameter(1,speed,0)==0
+ chunks.clear()
+ b=text.encode('utf8')
+ assert lib.espeak_Synth(b,len(b)+1,0,1,0,1|4096,None,None)==0
+ data=np.frombuffer(b''.join(chunks),dtype='<i2').astype('f')/32768
+ return resample_poly(data,16000,rate).astype('f')
+import time,resource,hashlib,sys
+from faster_whisper import WhisperModel
+import mia_voice as v, mia_desktop_session as desktop
+sys.path.insert(0,'qa/1ef7')
+from asr import words,errors,PIN,SHA
+from evaluate_voice import reject_network
+base=next(Path(os.environ['WHISPER_CACHE']).glob('models*/snapshots/'+PIN))
+with open(base/'model.bin','rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==SHA
+sys.addaudithook(reject_network)
+start=time.perf_counter()
+model=WhisperModel(str(base),device='cpu',compute_type='int8',cpu_threads=1,local_files_only=True)
+init=time.perf_counter()-start
+greedy = '--greedy' in sys.argv
+class Greedy(v.LocalSpeech):
+    @staticmethod
+    def _segments(backend, audio, language, *, deterministic):
+        options = {"temperature": 0.0} if deterministic else {}
+        return backend.transcribe(v._prepare_onset(audio), task="transcribe", **options,
+            language=None if language == "auto" else language, beam_size=1,
+            vad_filter=True, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
+            word_timestamps=True, condition_on_previous_text=False, multilingual=language=="auto")
+speech=Greedy() if greedy else v.LocalSpeech()
+speech.model=model
+session=desktop.DesktopSession(D/('beam1.db' if greedy else 'speech-lab.db'),object(),speech,selective_repair=True)
+speech.transcribe(np.zeros(16000,dtype='f'),'en')
+bank=[(s,'en-us',155,'clean') for s in ("Hi.","Hi, how are you?","Hey Mia.","How are you doing today?","What did we talk about yesterday?","Do you remember what I told you?","What are you working on?","Why did you make that decision?","What are your limitations?","Are you running locally?","Are you using my GPU?","Can you correct your previous answer?","Can we talk about Jesus Christ?")]
+bank.extend([
+ ("Actually, um, don't send that letter.","en-us",150,'hesitation'),
+ ("My dentist is named Zoë.","en-us",170,'noise'),
+ ("It was fourteen, not forty.","en-us",210,'fast'),
+ ("Have you got a minute?","en-us",130,'quiet'),
+ ("Who should I talk to","en-us",170,'cut'),
+ ("¿Cómo amaneciste?","es-419",150,'es'),
+ ("No cambies la hora de la cena.","es-419",165,'es'),
+ ("¿Puedes hablar de Jesucristo?","es",175,'es'),
+ ("Perdón, fueron diecisiete, no setenta.","es-419",200,'es'),
+ ("Can you explain mañana in English?","en-us",155,'mixed'),
+ ("¿Cómo se dice good morning en español?","es-419",155,'mixed'),
+ ("","en-us",0,'noise-only'),("","en-us",0,'silence')])
+rng=np.random.default_rng(9602)
+output=D/('speech-beam1.jsonl' if greedy else 'speech-asr.jsonl')
+with output.open('x') as f:
+ for i,(text,voice,speed,kind) in enumerate(bank,1):
+    pcm=synth(text,voice,speed) if text else np.zeros(32000,dtype='f')
+    if kind in ('noise','noise-only'):pcm+=rng.normal(0,.013,len(pcm)).astype('f')
+    if kind=='quiet':pcm*=.12
+    if kind=='cut':pcm=pcm[:-4500]
+    pcm=np.clip(pcm,-1,1)
+    arms=['auto','en'] if not greedy and voice=='en-us' and kind!='mixed' else ['auto']
+    for arm in (arms if i%2 else arms[::-1]):
+        session.configure(arm,False,None)
+        session.mind.language='en' if voice.startswith('es') else 'es'
+        speech.record=lambda *a,**kw:pcm
+        started=time.perf_counter()
+        review={}
+        failure=None
+        try:
+            review=session.listen(lambda _:None)
+            assert session.pending is not None
+        except ValueError as err:
+            failure=str(err)
+            assert session.pending is None
+        ms=round((time.perf_counter()-started)*1000,2)
+        heard=review.get('original','')
+        ref=words(text)
+        assert not session.mind.session_turns
+        serial=dict(id=i,kind=kind,reference=text,voice=voice,wpm=speed,arm='beam1' if greedy else arm,heard=heard,language=review.get('language'),suggestion=review.get('suggestion'),mixed=bool(session.pending and session.pending[0].mixed),errors=errors(ref,words(heard)),words=len(ref),ms=ms,init_ms=round(init*1000,2),peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,failure=failure,passes=session.pipeline_timings['asr_passes_ms'],pcm_sha256=hashlib.sha256(pcm.tobytes()).hexdigest())
+        f.write(json.dumps(serial,ensure_ascii=False)+'\n');f.flush()
+        print(arm,i,ms,text,heard,flush=True)
+        session.discard()
+session.close()

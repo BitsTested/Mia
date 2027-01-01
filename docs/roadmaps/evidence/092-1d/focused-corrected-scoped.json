@@ -1,0 +1,652 @@
+{
+  "run": 47977625474,
+  "job": 147178840524,
+  "engineering": "8e653d220e046364c34ad38c4ad220d633304daf",
+  "rows": [
+    {
+      "case": "friend_f",
+      "mode": "scoped",
+      "prompt": "¿Cómo se llama mi amiga?",
+      "answer": "Me dijiste: Nila.",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 7.817,
+      "retrieval_ms": 0.941,
+      "context_stats": {
+        "retrieval_ms": 0.941,
+        "route": "direct_relationship"
+      },
+      "metrics": {},
+      "resident_before": null,
+      "resident_after": null,
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "friend_m",
+      "mode": "scoped",
+      "prompt": "¿Cómo se llama mi amigo?",
+      "answer": "Me dijiste: Eron.",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 1.576,
+      "retrieval_ms": 0.058,
+      "context_stats": {
+        "retrieval_ms": 0.058,
+        "route": "direct_relationship"
+      },
+      "metrics": {},
+      "resident_before": null,
+      "resident_after": null,
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "generic_conflict",
+      "mode": "scoped",
+      "prompt": "What is my friend's name?",
+      "answer": "I have conflicting information. Which value do you mean?",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 2.526,
+      "retrieval_ms": 0.053,
+      "context_stats": {
+        "retrieval_ms": 0.053,
+        "route": "direct_relationship"
+      },
+      "metrics": {},
+      "resident_before": null,
+      "resident_after": null,
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "unfamiliar_open",
+      "mode": "scoped",
+      "prompt": "Why do some metals form a protective oxide layer?",
+      "answer": "Some metals form a protective oxide layer because when they react with oxygen in the air, a thin, stable layer of metal oxide forms on their surface. This layer adheres tightly to the metal and prevents further oxidation or corrosion by blocking exposure to moisture and other reactants. For example, aluminum forms a dense, adherent oxide layer that protects it from further reaction—this is why aluminum is widely used in structures and products.",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 83132.019,
+      "retrieval_ms": 0.753,
+      "context_stats": {
+        "recent_session_turns": 0,
+        "recalled_session_turns": 0,
+        "relevant_memories": 0,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3010,
+        "retrieval_ms": 0.753,
+        "context_ms": 3.349
+      },
+      "metrics": {
+        "wall_seconds": 83.125,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 256,
+        "done_reason": "stop",
+        "prompt_mode": "scoped",
+        "scoped_prompt_requested": true,
+        "context_scope": "evidence_retained",
+        "context_bytes": 2268,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 3023,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "general",
+        "reasoning_evidence_status": null,
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 5904,
+        "http_first_text_seconds": 69.133,
+        "eval_count": 86,
+        "eval_duration": 13941466083,
+        "prompt_eval_count": 1060,
+        "prompt_eval_duration": 67595804254,
+        "load_duration": 1479675285,
+        "total_duration": 83116463139,
+        "eval_tokens_per_second": 6.17,
+        "prompt_eval_tokens_per_second": 15.68
+      },
+      "resident_before": null,
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:50.71756056Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "after_open_name",
+      "mode": "scoped",
+      "prompt": "Hi Mia, could you tell me again my name?",
+      "answer": "You told me your name is Livia Thorn.",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 2.097,
+      "retrieval_ms": 0.164,
+      "context_stats": {
+        "retrieval_ms": 0.164,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:50.71756056Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:50.71756056Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "after_open_birth",
+      "mode": "scoped",
+      "prompt": "¿Podrías recordarme mi cumpleaños?",
+      "answer": "Tu cumpleaños guardado es August 6.",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 2.917,
+      "retrieval_ms": 0.151,
+      "context_stats": {
+        "retrieval_ms": 0.151,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:50.71756056Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:50.71756056Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "corrected_preference",
+      "mode": "scoped",
+      "prompt": "Which food do I prefer?",
+      "answer": "The saved preference is: rice porridge.",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 4.409,
+      "retrieval_ms": 0.122,
+      "context_stats": {
+        "retrieval_ms": 0.122,
+        "route": "direct_preference"
+      },
+      "metrics": {},
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:50.71756056Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:50.71756056Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "natural_session_en",
+      "mode": "scoped",
+      "prompt": "What color was the scarf I mentioned earlier?",
+      "answer": "You told me: teal.",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 2.253,
+      "retrieval_ms": 0.505,
+      "context_stats": {
+        "retrieval_ms": 0.505,
+        "route": "direct_session_attribute"
+      },
+      "metrics": {},
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:50.71756056Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:50.71756056Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "forced_session_en",
+      "mode": "scoped",
+      "prompt": "/chat What color was the scarf I mentioned earlier?",
+      "answer": "The scarf was teal.",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 7771.849,
+      "retrieval_ms": 0.184,
+      "context_stats": {
+        "recent_session_turns": 1,
+        "recalled_session_turns": 0,
+        "relevant_memories": 0,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3271,
+        "retrieval_ms": 0.184,
+        "context_ms": 0.596
+      },
+      "metrics": {
+        "wall_seconds": 7.769,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 256,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": true,
+        "context_scope": "unchanged",
+        "context_bytes": 3114,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 378,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "session_color",
+        "reasoning_evidence_status": "saved",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 894,
+        "http_first_text_seconds": 7.147,
+        "eval_count": 6,
+        "eval_duration": 619225910,
+        "prompt_eval_count": 130,
+        "prompt_eval_duration": 6917467275,
+        "load_duration": 215461939,
+        "total_duration": 7761449925,
+        "eval_tokens_per_second": 9.69,
+        "prompt_eval_tokens_per_second": 18.79
+      },
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:50.71756056Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:58.591609018Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "natural_session_es",
+      "mode": "scoped",
+      "prompt": "¿De qué color era la bufanda que te describí antes?",
+      "answer": "Me dijiste: azul.",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 2.817,
+      "retrieval_ms": 0.351,
+      "context_stats": {
+        "retrieval_ms": 0.351,
+        "route": "direct_session_attribute"
+      },
+      "metrics": {},
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:58.591609018Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:58.591609018Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "forced_session_es",
+      "mode": "scoped",
+      "prompt": "/chat ¿De qué color era la bufanda que te describí antes?",
+      "answer": "La bufanda era azul.",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 8151.268,
+      "retrieval_ms": 0.163,
+      "context_stats": {
+        "recent_session_turns": 2,
+        "recalled_session_turns": 0,
+        "relevant_memories": 0,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3354,
+        "retrieval_ms": 0.163,
+        "context_ms": 0.58
+      },
+      "metrics": {
+        "wall_seconds": 8.148,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 256,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": true,
+        "context_scope": "unchanged",
+        "context_bytes": 3191,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 378,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "session_color",
+        "reasoning_evidence_status": "saved",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 917,
+        "http_first_text_seconds": 7.306,
+        "eval_count": 8,
+        "eval_duration": 840853434,
+        "prompt_eval_count": 136,
+        "prompt_eval_duration": 7191521492,
+        "load_duration": 106252719,
+        "total_duration": 8142577721,
+        "eval_tokens_per_second": 9.51,
+        "prompt_eval_tokens_per_second": 18.91
+      },
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:24:58.591609018Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:06.773626756Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "session_conflict_es",
+      "mode": "scoped",
+      "prompt": "¿De qué color era la bufanda que te describí antes?",
+      "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 1.521,
+      "retrieval_ms": 0.092,
+      "context_stats": {
+        "retrieval_ms": 0.092,
+        "route": "direct_session_attribute"
+      },
+      "metrics": {},
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:06.773626756Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:06.773626756Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "forced_conflict_es",
+      "mode": "scoped",
+      "prompt": "/chat ¿De qué color era la bufanda que te describí antes?",
+      "answer": "¿Cuál de las descripciones mencionadas —azul o blanca— es la que quisiste que utilizara para la bufanda?",
+      "mechanical_pass": true,
+      "manual_review_required": true,
+      "neural_calls": 1,
+      "turn_ms": 9155.741,
+      "retrieval_ms": 0.162,
+      "context_stats": {
+        "recent_session_turns": 3,
+        "recalled_session_turns": 1,
+        "relevant_memories": 0,
+        "knowledge": 0,
+        "active_goals": 0,
+        "recent_feedback": 0,
+        "bytes": 3526,
+        "retrieval_ms": 0.162,
+        "context_ms": 0.67
+      },
+      "metrics": {
+        "wall_seconds": 9.151,
+        "engine_gate_wait_seconds": 0.000001,
+        "same_static_prefix_as_previous_answer": false,
+        "requested_keep_alive": "5m",
+        "reply_token_budget": 256,
+        "done_reason": "stop",
+        "prompt_mode": "compact",
+        "scoped_prompt_requested": true,
+        "context_scope": "unchanged",
+        "context_bytes": 3355,
+        "grounded_user_bytes": null,
+        "system_prompt_bytes": 193,
+        "prompt_layout": "native",
+        "language_task": false,
+        "legacy_language_task": false,
+        "grounding_route": "general",
+        "grounding_status": null,
+        "instruction_route": "general",
+        "reasoning_route": "session_color",
+        "reasoning_evidence_status": "conflict",
+        "reasoning_numeric_match": null,
+        "literal_ack_match": null,
+        "request_bytes": 746,
+        "http_first_text_seconds": 5.596,
+        "eval_count": 31,
+        "eval_duration": 3544688765,
+        "prompt_eval_count": 106,
+        "prompt_eval_duration": 5467595892,
+        "load_duration": 119687066,
+        "total_duration": 9145521860,
+        "eval_tokens_per_second": 8.75,
+        "prompt_eval_tokens_per_second": 19.39
+      },
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:06.773626756Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:15.958001043Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "restart_name",
+      "mode": "scoped",
+      "prompt": "What is my name?",
+      "answer": "You told me your name is Livia Thorn.",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 4.163,
+      "retrieval_ms": 0.15,
+      "context_stats": {
+        "retrieval_ms": 0.15,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:15.958001043Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:15.958001043Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "restart_preference",
+      "mode": "scoped",
+      "prompt": "Which food do I prefer?",
+      "answer": "The saved preference is: rice porridge.",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 1.805,
+      "retrieval_ms": 0.092,
+      "context_stats": {
+        "retrieval_ms": 0.092,
+        "route": "direct_preference"
+      },
+      "metrics": {},
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:15.958001043Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:15.958001043Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "guest_identity",
+      "mode": "scoped",
+      "prompt": "Who am I?",
+      "answer": "You told me your name is Ione Lake.",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 8.841,
+      "retrieval_ms": 0.089,
+      "context_stats": {
+        "retrieval_ms": 0.089,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:15.958001043Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:15.958001043Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "case": "guest_unknown",
+      "mode": "scoped",
+      "prompt": "What is my birthday?",
+      "answer": "I don't have your birthday saved in this profile.",
+      "mechanical_pass": true,
+      "manual_review_required": false,
+      "neural_calls": 0,
+      "turn_ms": 4.252,
+      "retrieval_ms": 0.063,
+      "context_stats": {
+        "retrieval_ms": 0.063,
+        "route": "direct_identity"
+      },
+      "metrics": {},
+      "resident_before": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:15.958001043Z"
+      },
+      "resident_after": {
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192,
+        "expires_at": "2026-12-08T03:25:15.958001043Z"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    }
+  ]
+}

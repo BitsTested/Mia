@@ -1,0 +1,31 @@
+#!/bin/bash
+set -eu -o pipefail
+cd "$(dirname "$0")"
+export TMPDIR="$PWD/temp" PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1
+mkdir -p "$TMPDIR"
+# measure.py includes the original harness plus button and gesture timings.
+repo="${REPO:?set REPO to the git root}"
+date -u
+export DISPLAY=:197 CYCLES=1
+Xvfb "$DISPLAY" -screen 0 1280x800x24 -noreset -nolisten tcp > x11.log 2>&1 &
+displaypid=$!
+trap 'kill "$displaypid" 2>/dev/null || true' EXIT
+for ref in d3fe0f8 3c33228;do
+ mkdir -p "$TMPDIR/$ref"
+ git -C "$repo" archive "$ref" -- '*.py' '*.pyw' 'assets' 'models' 'tools' '*.txt' '*.json' | tar -xf - -C "$TMPDIR/$ref"
+done
+kill -0 "$displaypid"
+i=0
+for ref in d3fe0f8 3c33228 3c33228 d3fe0f8 d3fe0f8 3c33228;do
+ export MIA_QA_SOURCE="$(git -C "$repo" rev-parse "$ref")"
+ export PYTHONPATH="$TMPDIR/$ref"
+ i=$((i+1))
+ run="run-$i-$ref"
+ mkdir "$run"
+ echo "$run"
+ (cd "$run"; export HOME="$PWD";timeout 30 python ../measure.py >progress.log 2>&1 || { cat progress.log; exit 1; }
+ jq -c '[.keyboard_launch_ms,.gesture_geometry_ms,.dictionary_entries]' frames.json)
+done
+python summarize.py run-*/frames.json
+python overview.py
+date -u

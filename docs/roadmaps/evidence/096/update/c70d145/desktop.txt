@@ -1,0 +1,35 @@
+Scoped context native menu, restore, and unchanged inference settings passed.
+Runtime baseline native menu/worker: success, timeout, busy, no late report, privacy, typed/reviewed voice and cancel passed.
+Offline engine import menu and worker passed with a synthetic importer.
+Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.
+{
+  "note": "Synthetic streamed text, WAV preparation and playback delays. First text is worker-queued, before Tk rendering.",
+  "trials_per_mode": 5,
+  "median_ms": {
+    "sequential": {
+      "first_text_queued_ms": 3.17,
+      "first_audio_ready_ms": 204.904,
+      "first_playback_ready_ms": 204.904,
+      "total_response_ms": 320.448
+    },
+    "concurrent": {
+      "first_text_queued_ms": 3.018,
+      "first_audio_ready_ms": 84.486,
+      "first_playback_ready_ms": 125.985,
+      "total_response_ms": 241.695
+    }
+  }
+}
+Approved walking and the legacy atlas rendered at native size. Legacy exercises, mouth groups and four scales passed.
+All five approved gym exercises use their verified anime atlases. The new stationary-bike art occupies the cycling slot; the old road bike remains a fallback. Other review-only clips remain quarantined.
+Historical six front slots contain 4 unique rendered poses.
+Restored six original front-walk slots match at all four rendering scales; other directions preserved.
+Progressive text updated one native chat reply and discarded abandoned text.
+Idle Exercise/Next/Stop cycles all verified exercises, completes real loops, and yields to chat without inference.
+Traceback (most recent call last):
+  File "<checkout>/evaluate_desktop.py", line 1508, in <module>
+    main()
+  File "<checkout>/evaluate_desktop.py", line 971, in main
+    assert seen == expected, (activity, seen, expected, app.avatar.timing_summary())
+           ^^^^^^^^^^^^^^^^
+AssertionError: ('down', [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 0, 1], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 0], {'walking_style': 'approved', 'ui_poll_interval_ms': {'idle': {'count': 130, 'median': 20.728, 'p95': 31.034, 'max': 48733.448}, 'inference': {'count': 81, 'median': 21.703, 'p95': 26.341, 'max': 85.277}}, 'walking_intervals': [{'phase': 'inference', 'direction': 'down', 'style': 'approved', 'actual_ms': {'count': 21, 'median': 67.034, 'p95': 80.037, 'max': 110.09}, 'expected_ms': {'count': 21, 'median': 60, 'p95': 60, 'max': 60}, 'late_by_20_ms': 2}]})

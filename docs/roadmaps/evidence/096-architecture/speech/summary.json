@@ -1,0 +1,350 @@
+{
+  "base": {
+    "load_ms": 1703.1,
+    "peak_kib": 488688,
+    "clean": {
+      "n": 8,
+      "edits": 10,
+      "words": 40,
+      "exact": 5,
+      "rejected": 0,
+      "ms": [
+        1637.595,
+        2138.17,
+        2138.17
+      ]
+    },
+    "noisy": {
+      "n": 4,
+      "edits": 11,
+      "words": 23,
+      "exact": 1,
+      "rejected": 0,
+      "ms": [
+        1931.8,
+        4628.78,
+        4628.78
+      ]
+    },
+    "mixed": {
+      "n": 4,
+      "edits": 15,
+      "words": 28,
+      "exact": 0,
+      "rejected": 0,
+      "ms": [
+        2168.45,
+        4717.35,
+        4717.35
+      ]
+    },
+    "no-speech": {
+      "n": 4,
+      "edits": 0,
+      "words": 0,
+      "exact": 4,
+      "rejected": 4,
+      "ms": [
+        1393.27,
+        1673.45,
+        1673.45
+      ]
+    },
+    "slr75": {
+      "n": 7,
+      "edits": 6,
+      "words": 67,
+      "exact": 4,
+      "rejected": 0,
+      "ms": [
+        1991.37,
+        2313.53,
+        2313.53
+      ]
+    },
+    "en": {
+      "n": 6,
+      "edits": 3,
+      "words": 31,
+      "exact": 4,
+      "rejected": 0,
+      "ms": [
+        1750.375,
+        2138.17,
+        2138.17
+      ]
+    },
+    "es": {
+      "n": 6,
+      "edits": 18,
+      "words": 32,
+      "exact": 2,
+      "rejected": 0,
+      "ms": [
+        1748.525,
+        4628.78,
+        4628.78
+      ]
+    },
+    "speech": {
+      "n": 23,
+      "edits": 42,
+      "words": 158,
+      "exact": 10,
+      "rejected": 0,
+      "ms": [
+        1940.63,
+        4628.78,
+        4717.35
+      ]
+    }
+  },
+  "tiny": {
+    "load_ms": 442.13,
+    "peak_kib": 349072,
+    "clean": {
+      "n": 8,
+      "edits": 12,
+      "words": 40,
+      "exact": 4,
+      "rejected": 1,
+      "ms": [
+        892.94,
+        996.08,
+        996.08
+      ]
+    },
+    "noisy": {
+      "n": 4,
+      "edits": 9,
+      "words": 23,
+      "exact": 1,
+      "rejected": 0,
+      "ms": [
+        789.125,
+        958.47,
+        958.47
+      ]
+    },
+    "mixed": {
+      "n": 4,
+      "edits": 23,
+      "words": 28,
+      "exact": 0,
+      "rejected": 0,
+      "ms": [
+        1841.78,
+        2921.99,
+        2921.99
+      ]
+    },
+    "no-speech": {
+      "n": 4,
+      "edits": 0,
+      "words": 0,
+      "exact": 4,
+      "rejected": 4,
+      "ms": [
+        562.625,
+        753.55,
+        753.55
+      ]
+    },
+    "slr75": {
+      "n": 7,
+      "edits": 21,
+      "words": 67,
+      "exact": 0,
+      "rejected": 0,
+      "ms": [
+        1122.92,
+        1289.08,
+        1289.08
+      ]
+    },
+    "en": {
+      "n": 6,
+      "edits": 4,
+      "words": 31,
+      "exact": 4,
+      "rejected": 0,
+      "ms": [
+        797.425,
+        996.08,
+        996.08
+      ]
+    },
+    "es": {
+      "n": 6,
+      "edits": 17,
+      "words": 32,
+      "exact": 1,
+      "rejected": 1,
+      "ms": [
+        912.8,
+        984.06,
+        984.06
+      ]
+    },
+    "speech": {
+      "n": 23,
+      "edits": 65,
+      "words": 158,
+      "exact": 5,
+      "rejected": 1,
+      "ms": [
+        920.78,
+        2203.89,
+        2921.99
+      ]
+    }
+  },
+  "guard": {
+    "load_ms": 1307.21,
+    "peak_kib": 517140,
+    "clean": {
+      "n": 1,
+      "edits": 0,
+      "words": 6,
+      "exact": 1,
+      "rejected": 0,
+      "ms": [
+        1594.76,
+        1594.76,
+        1594.76
+      ]
+    },
+    "noisy": {
+      "n": 3,
+      "edits": 9,
+      "words": 18,
+      "exact": 1,
+      "rejected": 0,
+      "ms": [
+        1640.31,
+        5007.69,
+        5007.69
+      ]
+    },
+    "mixed": {
+      "n": 4,
+      "edits": 15,
+      "words": 28,
+      "exact": 0,
+      "rejected": 0,
+      "ms": [
+        1493.905,
+        3878.66,
+        3878.66
+      ]
+    },
+    "no-speech": {
+      "n": 4,
+      "edits": 0,
+      "words": 0,
+      "exact": 4,
+      "rejected": 4,
+      "ms": [
+        6.28,
+        6.59,
+        6.59
+      ]
+    },
+    "slr75": {
+      "n": 2,
+      "edits": 0,
+      "words": 19,
+      "exact": 2,
+      "rejected": 0,
+      "ms": [
+        1482.94,
+        1501.07,
+        1501.07
+      ]
+    },
+    "en": {
+      "n": 2,
+      "edits": 0,
+      "words": 12,
+      "exact": 2,
+      "rejected": 0,
+      "ms": [
+        1617.535,
+        1640.31,
+        1640.31
+      ]
+    },
+    "es": {
+      "n": 2,
+      "edits": 9,
+      "words": 12,
+      "exact": 0,
+      "rejected": 0,
+      "ms": [
+        3308.415,
+        5007.69,
+        5007.69
+      ]
+    },
+    "speech": {
+      "n": 10,
+      "edits": 24,
+      "words": 71,
+      "exact": 4,
+      "rejected": 0,
+      "ms": [
+        1565.095,
+        5007.69,
+        5007.69
+      ]
+    }
+  },
+  "Dora_stock": {
+    "n": 5,
+    "load_ms": 2484.869,
+    "peak_kib": 567120,
+    "final_rss": 567360,
+    "synthesis_ms": [
+      1795.266,
+      7564.992,
+      7564.992
+    ],
+    "rtf": 1.185
+  },
+  "Dora_noarena": {
+    "n": 5,
+    "load_ms": 1411.653,
+    "peak_kib": 880000,
+    "final_rss": 555668,
+    "synthesis_ms": [
+      2272.517,
+      8885.785,
+      8885.785
+    ],
+    "rtf": 1.37
+  },
+  "Claude_stock": {
+    "n": 3,
+    "load_ms": 1451.088,
+    "peak_kib": 233264,
+    "final_rss": 233464,
+    "synthesis_ms": [
+      372.532,
+      1341.83,
+      1341.83
+    ],
+    "rtf": 0.207
+  },
+  "Claude_noarena": {
+    "n": 3,
+    "load_ms": 1090.735,
+    "peak_kib": 239132,
+    "final_rss": 151316,
+    "synthesis_ms": [
+      260.73,
+      1160.661,
+      1160.661
+    ],
+    "rtf": 0.164
+  }
+}

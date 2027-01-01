@@ -1,0 +1,41 @@
+{
+  "run": 48168425430,
+  "jobs": [
+    {
+      "job": 147839515433,
+      "conclusion": "success",
+      "selected_log_lines": [
+        "2026-12-08T21:46:42.7601565Z test_identity_memory_stays_with_active_profile (test_cognition.CognitionTests.test_identity_memory_stays_with_active_profile) ... ok\r",
+        "2026-12-08T21:46:57.8646191Z test_completed_outfit_persists_in_each_profile (test_desktop_session.DesktopSessionTests.test_completed_outfit_persists_in_each_profile) ... ok\r",
+        "2026-12-08T21:46:58.6313563Z test_compound_identity_questions_stay_in_active_profile (test_desktop_session.DesktopSessionTests.test_compound_identity_questions_stay_in_active_profile) ... ok\r",
+        "2026-12-08T21:46:59.6348874Z test_keyboard_mode_defaults_persists_and_is_profile_specific (test_desktop_session.DesktopSessionTests.test_keyboard_mode_defaults_persists_and_is_profile_specific) ... ok\r",
+        "2026-12-08T21:47:02.1277374Z test_profiles_isolate_memory_context_and_settings (test_desktop_session.DesktopSessionTests.test_profiles_isolate_memory_context_and_settings) ... ok\r",
+        "2026-12-08T21:47:02.8267676Z test_regional_claude_english_is_profile_scoped_and_uses_claude (test_desktop_session.DesktopSessionTests.test_regional_claude_english_is_profile_scoped_and_uses_claude) ... ok\r",
+        "2026-12-08T21:47:24.9495972Z test_stages_only_pinned_files_and_preserves_models_and_profiles (test_managed_ollama_package.ManagedOllamaPackageTests.test_stages_only_pinned_files_and_preserves_models_and_profiles) ... ok\r",
+        "2026-12-08T21:47:26.9848377Z test_profile_and_general_scope_restart_and_model_switch (test_memory_scope_083.ScopedMemoryTests.test_profile_and_general_scope_restart_and_model_switch) ... ok\r",
+        "2026-12-08T21:48:14.3472800Z test_profile_switch_and_confirmed_voice (test_memory_stress.MemoryStressTests.test_profile_switch_and_confirmed_voice) ... ok\r",
+        "2026-12-08T21:48:26.5541522Z test_english_accent_profiles_preserve_independent_articulation (test_neural_voice.NeuralVoiceTests.test_english_accent_profiles_preserve_independent_articulation) ... ok\r",
+        "2026-12-08T21:48:45.2239857Z test_actual_profile_context_and_correction_do_not_reuse_private_data (test_scoped_prompt_1c.ScopedPromptTests.test_actual_profile_context_and_correction_do_not_reuse_private_data) ... ok\r",
+        "2026-12-08T21:48:46.7212747Z test_bad_profile_blocks_activation_and_leaves_sources (test_structured_memory.StructuredMemoryTests.test_bad_profile_blocks_activation_and_leaves_sources) ... ok\r",
+        "2026-12-08T21:48:47.6898264Z test_correction_replaces_conflicting_values_only_in_selected_profile (test_structured_memory.StructuredMemoryTests.test_correction_replaces_conflicting_values_only_in_selected_profile) ... ok\r",
+        "2026-12-08T21:48:49.4620635Z test_migration_snapshots_every_profile_and_is_idempotent (test_structured_memory.StructuredMemoryTests.test_migration_snapshots_every_profile_and_is_idempotent) ... ok\r",
+        "2026-12-08T21:48:50.5153374Z test_shared_origin_and_profile_links_never_merge_private_records (test_structured_memory.StructuredMemoryTests.test_shared_origin_and_profile_links_never_merge_private_records) ... ok\r",
+        "2026-12-08T21:48:53.2573589Z Ran 467 tests in 139.521s\r",
+        "2026-12-08T21:49:06.4172650Z Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.\r",
+        "2026-12-08T21:51:14.0405372Z Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.\r",
+        "2026-12-08T21:51:14.0405952Z Windowed rollback reopened the restored launcher with memory intact.\r",
+        "2026-12-08T21:51:42.4745956Z Original archive migration, memory retention and rollback passed.\r"
+      ]
+    },
+    {
+      "job": 147839516280,
+      "conclusion": "success",
+      "selected_log_lines": [
+        "2026-12-08T21:48:13.9694756Z Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.",
+        "2026-12-08T21:49:28.2683920Z Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.",
+        "2026-12-08T21:49:28.2684647Z Windowed rollback reopened the restored launcher with memory intact."
+      ]
+    }
+  ],
+  "optional_managed_runtime": "skipped"
+}

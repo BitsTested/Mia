@@ -1,0 +1,50 @@
+import time, os, resource, json, hashlib, sys
+from pathlib import Path
+import numpy as np
+from faster_whisper import WhisperModel
+import mia_voice as v, mia_desktop_session as desktop
+sys.path.insert(0,'qa/1ef7')
+from asr import words,errors,PIN,SHA
+from evaluate_voice import reject_network
+D=Path(os.environ['TMPDIR'])
+arm=sys.argv[1]
+p=Path(os.environ['WHISPER_CACHE'])
+base=next(p.glob('models*/snapshots/'+PIN))
+where=D/'tiny' if arm=='tiny' else base
+digest=hashlib.file_digest(open(where/'model.bin','rb'),'sha256').hexdigest()
+assert digest==('dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1' if arm=='tiny' else SHA)
+sys.addaudithook(reject_network)
+def rss():return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+start=time.perf_counter()
+model=WhisperModel(str(where),device='cpu',compute_type='int8',cpu_threads=1,local_files_only=True)
+init=time.perf_counter()-start
+speech=v.LocalSpeech()
+speech.model=model
+session=desktop.DesktopSession(D/arm/'temporary.db',object(),speech,selective_repair=True)
+assert session.preferences()['language']=='auto'
+rows=json.loads((D/'clips.json').read_text())
+if arm=="guard":rows=[rows[i] for i in (16,17,18,19,0,1,3,7,12,13,14,15,20,24)]
+speech.transcribe(np.zeros(16000,dtype='f'),'en')
+output=D/(arm+'.jsonl')
+for row in rows:
+    session.mind.language='en' if row['lang']=='es' else 'es'
+    pcm=np.load(D/f"{row['id']}.npy")
+    speech.record=lambda *a,**kw:pcm
+    started=time.perf_counter()
+    review={}
+    failure=None
+    try:
+        review=session.listen(lambda _:None)
+        assert session.pending is not None
+    except ValueError as err:
+        failure=str(err)
+        assert session.pending is None
+    ms=round((time.perf_counter()-started)*1000,2)
+    heard=review.get('original','')
+    ref=words(row['reference'])
+    assert not session.mind.session_turns
+    serial=dict(**row,arm=arm,heard=heard,language=review.get('language'),suggestion=review.get('suggestion'),mixed=bool(session.pending and session.pending[0].mixed),errors=errors(ref,words(heard)),words=len(ref),ms=ms,init_ms=round(init*1000,2),peak_kib=rss(),failure=failure,passes=session.pipeline_timings['asr_passes_ms'],pcm_sha256=hashlib.sha256(pcm.tobytes()).hexdigest())
+    with output.open('a') as f:f.write(json.dumps(serial,ensure_ascii=False)+'\n')
+    print(arm,row['id'],ms,row['reference'],heard,flush=True)
+    session.discard()
+session.close()

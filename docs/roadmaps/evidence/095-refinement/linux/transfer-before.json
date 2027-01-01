@@ -1,0 +1,305 @@
+{
+  "mode": "continuity",
+  "source": "2abef243e7320837bf8206bb73fbab1626922819",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "Why is it easier to ride a bike downhill?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "Because gravity helps pull the bike forward, reducing the effort needed to pedal.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 15.584,
+      "metrics": {
+        "http_first_text_seconds": 12.86,
+        "prompt_eval_count": 70,
+        "prompt_eval_duration": 7199617036,
+        "eval_count": 16,
+        "eval_duration": 2715815439,
+        "load_duration": 5375405127,
+        "total_duration": 15564389467,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 564,
+      "content_sha256": "d156f02b2fa40648a74837759eba34a6939c8be1a0693fecef1a5c8f9c8abe94",
+      "cache": [
+        [
+          70,
+          0,
+          70
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si sopla viento en contra?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si sopla viento en contra, se necesita más esfuerzo para mantener el ritmo porque el viento empuja contra el ciclista.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 13.301,
+      "metrics": {
+        "http_first_text_seconds": 7.803,
+        "prompt_eval_count": 132,
+        "prompt_eval_duration": 7457454503,
+        "eval_count": 33,
+        "eval_duration": 5485678418,
+        "load_duration": 313372363,
+        "total_duration": 13289094733,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 878,
+      "content_sha256": "81974d73daef4cbe54f2fa29295cde197ac1f9a750a701ac5757a3720ff9062c",
+      "cache": [
+        [
+          132,
+          45,
+          87
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "Necesito una actividad para dos personas. Tengo un balón y una cuerda.",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Claro, aquí tienes una actividad sencilla y divertida para dos personas con un balón y una cuerda:\n\n**Juego: \"Carrera de la cuerda con balón\"**\n\n1. Coloca la cuerda entre los dos, de forma que cada uno tenga un extremo.\n2. Pueden tirar de la cuerda para moverse, mientras el balón está en el suelo o en el aire.\n3. Uno tira de la cuerda y el otro debe mantener el balón en el aire sin soltarlo.\n4. Cuando el balón cae, el que lo recoge gana un punto.\n5. Pueden hacer turnos o jugar por tiempos.\n\nEs divertido, activo y se puede hacer en cualquier lugar. ¡Diviértanse! 😊",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 37.531,
+      "metrics": {
+        "http_first_text_seconds": 9.008,
+        "prompt_eval_count": 172,
+        "prompt_eval_duration": 8740431810,
+        "eval_count": 173,
+        "eval_duration": 28425128720,
+        "load_duration": 244743704,
+        "total_duration": 37517840396,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1045,
+      "content_sha256": "82a409385273307cd4bc3affe027144a5abdc67315e476c202fcb3f37f1d5517",
+      "cache": [
+        [
+          172,
+          54,
+          118
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "En realidad solo tengo la cuerda. ¿Qué podemos hacer?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Tienes razón, en realidad solo tengo la cuerda. Aquí va una idea sencilla con solo eso:\n\n**Juego: \"Carrera de la cuerda\"**\n\n1. Coloca la cuerda entre los dos, cada uno con un extremo.\n2. Tiran de la cuerda para moverse, como si estuvieran en una carrera.\n3. El que llega primero al otro lado gana.\n4. Pueden hacer varias rutas o cambiar de dirección para que sea más divertido.\n\nEs rápido, fácil y se puede hacer en cualquier lugar. ¡Diviértanse! 😊",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 53.06,
+      "metrics": {
+        "http_first_text_seconds": 33.188,
+        "prompt_eval_count": 465,
+        "prompt_eval_duration": 32937544175,
+        "eval_count": 130,
+        "eval_duration": 19808152678,
+        "load_duration": 149781400,
+        "total_duration": 53033400517,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 2218,
+      "content_sha256": "862afac8ea7d291ff9cf5db19d871ef4d9cc98e224efdc168392012a9fce0699",
+      "cache": [
+        [
+          465,
+          54,
+          411
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "What if neither of us can jump?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "Then just walk along the rope — no jumping needed.  \nOne person walks, the other follows, and they take turns moving or changing direction.  \nIt’s still fun and easy to do — just walking, not jumping. 😊",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 35.881,
+      "metrics": {
+        "http_first_text_seconds": 28.536,
+        "prompt_eval_count": 442,
+        "prompt_eval_duration": 28139651410,
+        "eval_count": 48,
+        "eval_duration": 7331808617,
+        "load_duration": 299773464,
+        "total_duration": 35819172150,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 2082,
+      "content_sha256": "0550eb5678484948fefcacc2682a50b89b592192be7075bd2d6ec5888a8a9b29",
+      "cache": [
+        [
+          442,
+          45,
+          397
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "What color is my suitcase?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "I don't know the color of your suitcase. That's not related to the activity we're discussing. Let's focus on what we can do with just a rope. How about we tie knots or make a simple game of tag with the rope?",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 15.401,
+      "metrics": {
+        "http_first_text_seconds": 8.92,
+        "prompt_eval_count": 170,
+        "prompt_eval_duration": 8711269815,
+        "eval_count": 51,
+        "eval_duration": 6460411790,
+        "load_duration": 191669605,
+        "total_duration": 15385346995,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1045,
+      "content_sha256": "af86b2d872793bd563ee71981ab6b490ff15fa0c3d8288756ad8faf3ae607ea4",
+      "cache": [
+        [
+          170,
+          50,
+          120
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

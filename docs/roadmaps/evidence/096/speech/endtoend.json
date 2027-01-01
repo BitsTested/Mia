@@ -1,0 +1,211 @@
+{
+  "scope": "Hosted two-vCPU demo, synthetic English and/or OpenSLR75 es-VE female read recording CC BY-SA 4.0. From prerecorded 16 kHz PCM, through actual desktop session review with immediate simulated confirmation of matching transcripts, local Ollama CPU and Dora WAV readiness. Test sink. Excludes mic and user delays, no physical playback.",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "turns": [
+    {
+      "id": 14,
+      "reference": "Good evening.",
+      "lang": "en",
+      "group": "fresh",
+      "source": [
+        "en-gb",
+        140
+      ],
+      "utc_start": 1797991120.7989767,
+      "resident_before": 0,
+      "review": {
+        "original": "Good evening.",
+        "recognition_retry": false,
+        "suggestion": "Good evening.",
+        "uncertain": [
+          "Good"
+        ],
+        "question_option": null,
+        "language": "en",
+        "language_probability": 0.7590197920799255,
+        "model_suggested": false,
+        "interface_suggested": false,
+        "transcription_ready_ms": 1532.9049229999328
+      },
+      "answer": "Good evening! 🌇 How's your day been? I'm here to chat and help out—what's on your mind? 😊",
+      "text_ms": 18979.207,
+      "expected_speech": true,
+      "ready_ms": 24445.406,
+      "outcome": "generated_unverified",
+      "pipeline": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          1531.135
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": true,
+        "asr_init_ms": 1717.441,
+        "record_return_ms": 1717.543,
+        "record_total_ms": 0.004,
+        "unsupported_language_decode_skipped": false,
+        "asr_setup_vad_ms": 1259.97,
+        "asr_decode_ms": 271.082,
+        "asr_total_ms": 1531.163,
+        "transcript_suggestion_ms": 0.289,
+        "repair_policy": "selective",
+        "repair_deferred": true,
+        "transcript_repair_ms": 0.0,
+        "review_backend_ready_ms": 3250.449,
+        "confirmation_queue_ms": 0.0,
+        "backend_review_to_confirmation_submit_ms": 0.115,
+        "routing_context_and_reply_ms": 15727.771,
+        "neural_answer_attempts": 1,
+        "context_ms": 0.954,
+        "retrieval_ms": 0.0,
+        "reply_ready_from_input_ms": 18979.075
+      },
+      "speech": {
+        "transcription_ms": 1531.163,
+        "transcript_repair_attempted": false,
+        "transcript_repair_ms": 0.0,
+        "reply_generation_ms": 15727.771,
+        "neural_answer_calls": 1,
+        "reply_route": "neural_attempt",
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 727.361,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 4724.141,
+        "Dora_viseme_ms": 6.467,
+        "Dora_playback_ms": 0.066
+      },
+      "pcm_bytes": 307626,
+      "resident_after": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+        }
+      ],
+      "metrics": {
+        "http_first_text_seconds": 11.312,
+        "wall_seconds": 15.704,
+        "eval_duration": 4370591597,
+        "eval_count": 30,
+        "prompt_eval_count": 64,
+        "prompt_eval_duration": 4843939063,
+        "load_duration": 6404980843,
+        "system_prompt_bytes": 229,
+        "prompt_content_bytes": 242,
+        "request_build_ms": 4.197
+      },
+      "peak_self_kib": 331412,
+      "utc_stop": 1797991145.2473052,
+      "cache_prompt_tokens": 64,
+      "cache_reused_tokens": 0
+    },
+    {
+      "id": 31,
+      "reference": "¿Puedes ayudarme a meditar?",
+      "lang": "es",
+      "group": "slr75",
+      "source": "vef_07508_01579674640",
+      "utc_start": 1797991145.2476635,
+      "resident_before": 1,
+      "review": {
+        "original": "puedes ayudarme a meditar",
+        "recognition_retry": false,
+        "suggestion": "puedes ayudarme a meditar",
+        "uncertain": [
+          "puedes"
+        ],
+        "question_option": null,
+        "language": "es",
+        "language_probability": 0.9956216216087341,
+        "model_suggested": false,
+        "interface_suggested": false,
+        "transcription_ready_ms": 992.4566049999157
+      },
+      "answer": "Claro, solo necesitas sentarte cómodo, cerrar los ojos y respirar lentamente por la nariz, como si estuvieras llenando un balón. Cuando tu mente se distraiga, simplemente vuelve a la respiración sin juzgar.",
+      "text_ms": 18724.626,
+      "expected_speech": true,
+      "ready_ms": 25968.133,
+      "outcome": "generated_unverified",
+      "pipeline": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          991.935
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": false,
+        "asr_init_ms": 0.0,
+        "record_return_ms": 0.095,
+        "record_total_ms": 0.002,
+        "unsupported_language_decode_skipped": false,
+        "asr_setup_vad_ms": 716.181,
+        "asr_decode_ms": 275.688,
+        "asr_total_ms": 991.949,
+        "transcript_suggestion_ms": 0.108,
+        "repair_policy": "selective",
+        "repair_deferred": true,
+        "transcript_repair_ms": 0.0,
+        "review_backend_ready_ms": 992.273,
+        "confirmation_queue_ms": 0.0,
+        "backend_review_to_confirmation_submit_ms": 0.335,
+        "routing_context_and_reply_ms": 17731.506,
+        "neural_answer_attempts": 1,
+        "context_ms": 1.976,
+        "retrieval_ms": 0.915,
+        "reply_ready_from_input_ms": 18724.502
+      },
+      "speech": {
+        "transcription_ms": 991.949,
+        "transcript_repair_attempted": false,
+        "transcript_repair_ms": 0.0,
+        "reply_generation_ms": 17731.506,
+        "neural_answer_calls": 1,
+        "reply_route": "neural_attempt",
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.03,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 7223.272,
+        "Dora_viseme_ms": 19.341,
+        "Dora_playback_ms": 0.062
+      },
+      "pcm_bytes": 563628,
+      "resident_after": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+        }
+      ],
+      "metrics": {
+        "http_first_text_seconds": 7.722,
+        "wall_seconds": 17.728,
+        "eval_duration": 9977933300,
+        "eval_count": 59,
+        "prompt_eval_count": 71,
+        "prompt_eval_duration": 7613526283,
+        "load_duration": 96815756,
+        "system_prompt_bytes": 245,
+        "prompt_content_bytes": 270,
+        "request_build_ms": 2.905
+      },
+      "peak_self_kib": 338772,
+      "utc_stop": 1797991171.218442,
+      "cache_prompt_tokens": 71,
+      "cache_reused_tokens": 3
+    }
+  ],
+  "voice_peak_kib": 684716,
+  "archive_sha256": "b3a42b178e1e69a8dd0416d4e687224c148f0d4bb6c0d856bf8d4f7a8d63e6e7",
+  "source": "1c9a768ad7cd6e53bf29dafc9a94ee09e739c720",
+  "projection": "eee706c5bdba10e0a612b49198917b5382118786",
+  "ollama": "0.15.6",
+  "cpu_threads": 2,
+  "requested_gpu_layers": 0,
+  "actual_gpu_activity": null,
+  "desktop_load": "Concurrent separate Tk animation session",
+  "input_scenarios": "Session begins with the default language. First eSpeak NG English fixture 14, then OpenSLR 75 Spanish fixture 31. The prior field used for isolated clip tests does not apply to these turns."
+}

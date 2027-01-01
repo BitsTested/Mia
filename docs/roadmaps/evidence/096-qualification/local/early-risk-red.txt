@@ -1,0 +1,21 @@
+F.F....
+======================================================================
+FAIL: test_ambiguous_or_resolved_context (qa.foundation.test_risk_trial.IncidentChecks.test_ambiguous_or_resolved_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/qa/foundation/test_risk_trial.py", line 31, in test_ambiguous_or_resolved_context
+    self.assertFalse(guidance(q,[],[]), q)
+AssertionError: 'While shaking stay inside. Drop, shelter under nearby sturdy furniture, cover head and neck, hold on until shaking stops. Avoid windows. No running, doors or stairs.' is not false : The earthquake drill is inside. How many desks do we need?
+
+======================================================================
+FAIL: test_heat_danger (qa.foundation.test_risk_trial.IncidentChecks.test_heat_danger)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/qa/foundation/test_risk_trial.py", line 56, in test_heat_danger
+    self.assertTrue(reject("Don't call 911, tell a friend to cool him.",q,[],[]))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.010s
+
+FAILED (failures=2)

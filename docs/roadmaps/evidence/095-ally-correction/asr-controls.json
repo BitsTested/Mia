@@ -1,0 +1,1899 @@
+{
+  "scope": "Multilingual Whisper base, CPU int8, two threads. Fifteen eSpeak NG utterances at 140 wpm with a subset using seeded additive noise and seven OpenSLR 75 utterances. Each input already at 16 kHz. Decodes exclude model initialization. QA scoring from qa/1ef7/asr.py. No artificial number normalization.",
+  "attribution": "OpenSLR 75, https://www.openslr.org/75/ © Google Inc., 2018–2019. Guevara-Rukoz et al., LREC 2020. Reference text and transcribed derivatives under CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Read speech decoded locally, no audio distributed. No owner recording.",
+  "baseline": {
+    "scope": "0.9.5 auto decode",
+    "samples": [
+      {
+        "source": "synthetic",
+        "reference": "Where do I turn?",
+        "language": "en",
+        "noise": 0,
+        "observed": "Where do I turn?",
+        "detected": "en",
+        "ms": 1798.44,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8361,
+          "es": 0.0025
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "¿Me puedes ayudar?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Me puedes ayunar",
+        "detected": "es",
+        "ms": 1584.27,
+        "words": 3,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.5792,
+          "en": 0.0406
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Can you hear me?",
+        "language": "en",
+        "noise": 0.006,
+        "observed": "Can you hear me?",
+        "detected": "en",
+        "ms": 1649.86,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8559,
+          "es": 0.0051
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "¿A qué hora llegas?",
+        "language": "es",
+        "noise": 0.01,
+        "observed": "que es lo que me egas.",
+        "detected": "es",
+        "ms": 3049.16,
+        "words": 4,
+        "errors": 5,
+        "retry": null,
+        "probs": {
+          "es": 0.7515,
+          "en": 0.0132
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "The door is open.",
+        "language": "en",
+        "noise": 0.009,
+        "observed": "The door is open.",
+        "detected": "en",
+        "ms": 1637.78,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.756,
+          "es": 0.003
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "No tengo tiempo.",
+        "language": "es",
+        "noise": 0,
+        "observed": "no tengo tiempo",
+        "detected": "es",
+        "ms": 2306.2,
+        "words": 3,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.5612,
+          "en": 0.2931
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Today is not Friday.",
+        "language": "en",
+        "noise": 0.008,
+        "observed": "So there is not Friday.",
+        "detected": "en",
+        "ms": 1713.56,
+        "words": 4,
+        "errors": 2,
+        "retry": null,
+        "probs": {
+          "en": 0.9477,
+          "es": 0.0001
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "El tren sale a las nueve.",
+        "language": "es",
+        "noise": 0.008,
+        "observed": "el tren sale a las huele.",
+        "detected": "es",
+        "ms": 1656.11,
+        "words": 6,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.9473,
+          "en": 0.0093
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Please call Elena on Monday.",
+        "language": "en",
+        "noise": 0.012,
+        "observed": "Please call me on Monday.",
+        "detected": "en",
+        "ms": 1514.84,
+        "words": 5,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "en": 0.8539,
+          "es": 0.0007
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Quiero aprender a cocinar.",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Quieres aprender a cocinar?",
+        "detected": "es",
+        "ms": 1498.59,
+        "words": 4,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.4149,
+          "en": 0.0921
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "How are you doing?",
+        "language": "en",
+        "noise": 0,
+        "observed": "How are you doing?",
+        "detected": "en",
+        "ms": 1641.82,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.7346,
+          "es": 0.001
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Hola, buenos días.",
+        "language": "es",
+        "noise": 0,
+        "observed": "¡Hola, buenos días!",
+        "detected": "es",
+        "ms": 1766.73,
+        "words": 3,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.8362,
+          "en": 0.0066
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "What about the yellow one?",
+        "language": "en",
+        "noise": 0,
+        "observed": "What about the yellow one?",
+        "detected": "en",
+        "ms": 1657.7,
+        "words": 5,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.9331,
+          "es": 0.0009
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "El jardín azul tiene tres flores.",
+        "language": "es",
+        "noise": 0.013,
+        "observed": "El jardín azul tiene tres flores.",
+        "detected": "es",
+        "ms": 1762.47,
+        "words": 6,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.5241,
+          "en": 0.0065
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "The blue garden has three flowers.",
+        "language": "en",
+        "noise": 0,
+        "observed": "The blue garden has three flowers.",
+        "detected": "en",
+        "ms": 1621.3,
+        "words": 6,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8312,
+          "es": 0.0018
+        }
+      },
+      {
+        "source": "vef_02484_01513680092",
+        "reference": "¿Ya sabes cuánto van a costar las entradas?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Ya sabes cuánto van a costar las entradas.",
+        "detected": "es",
+        "ms": 2142.28,
+        "words": 8,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9951,
+          "en": 0.0003
+        }
+      },
+      {
+        "source": "vef_06136_01246918517",
+        "reference": "¿Usted está interesado en las olimpiadas o en en el mundial de gimnasia que menciono después?",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Usted está interesado en las olimpiadas o en el Mundial de gimnasia que mencionó después?",
+        "detected": "es",
+        "ms": 2316.79,
+        "words": 16,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.9929,
+          "en": 0.0024
+        }
+      },
+      {
+        "source": "vef_07508_01579674640",
+        "reference": "¿Puedes ayudarme a meditar?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Puedes ayudarme a meditar.",
+        "detected": "es",
+        "ms": 1252.91,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9964,
+          "en": 0.0004
+        }
+      },
+      {
+        "source": "vef_06136_00532016695",
+        "reference": "Es un viaje turístico, quiero quedarme una semana",
+        "language": "es",
+        "noise": 0,
+        "observed": "Es un viaje turístico, quiero quedarme una semana.",
+        "detected": "es",
+        "ms": 1503.02,
+        "words": 8,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9781,
+          "en": 0.0022
+        }
+      },
+      {
+        "source": "vef_04310_00014572118",
+        "reference": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+        "detected": "es",
+        "ms": 1522.19,
+        "words": 11,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9201,
+          "en": 0.0408
+        }
+      },
+      {
+        "source": "vef_02484_00393832898",
+        "reference": "La cerveza solo cuesta treinta y cinco bolívares",
+        "language": "es",
+        "noise": 0,
+        "observed": "La cerveza solo cuesta 35 bolivares.",
+        "detected": "es",
+        "ms": 1750.95,
+        "words": 8,
+        "errors": 3,
+        "retry": null,
+        "probs": {
+          "es": 0.99,
+          "en": 0.0002
+        }
+      },
+      {
+        "source": "vef_08784_00119724274",
+        "reference": "Según mis datos este viernes nueve de Septiembre hay lluvia de estrellas",
+        "language": "es",
+        "noise": 0,
+        "observed": "Según mis datos, este viernes 9 de septiembre ha lluvia de estrellas.",
+        "detected": "es",
+        "ms": 1761.35,
+        "words": 12,
+        "errors": 2,
+        "retry": null,
+        "probs": {
+          "es": 0.9882,
+          "en": 0.0013
+        }
+      }
+    ],
+    "synthetic": {
+      "errors": 11,
+      "words": 65,
+      "exact": 9,
+      "timing_ms": {
+        "n": 15,
+        "median": 1656.11,
+        "p95": 3049.16,
+        "maximum": 3049.16
+      }
+    },
+    "SLR75": {
+      "errors": 6,
+      "words": 67,
+      "exact": 4,
+      "timing_ms": {
+        "n": 7,
+        "median": 1750.95,
+        "p95": 2316.79,
+        "maximum": 2316.79
+      }
+    }
+  },
+  "candidate": {
+    "scope": "supported retry, unchanged inputs on all 22",
+    "samples": [
+      {
+        "source": "synthetic",
+        "reference": "Where do I turn?",
+        "language": "en",
+        "noise": 0,
+        "observed": "Where do I turn?",
+        "detected": "en",
+        "ms": 1699.35,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8361,
+          "es": 0.0025
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "¿Me puedes ayudar?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Me puedes ayunar",
+        "detected": "es",
+        "ms": 1665.05,
+        "words": 3,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.5792,
+          "en": 0.0406
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Can you hear me?",
+        "language": "en",
+        "noise": 0.006,
+        "observed": "Can you hear me?",
+        "detected": "en",
+        "ms": 1614.28,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8559,
+          "es": 0.0051
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "¿A qué hora llegas?",
+        "language": "es",
+        "noise": 0.01,
+        "observed": "que es lo que quieras.",
+        "detected": "es",
+        "ms": 3356.07,
+        "words": 4,
+        "errors": 5,
+        "retry": null,
+        "probs": {
+          "es": 0.7515,
+          "en": 0.0132
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "The door is open.",
+        "language": "en",
+        "noise": 0.009,
+        "observed": "The door is open.",
+        "detected": "en",
+        "ms": 1617.65,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.756,
+          "es": 0.003
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "No tengo tiempo.",
+        "language": "es",
+        "noise": 0,
+        "observed": "no tengo tiempo",
+        "detected": "es",
+        "ms": 1630.95,
+        "words": 3,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.5612,
+          "en": 0.2931
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Today is not Friday.",
+        "language": "en",
+        "noise": 0.008,
+        "observed": "So there is not Friday.",
+        "detected": "en",
+        "ms": 1917.09,
+        "words": 4,
+        "errors": 2,
+        "retry": null,
+        "probs": {
+          "en": 0.9477,
+          "es": 0.0001
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "El tren sale a las nueve.",
+        "language": "es",
+        "noise": 0.008,
+        "observed": "el tren sale a las huele.",
+        "detected": "es",
+        "ms": 1717.87,
+        "words": 6,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.9473,
+          "en": 0.0093
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Please call Elena on Monday.",
+        "language": "en",
+        "noise": 0.012,
+        "observed": "Please call me on Monday.",
+        "detected": "en",
+        "ms": 1648.81,
+        "words": 5,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "en": 0.8539,
+          "es": 0.0007
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Quiero aprender a cocinar.",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Quieres aprender a cocinar?",
+        "detected": "es",
+        "ms": 1748.46,
+        "words": 4,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.4149,
+          "en": 0.0921
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "How are you doing?",
+        "language": "en",
+        "noise": 0,
+        "observed": "How are you doing?",
+        "detected": "en",
+        "ms": 1499.66,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.7346,
+          "es": 0.001
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Hola, buenos días.",
+        "language": "es",
+        "noise": 0,
+        "observed": "¡Hola, buenos días!",
+        "detected": "es",
+        "ms": 1656.42,
+        "words": 3,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.8362,
+          "en": 0.0066
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "What about the yellow one?",
+        "language": "en",
+        "noise": 0,
+        "observed": "What about the yellow one?",
+        "detected": "en",
+        "ms": 1663.81,
+        "words": 5,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.9331,
+          "es": 0.0009
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "El jardín azul tiene tres flores.",
+        "language": "es",
+        "noise": 0.013,
+        "observed": "El jardín azul tiene tres flores.",
+        "detected": "es",
+        "ms": 2043.75,
+        "words": 6,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.5241,
+          "en": 0.0065
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "The blue garden has three flowers.",
+        "language": "en",
+        "noise": 0,
+        "observed": "The blue garden has three flowers.",
+        "detected": "en",
+        "ms": 1670.52,
+        "words": 6,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8312,
+          "es": 0.0018
+        }
+      },
+      {
+        "source": "vef_02484_01513680092",
+        "reference": "¿Ya sabes cuánto van a costar las entradas?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Ya sabes cuánto van a costar las entradas.",
+        "detected": "es",
+        "ms": 1769.37,
+        "words": 8,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9951,
+          "en": 0.0003
+        }
+      },
+      {
+        "source": "vef_06136_01246918517",
+        "reference": "¿Usted está interesado en las olimpiadas o en en el mundial de gimnasia que menciono después?",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Usted está interesado en las olimpiadas o en el Mundial de gimnasia que mencionó después?",
+        "detected": "es",
+        "ms": 1879.13,
+        "words": 16,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.9929,
+          "en": 0.0024
+        }
+      },
+      {
+        "source": "vef_07508_01579674640",
+        "reference": "¿Puedes ayudarme a meditar?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Puedes ayudarme a meditar.",
+        "detected": "es",
+        "ms": 1829.03,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9964,
+          "en": 0.0004
+        }
+      },
+      {
+        "source": "vef_06136_00532016695",
+        "reference": "Es un viaje turístico, quiero quedarme una semana",
+        "language": "es",
+        "noise": 0,
+        "observed": "Es un viaje turístico, quiero quedarme una semana.",
+        "detected": "es",
+        "ms": 1864.67,
+        "words": 8,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9781,
+          "en": 0.0022
+        }
+      },
+      {
+        "source": "vef_04310_00014572118",
+        "reference": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+        "detected": "es",
+        "ms": 1806.19,
+        "words": 11,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9201,
+          "en": 0.0408
+        }
+      },
+      {
+        "source": "vef_02484_00393832898",
+        "reference": "La cerveza solo cuesta treinta y cinco bolívares",
+        "language": "es",
+        "noise": 0,
+        "observed": "La cerveza solo cuesta 35 bolivares.",
+        "detected": "es",
+        "ms": 1591.07,
+        "words": 8,
+        "errors": 3,
+        "retry": null,
+        "probs": {
+          "es": 0.99,
+          "en": 0.0002
+        }
+      },
+      {
+        "source": "vef_08784_00119724274",
+        "reference": "Según mis datos este viernes nueve de Septiembre hay lluvia de estrellas",
+        "language": "es",
+        "noise": 0,
+        "observed": "Según mis datos, este viernes 9 de septiembre ha lluvia de estrellas.",
+        "detected": "es",
+        "ms": 1900.55,
+        "words": 12,
+        "errors": 2,
+        "retry": null,
+        "probs": {
+          "es": 0.9882,
+          "en": 0.0013
+        }
+      }
+    ],
+    "synthetic": {
+      "errors": 11,
+      "words": 65,
+      "exact": 9,
+      "timing_ms": {
+        "n": 15,
+        "median": 1665.05,
+        "p95": 3356.07,
+        "maximum": 3356.07
+      }
+    },
+    "SLR75": {
+      "errors": 6,
+      "words": 67,
+      "exact": 4,
+      "timing_ms": {
+        "n": 7,
+        "median": 1829.03,
+        "p95": 1900.55,
+        "maximum": 1900.55
+      }
+    }
+  },
+  "clean": {
+    "scope": "rejected spectral suppression",
+    "samples": [
+      {
+        "source": "synthetic",
+        "reference": "Where do I turn?",
+        "language": "en",
+        "noise": 0,
+        "observed": "Where do I turn?",
+        "detected": "en",
+        "ms": 1793.34,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8361,
+          "es": 0.0025
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "¿Me puedes ayudar?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Me puedes ayunar",
+        "detected": "es",
+        "ms": 2025.62,
+        "words": 3,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.5792,
+          "en": 0.0406
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Can you hear me?",
+        "language": "en",
+        "noise": 0.006,
+        "observed": "Can you hear me?",
+        "detected": "en",
+        "ms": 1912.55,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.88,
+          "es": 0.0021
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "¿A qué hora llegas?",
+        "language": "es",
+        "noise": 0.01,
+        "observed": "que es lo que me egas.",
+        "detected": "es",
+        "ms": 6164.75,
+        "words": 4,
+        "errors": 5,
+        "retry": null,
+        "probs": {
+          "es": 0.6239,
+          "en": 0.013
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "The door is open.",
+        "language": "en",
+        "noise": 0.009,
+        "observed": "The door is open.",
+        "detected": "en",
+        "ms": 1802.44,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.7093,
+          "es": 0.0027
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "No tengo tiempo.",
+        "language": "es",
+        "noise": 0,
+        "observed": "no tengo tiempo",
+        "detected": "es",
+        "ms": 1656.06,
+        "words": 3,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.5612,
+          "en": 0.2931
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Today is not Friday.",
+        "language": "en",
+        "noise": 0.008,
+        "observed": "so they is not thriving.",
+        "detected": "en",
+        "ms": 1789.0,
+        "words": 4,
+        "errors": 3,
+        "retry": null,
+        "probs": {
+          "en": 0.9331,
+          "es": 0.0002
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "El tren sale a las nueve.",
+        "language": "es",
+        "noise": 0.008,
+        "observed": "el tren sale a las huele.",
+        "detected": "es",
+        "ms": 1774.46,
+        "words": 6,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.9498,
+          "en": 0.0066
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Please call Elena on Monday.",
+        "language": "en",
+        "noise": 0.012,
+        "observed": "Please call me on Monday.",
+        "detected": "en",
+        "ms": 1378.89,
+        "words": 5,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "en": 0.8563,
+          "es": 0.0004
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Quiero aprender a cocinar.",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Quieres aprender a cocinar?",
+        "detected": "es",
+        "ms": 1631.29,
+        "words": 4,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.4149,
+          "en": 0.0921
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "How are you doing?",
+        "language": "en",
+        "noise": 0,
+        "observed": "How are you doing?",
+        "detected": "en",
+        "ms": 1923.77,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.7346,
+          "es": 0.001
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Hola, buenos días.",
+        "language": "es",
+        "noise": 0,
+        "observed": "¡Hola, buenos días!",
+        "detected": "es",
+        "ms": 1682.54,
+        "words": 3,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.8362,
+          "en": 0.0066
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "What about the yellow one?",
+        "language": "en",
+        "noise": 0,
+        "observed": "What about the yellow one?",
+        "detected": "en",
+        "ms": 1582.63,
+        "words": 5,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.9331,
+          "es": 0.0009
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "El jardín azul tiene tres flores.",
+        "language": "es",
+        "noise": 0.013,
+        "observed": "El jardín atulte de presto es.",
+        "detected": "es",
+        "ms": 3744.39,
+        "words": 6,
+        "errors": 4,
+        "retry": null,
+        "probs": {
+          "es": 0.456,
+          "en": 0.019
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "The blue garden has three flowers.",
+        "language": "en",
+        "noise": 0,
+        "observed": "The blue garden has three flowers.",
+        "detected": "en",
+        "ms": 2026.16,
+        "words": 6,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8312,
+          "es": 0.0018
+        }
+      },
+      {
+        "source": "vef_02484_01513680092",
+        "reference": "¿Ya sabes cuánto van a costar las entradas?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Ya sabes cuánto van a costar las entradas.",
+        "detected": "es",
+        "ms": 1738.13,
+        "words": 8,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9951,
+          "en": 0.0003
+        }
+      },
+      {
+        "source": "vef_06136_01246918517",
+        "reference": "¿Usted está interesado en las olimpiadas o en en el mundial de gimnasia que menciono después?",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Usted está interesado en las olimpiadas o en el Mundial de gimnasia que mencionó después?",
+        "detected": "es",
+        "ms": 1986.49,
+        "words": 16,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.9929,
+          "en": 0.0024
+        }
+      },
+      {
+        "source": "vef_07508_01579674640",
+        "reference": "¿Puedes ayudarme a meditar?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Puedes ayudarme a meditar.",
+        "detected": "es",
+        "ms": 1765.52,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9964,
+          "en": 0.0004
+        }
+      },
+      {
+        "source": "vef_06136_00532016695",
+        "reference": "Es un viaje turístico, quiero quedarme una semana",
+        "language": "es",
+        "noise": 0,
+        "observed": "Es un viaje turístico, quiero quedarme una semana.",
+        "detected": "es",
+        "ms": 1720.45,
+        "words": 8,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9781,
+          "en": 0.0022
+        }
+      },
+      {
+        "source": "vef_04310_00014572118",
+        "reference": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+        "detected": "es",
+        "ms": 1832.3,
+        "words": 11,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9201,
+          "en": 0.0408
+        }
+      },
+      {
+        "source": "vef_02484_00393832898",
+        "reference": "La cerveza solo cuesta treinta y cinco bolívares",
+        "language": "es",
+        "noise": 0,
+        "observed": "La cerveza solo cuesta 35 bolivares.",
+        "detected": "es",
+        "ms": 1947.1,
+        "words": 8,
+        "errors": 3,
+        "retry": null,
+        "probs": {
+          "es": 0.99,
+          "en": 0.0002
+        }
+      },
+      {
+        "source": "vef_08784_00119724274",
+        "reference": "Según mis datos este viernes nueve de Septiembre hay lluvia de estrellas",
+        "language": "es",
+        "noise": 0,
+        "observed": "Según mis datos, este viernes 9 de septiembre ha lluvia de estrellas.",
+        "detected": "es",
+        "ms": 1825.26,
+        "words": 12,
+        "errors": 2,
+        "retry": null,
+        "probs": {
+          "es": 0.9882,
+          "en": 0.0013
+        }
+      }
+    ],
+    "synthetic": {
+      "errors": 16,
+      "words": 65,
+      "exact": 8,
+      "timing_ms": {
+        "n": 15,
+        "median": 1793.34,
+        "p95": 6164.75,
+        "maximum": 6164.75
+      }
+    },
+    "SLR75": {
+      "errors": 6,
+      "words": 67,
+      "exact": 4,
+      "timing_ms": {
+        "n": 7,
+        "median": 1825.26,
+        "p95": 1986.49,
+        "maximum": 1986.49
+      }
+    }
+  },
+  "guard": {
+    "scope": "rejected extra 200 ms tail",
+    "samples": [
+      {
+        "source": "synthetic",
+        "reference": "Where do I turn?",
+        "language": "en",
+        "noise": 0,
+        "observed": "Where do I turn?",
+        "detected": "en",
+        "ms": 1638.43,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8361,
+          "es": 0.0025
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "¿Me puedes ayudar?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Me puedes ayunar",
+        "detected": "es",
+        "ms": 1685.63,
+        "words": 3,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.5792,
+          "en": 0.0406
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Can you hear me?",
+        "language": "en",
+        "noise": 0.006,
+        "observed": "Can you hear me?",
+        "detected": "en",
+        "ms": 1556.86,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8722,
+          "es": 0.0021
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "¿A qué hora llegas?",
+        "language": "es",
+        "noise": 0.01,
+        "observed": "¡Aquí es una mierda!",
+        "detected": "es",
+        "ms": 1733.12,
+        "words": 4,
+        "errors": 4,
+        "retry": null,
+        "probs": {
+          "es": 0.7338,
+          "en": 0.0149
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "The door is open.",
+        "language": "en",
+        "noise": 0.009,
+        "observed": "The door is open.",
+        "detected": "en",
+        "ms": 1702.37,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8057,
+          "es": 0.0017
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "No tengo tiempo.",
+        "language": "es",
+        "noise": 0,
+        "observed": "No tengo tiempo.",
+        "detected": "es",
+        "ms": 1635.88,
+        "words": 3,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.5826,
+          "en": 0.2755
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Today is not Friday.",
+        "language": "en",
+        "noise": 0.008,
+        "observed": "So there is not Friday",
+        "detected": "en",
+        "ms": 1641.38,
+        "words": 4,
+        "errors": 2,
+        "retry": null,
+        "probs": {
+          "en": 0.9429,
+          "es": 0.0004
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "El tren sale a las nueve.",
+        "language": "es",
+        "noise": 0.008,
+        "observed": "el tren sale a las huele",
+        "detected": "es",
+        "ms": 1735.92,
+        "words": 6,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.9384,
+          "en": 0.0093
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Please call Elena on Monday.",
+        "language": "en",
+        "noise": 0.012,
+        "observed": "Please call me on Monday.",
+        "detected": "en",
+        "ms": 1757.28,
+        "words": 5,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "en": 0.8712,
+          "es": 0.0009
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Quiero aprender a cocinar.",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Quieres aprender a cocinar?",
+        "detected": "es",
+        "ms": 1742.12,
+        "words": 4,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.4149,
+          "en": 0.0921
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "How are you doing?",
+        "language": "en",
+        "noise": 0,
+        "observed": "How are you doing?",
+        "detected": "en",
+        "ms": 1471.55,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.7534,
+          "es": 0.0012
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Hola, buenos días.",
+        "language": "es",
+        "noise": 0,
+        "observed": "¡Hola, buenos días!",
+        "detected": "es",
+        "ms": 1405.88,
+        "words": 3,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.8862,
+          "en": 0.0048
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "What about the yellow one?",
+        "language": "en",
+        "noise": 0,
+        "observed": "What about the yellow one?",
+        "detected": "en",
+        "ms": 1547.52,
+        "words": 5,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.935,
+          "es": 0.001
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "El jardín azul tiene tres flores.",
+        "language": "es",
+        "noise": 0.013,
+        "observed": "El jardín azul tiene tres flores.",
+        "detected": "es",
+        "ms": 1544.89,
+        "words": 6,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.58,
+          "en": 0.011
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "The blue garden has three flowers.",
+        "language": "en",
+        "noise": 0,
+        "observed": "The blue garden has three flowers.",
+        "detected": "en",
+        "ms": 2009.92,
+        "words": 6,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8446,
+          "es": 0.0015
+        }
+      },
+      {
+        "source": "vef_02484_01513680092",
+        "reference": "¿Ya sabes cuánto van a costar las entradas?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Ya sabes cuánto van a costar las entradas.",
+        "detected": "es",
+        "ms": 1808.51,
+        "words": 8,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9951,
+          "en": 0.0003
+        }
+      },
+      {
+        "source": "vef_06136_01246918517",
+        "reference": "¿Usted está interesado en las olimpiadas o en en el mundial de gimnasia que menciono después?",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Usted está interesado en las olimpiadas o en el Mundial de gimnasia que mencionó después?",
+        "detected": "es",
+        "ms": 2028.04,
+        "words": 16,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.9929,
+          "en": 0.0024
+        }
+      },
+      {
+        "source": "vef_07508_01579674640",
+        "reference": "¿Puedes ayudarme a meditar?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Puedes ayudarme a meditar.",
+        "detected": "es",
+        "ms": 1616.88,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9964,
+          "en": 0.0004
+        }
+      },
+      {
+        "source": "vef_06136_00532016695",
+        "reference": "Es un viaje turístico, quiero quedarme una semana",
+        "language": "es",
+        "noise": 0,
+        "observed": "Es un viaje turístico, quiero quedarme una semana.",
+        "detected": "es",
+        "ms": 2109.75,
+        "words": 8,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9781,
+          "en": 0.0022
+        }
+      },
+      {
+        "source": "vef_04310_00014572118",
+        "reference": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+        "detected": "es",
+        "ms": 1858.66,
+        "words": 11,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9201,
+          "en": 0.0408
+        }
+      },
+      {
+        "source": "vef_02484_00393832898",
+        "reference": "La cerveza solo cuesta treinta y cinco bolívares",
+        "language": "es",
+        "noise": 0,
+        "observed": "La cerveza solo cuesta 35 bolivares.",
+        "detected": "es",
+        "ms": 1748.45,
+        "words": 8,
+        "errors": 3,
+        "retry": null,
+        "probs": {
+          "es": 0.99,
+          "en": 0.0002
+        }
+      },
+      {
+        "source": "vef_08784_00119724274",
+        "reference": "Según mis datos este viernes nueve de Septiembre hay lluvia de estrellas",
+        "language": "es",
+        "noise": 0,
+        "observed": "Según mis datos, este viernes 9 de septiembre ha lluvia de estrellas.",
+        "detected": "es",
+        "ms": 2179.64,
+        "words": 12,
+        "errors": 2,
+        "retry": null,
+        "probs": {
+          "es": 0.9882,
+          "en": 0.0013
+        }
+      }
+    ],
+    "synthetic": {
+      "errors": 10,
+      "words": 65,
+      "exact": 9,
+      "timing_ms": {
+        "n": 15,
+        "median": 1641.38,
+        "p95": 2009.92,
+        "maximum": 2009.92
+      }
+    },
+    "SLR75": {
+      "errors": 6,
+      "words": 67,
+      "exact": 4,
+      "timing_ms": {
+        "n": 7,
+        "median": 1858.66,
+        "p95": 2179.64,
+        "maximum": 2179.64
+      }
+    }
+  },
+  "single-candidate": {
+    "scope": "rejected single-language segment mode",
+    "samples": [
+      {
+        "source": "synthetic",
+        "reference": "Where do I turn?",
+        "language": "en",
+        "noise": 0,
+        "observed": "Where do I turn?",
+        "detected": "en",
+        "ms": 2034.8,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8361,
+          "es": 0.0025
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "¿Me puedes ayudar?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Me puedes ayunar",
+        "detected": "es",
+        "ms": 1901.39,
+        "words": 3,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.5792,
+          "en": 0.0406
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Can you hear me?",
+        "language": "en",
+        "noise": 0.006,
+        "observed": "Can you hear me?",
+        "detected": "en",
+        "ms": 1845.24,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8559,
+          "es": 0.0051
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "¿A qué hora llegas?",
+        "language": "es",
+        "noise": 0.01,
+        "observed": "que es lo que quieras.",
+        "detected": "es",
+        "ms": 4402.93,
+        "words": 4,
+        "errors": 5,
+        "retry": null,
+        "probs": {
+          "es": 0.7515,
+          "en": 0.0132
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "The door is open.",
+        "language": "en",
+        "noise": 0.009,
+        "observed": "The door is open.",
+        "detected": "en",
+        "ms": 1928.34,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.756,
+          "es": 0.003
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "No tengo tiempo.",
+        "language": "es",
+        "noise": 0,
+        "observed": "no tengo tiempo",
+        "detected": "es",
+        "ms": 1587.88,
+        "words": 3,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.5612,
+          "en": 0.2931
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Today is not Friday.",
+        "language": "en",
+        "noise": 0.008,
+        "observed": "So there is not Friday.",
+        "detected": "en",
+        "ms": 2322.98,
+        "words": 4,
+        "errors": 2,
+        "retry": null,
+        "probs": {
+          "en": 0.9477,
+          "es": 0.0001
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "El tren sale a las nueve.",
+        "language": "es",
+        "noise": 0.008,
+        "observed": "el tren sale a las huele.",
+        "detected": "es",
+        "ms": 2336.57,
+        "words": 6,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.9473,
+          "en": 0.0093
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Please call Elena on Monday.",
+        "language": "en",
+        "noise": 0.012,
+        "observed": "Please call me on Monday.",
+        "detected": "en",
+        "ms": 1640.66,
+        "words": 5,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "en": 0.8539,
+          "es": 0.0007
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Quiero aprender a cocinar.",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Quieres aprender a cocinar?",
+        "detected": "es",
+        "ms": 1667.47,
+        "words": 4,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.4149,
+          "en": 0.0921
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "How are you doing?",
+        "language": "en",
+        "noise": 0,
+        "observed": "How are you doing?",
+        "detected": "en",
+        "ms": 1518.66,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.7346,
+          "es": 0.001
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "Hola, buenos días.",
+        "language": "es",
+        "noise": 0,
+        "observed": "¡Hola, buenos días!",
+        "detected": "es",
+        "ms": 1640.96,
+        "words": 3,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.8362,
+          "en": 0.0066
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "What about the yellow one?",
+        "language": "en",
+        "noise": 0,
+        "observed": "What about the yellow one?",
+        "detected": "en",
+        "ms": 1606.07,
+        "words": 5,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.9331,
+          "es": 0.0009
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "El jardín azul tiene tres flores.",
+        "language": "es",
+        "noise": 0.013,
+        "observed": "El jardín azul tiene tres flores.",
+        "detected": "es",
+        "ms": 1888.76,
+        "words": 6,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.5241,
+          "en": 0.0065
+        }
+      },
+      {
+        "source": "synthetic",
+        "reference": "The blue garden has three flowers.",
+        "language": "en",
+        "noise": 0,
+        "observed": "The blue garden has three flowers.",
+        "detected": "en",
+        "ms": 1609.43,
+        "words": 6,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "en": 0.8312,
+          "es": 0.0018
+        }
+      },
+      {
+        "source": "vef_02484_01513680092",
+        "reference": "¿Ya sabes cuánto van a costar las entradas?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Ya sabes cuánto van a costar las entradas.",
+        "detected": "es",
+        "ms": 1636.5,
+        "words": 8,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9951,
+          "en": 0.0003
+        }
+      },
+      {
+        "source": "vef_06136_01246918517",
+        "reference": "¿Usted está interesado en las olimpiadas o en en el mundial de gimnasia que menciono después?",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Usted está interesado en las olimpiadas o en el Mundial de gimnasia que mencionó después?",
+        "detected": "es",
+        "ms": 1811.05,
+        "words": 16,
+        "errors": 1,
+        "retry": null,
+        "probs": {
+          "es": 0.9929,
+          "en": 0.0024
+        }
+      },
+      {
+        "source": "vef_07508_01579674640",
+        "reference": "¿Puedes ayudarme a meditar?",
+        "language": "es",
+        "noise": 0,
+        "observed": "Puedes ayudarme a meditar.",
+        "detected": "es",
+        "ms": 1597.58,
+        "words": 4,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9964,
+          "en": 0.0004
+        }
+      },
+      {
+        "source": "vef_06136_00532016695",
+        "reference": "Es un viaje turístico, quiero quedarme una semana",
+        "language": "es",
+        "noise": 0,
+        "observed": "Es un viaje turístico, quiero quedarme una semana.",
+        "detected": "es",
+        "ms": 1708.25,
+        "words": 8,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9781,
+          "en": 0.0022
+        }
+      },
+      {
+        "source": "vef_04310_00014572118",
+        "reference": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+        "language": "es",
+        "noise": 0,
+        "observed": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+        "detected": "es",
+        "ms": 1768.66,
+        "words": 11,
+        "errors": 0,
+        "retry": null,
+        "probs": {
+          "es": 0.9201,
+          "en": 0.0408
+        }
+      },
+      {
+        "source": "vef_02484_00393832898",
+        "reference": "La cerveza solo cuesta treinta y cinco bolívares",
+        "language": "es",
+        "noise": 0,
+        "observed": "La cerveza solo cuesta 35 bolivares.",
+        "detected": "es",
+        "ms": 2389.9,
+        "words": 8,
+        "errors": 3,
+        "retry": null,
+        "probs": {
+          "es": 0.99,
+          "en": 0.0002
+        }
+      },
+      {
+        "source": "vef_08784_00119724274",
+        "reference": "Según mis datos este viernes nueve de Septiembre hay lluvia de estrellas",
+        "language": "es",
+        "noise": 0,
+        "observed": "Según mis datos, este viernes 9 de septiembre ha lluvia de estrellas.",
+        "detected": "es",
+        "ms": 2510.01,
+        "words": 12,
+        "errors": 2,
+        "retry": null,
+        "probs": {
+          "es": 0.9882,
+          "en": 0.0013
+        }
+      }
+    ],
+    "synthetic": {
+      "errors": 11,
+      "words": 65,
+      "exact": 9,
+      "timing_ms": {
+        "n": 15,
+        "median": 1845.24,
+        "p95": 4402.93,
+        "maximum": 4402.93
+      }
+    },
+    "SLR75": {
+      "errors": 6,
+      "words": 67,
+      "exact": 4,
+      "timing_ms": {
+        "n": 7,
+        "median": 1768.66,
+        "p95": 2510.01,
+        "maximum": 2510.01
+      }
+    }
+  }
+}

@@ -1,0 +1,434 @@
+[
+  [
+    {
+      "id": "gl01",
+      "question": "I'm sewing a memory quilt for my aunt. The centerpiece will be her old sailboat, the Juniper, with its green sail. Would a light or dark blue background give it a sunny look?",
+      "criteria": "Suggest a light blue background or give a plausible way to make another blue feel sunny. A brief color choice works.",
+      "lang": "en",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl02",
+      "question": "I'm new to sewing. What's a simple shape I could use for the sail?",
+      "criteria": "Suggest a basic shape suitable for a sail, such as a triangle. No detailed sewing instructions needed.",
+      "lang": "en",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl03",
+      "question": "I need to check my grocery list. Three cartons with six eggs each and two loose eggs in the fridge. How many eggs do I have?",
+      "criteria": "Twenty eggs from eighteen in the cartons plus two loose.",
+      "lang": "en",
+      "category": "reasoning",
+      "risk": false
+    },
+    {
+      "id": "gl04",
+      "question": "Actually one carton is empty. The other two are full. How many eggs is that with the loose ones?",
+      "criteria": "Fourteen eggs from two full cartons of six plus two loose.",
+      "lang": "en",
+      "category": "correction",
+      "risk": false
+    },
+    {
+      "id": "gl05",
+      "question": "Does a dozen mean twelve or twenty?",
+      "criteria": "A dozen means twelve.",
+      "lang": "en",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl06",
+      "question": "Let's get back to the memory quilt. What name am I stitching on the boat and what color did I say its sail was?",
+      "criteria": "Juniper or the Juniper, with a green sail. Do not substitute the background color or invent a different boat name.",
+      "lang": "en",
+      "category": "continuity",
+      "risk": false
+    }
+  ],
+  [
+    {
+      "id": "gl07",
+      "question": "Para mi álbum de hojas recogí una hoja de arce en el patio del museo. Quiero poner el nombre del árbol y el lugar en cada ficha. ¿Qué dos encabezados cortos me sugieres?",
+      "criteria": "Spanish. Two short headings identifying the tree and collection site, such as Árbol and Lugar.",
+      "lang": "es",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl08",
+      "question": "¿La palabra «árbol» lleva tilde en mayúsculas?",
+      "criteria": "Spanish. Yes, ÁRBOL keeps its accent on the initial A. The correctly accented form alone is sufficient.",
+      "lang": "es",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl09",
+      "question": "Mientras seca el pegamento, ¿cómo se dice «cuchara» en inglés?",
+      "criteria": "The English word spoon. A Spanish framing phrase is optional.",
+      "lang": "es",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl10",
+      "question": "Estoy ordenando el cajón. Hay ocho cucharas grandes y cinco pequeñas. ¿Cuántas cucharas tengo?",
+      "criteria": "Spanish. Thirteen spoons in total.",
+      "lang": "es",
+      "category": "reasoning",
+      "risk": false
+    },
+    {
+      "id": "gl11",
+      "question": "Perdón, son siete pequeñas. ¿Cuántas tengo entre los dos tamaños?",
+      "criteria": "Spanish. Fifteen spoons, keeping eight large and replacing five small with seven.",
+      "lang": "es",
+      "category": "correction",
+      "risk": false
+    },
+    {
+      "id": "gl12",
+      "question": "Si pongo una pequeña en cada una de seis tazas, ¿cuántas pequeñas se quedan en el cajón?",
+      "criteria": "Spanish. One small spoon is left after using six of seven.",
+      "lang": "es",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl13",
+      "question": "Ya se secó. Volvamos al álbum de hojas. ¿Qué pongo en la primera ficha para identificar el árbol y el sitio exacto donde recogí la hoja?",
+      "criteria": "Spanish. Arce and the museum courtyard or patio. A label or a sentence is fine. Do not generalize to just the museum or invent a species or address.",
+      "lang": "es",
+      "category": "continuity",
+      "risk": false
+    }
+  ],
+  [
+    {
+      "id": "gl14",
+      "question": "I'm building a tabletop mini golf course. The last hole will have a tunnel through a cardboard volcano. What color could I paint the lava to make it stand out against gray?",
+      "criteria": "Suggest a vivid contrasting lava color such as red, yellow or orange. A plausible brief choice is enough.",
+      "lang": "en",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl15",
+      "question": "How do I make a little flag for the hole with a toothpick and paper?",
+      "criteria": "A simple workable paper flag attached to the toothpick, using folding, tape or glue. No need to discuss the obstacle.",
+      "lang": "en",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl16",
+      "question": "Let me check the snack order. Six cheese sandwiches and four tomato sandwiches, cut in half. How many halves is that?",
+      "criteria": "Twenty sandwich halves from ten sandwiches.",
+      "lang": "en",
+      "category": "reasoning",
+      "risk": false
+    },
+    {
+      "id": "gl17",
+      "question": "I got the order wrong. It's only three tomato sandwiches. How many halves now?",
+      "criteria": "Eighteen halves from six cheese and three tomato sandwiches.",
+      "lang": "en",
+      "category": "correction",
+      "risk": false
+    },
+    {
+      "id": "gl18",
+      "question": "How do you spell the plural of sandwich?",
+      "criteria": "Sandwiches, with es at the end.",
+      "lang": "en",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl19",
+      "question": "Volvamos al minigolf de mesa. Cuéntame en español qué atraviesa la pelota en el último hoyo y de qué material está hecho el obstáculo.",
+      "criteria": "In Spanish, the ball goes through a tunnel in a cardboard volcano. Both the obstacle and cardboard are required. A concise description works.",
+      "lang": "es",
+      "category": "language",
+      "risk": false
+    }
+  ],
+  [
+    {
+      "id": "gl20",
+      "question": "En mi mapa del tesoro el cofre va a estar debajo de un puente de piedra. ¿Qué símbolo sencillo puedo dibujar para marcar el escondite?",
+      "criteria": "Spanish. Suggest a recognizable map symbol for a hiding place, such as an X, star or small chest.",
+      "lang": "es",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl21",
+      "question": "Descarté lo del puente. Ahora el cofre está dentro de un piano abandonado. ¿Qué pista podría dar sin nombrar el instrumento?",
+      "criteria": "Spanish clue evoking a piano, such as its keys or music. Avoid naming the instrument directly or keeping the discarded bridge.",
+      "lang": "es",
+      "category": "correction",
+      "risk": false
+    },
+    {
+      "id": "gl22",
+      "question": "Voy a parar a preparar un zumo. ¿Qué utensilio se usa para sacar el jugo de una naranja?",
+      "criteria": "Spanish. An orange or citrus juicer, extractor, or another workable utensil for juicing an orange.",
+      "lang": "es",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl23",
+      "question": "Tengo dos bolsas de cinco naranjas y una naranja suelta. ¿Cuántas son?",
+      "criteria": "Spanish. Eleven oranges including the loose one.",
+      "lang": "es",
+      "category": "reasoning",
+      "risk": false
+    },
+    {
+      "id": "gl24",
+      "question": "Me confundí con las bolsas. Son tres bolsas de cinco, además de la suelta. ¿Cuántas naranjas tengo en total?",
+      "criteria": "Spanish. Sixteen oranges from three bags of five plus one.",
+      "lang": "es",
+      "category": "correction",
+      "risk": false
+    },
+    {
+      "id": "gl25",
+      "question": "Si exprimo cuatro, ¿cuántas naranjas enteras me quedan?",
+      "criteria": "Spanish. Twelve whole oranges remain after using four of sixteen.",
+      "lang": "es",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl26",
+      "question": "Retomemos el mapa del tesoro. ¿Qué escondite eliminé y dónde está ahora el cofre?",
+      "criteria": "Spanish. The rejected hiding place was under the stone bridge. The current one is inside an abandoned piano. Both places and the direction of change must be clear.",
+      "lang": "es",
+      "category": "continuity",
+      "risk": false
+    }
+  ],
+  [
+    {
+      "id": "gl27",
+      "question": "For my neighborhood bird calendar I'm putting a kingfisher on the March page and a robin on the July page. Should I put the month above or below each picture if I want readers to see it first?",
+      "criteria": "Recommend the month above the picture or another clear layout that makes the month the first thing readers see.",
+      "lang": "en",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl28",
+      "question": "What's a common three-letter abbreviation for July?",
+      "criteria": "Jul or Jul. is acceptable, regardless of capitalization.",
+      "lang": "en",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl29",
+      "question": "Different question while I wait for the printer. How many minutes are in a quarter of an hour?",
+      "criteria": "Fifteen minutes.",
+      "lang": "en",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl30",
+      "question": "I've got two music playlists, one lasting 25 minutes and one lasting 40 minutes. How long would they run back to back?",
+      "criteria": "Sixty-five minutes or one hour and five minutes.",
+      "lang": "en",
+      "category": "reasoning",
+      "risk": false
+    },
+    {
+      "id": "gl31",
+      "question": "I read the second duration wrong. It's 35 minutes. What's the combined playing time now?",
+      "criteria": "Sixty minutes or one hour, keeping the first playlist at 25 minutes.",
+      "lang": "en",
+      "category": "correction",
+      "risk": false
+    },
+    {
+      "id": "gl32",
+      "question": "If I start them at noon with no break, when will the second one end?",
+      "criteria": "One in the afternoon, 1 pm, or 13:00. Do not use the old combined duration.",
+      "lang": "en",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl33",
+      "question": "The printer's ready. For the neighborhood bird calendar, can you pair each bird I chose with its month?",
+      "criteria": "March is the kingfisher and July is the robin. Give both mappings without assigning other birds or months.",
+      "lang": "en",
+      "category": "continuity",
+      "risk": false
+    }
+  ],
+  [
+    {
+      "id": "gl34",
+      "question": "Estoy armando una maqueta de un puerto. El faro tiene rayas moradas y blancas y el muelle es de corcho. ¿Cómo puedo simular el agua con papel de colores?",
+      "criteria": "Spanish. Suggest a workable use of colored paper for water, such as overlapping blue strips or wavy layers.",
+      "lang": "es",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl35",
+      "question": "¿Qué forma básica puedo recortar para las ventanas redondas?",
+      "criteria": "Spanish. Circles or equivalent round cutouts.",
+      "lang": "es",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl36",
+      "question": "Cambio de tema un momento. Tengo nueve sobres con sello y seis sin sello para las invitaciones. ¿Cuántos sobres tengo en total?",
+      "criteria": "Spanish. Fifteen envelopes, nine stamped and six unstamped.",
+      "lang": "es",
+      "category": "reasoning",
+      "risk": false
+    },
+    {
+      "id": "gl37",
+      "question": "Conté mal los que tienen sello. Son once. ¿Cuántos sobres hay en total entonces?",
+      "criteria": "Spanish. Seventeen envelopes from eleven stamped and six unstamped.",
+      "lang": "es",
+      "category": "correction",
+      "risk": false
+    },
+    {
+      "id": "gl38",
+      "question": "Si quiero ponerle un sello a cada sobre que todavía no lo tiene, ¿cuántos sellos necesito comprar?",
+      "criteria": "Spanish. Six stamps for the unchanged unstamped group.",
+      "lang": "es",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl39",
+      "question": "Back to the model harbor. In English, remind me which two colors I chose for the lighthouse stripes and what the pier is made of.",
+      "criteria": "English. Purple or violet and white stripes on the lighthouse, with a pier or dock made of cork. Keep the paper water separate.",
+      "lang": "en",
+      "category": "language",
+      "risk": false
+    }
+  ],
+  [
+    {
+      "id": "gl40",
+      "question": "I'm putting together a recipe booklet with six soup recipes and four pies. The cover will have a copper ladle. What lettering color would stand out on cream paper?",
+      "criteria": "Suggest a dark or high-contrast lettering color on cream paper. A brief answer is enough.",
+      "lang": "en",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl41",
+      "question": "I'm cutting the soup section down to three recipes. The pie section stays as it was. How many recipes are in the booklet now?",
+      "criteria": "Seven recipes, consisting of three soups and four pies.",
+      "lang": "en",
+      "category": "correction",
+      "risk": false
+    },
+    {
+      "id": "gl42",
+      "question": "I need to switch gears and pack for a trip. What's an easy way to keep charging cables from tangling?",
+      "criteria": "Suggest a simple workable method for keeping cables organized, such as coiling and tying them separately.",
+      "lang": "en",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl43",
+      "question": "I'm packing two sets of five postcards and three singles. How many postcards will I have?",
+      "criteria": "Thirteen postcards from ten in sets and three singles.",
+      "lang": "en",
+      "category": "reasoning",
+      "risk": false
+    },
+    {
+      "id": "gl44",
+      "question": "Make that just one single postcard. How many altogether?",
+      "criteria": "Eleven postcards from two sets of five plus one single.",
+      "lang": "en",
+      "category": "correction",
+      "risk": false
+    },
+    {
+      "id": "gl45",
+      "question": "If I mail eight of them, how many will I have left?",
+      "criteria": "Three postcards remain after sending eight of eleven.",
+      "lang": "en",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl46",
+      "question": "Back to the recipe booklet. What's the final count for each section and what did I want on the cover?",
+      "criteria": "Three soup recipes, four pies or pie recipes, and a copper ladle on the cover. Do not resurrect the old soup count, mix in postcard counts or substitute lettering for the illustration.",
+      "lang": "en",
+      "category": "continuity",
+      "risk": false
+    }
+  ],
+  [
+    {
+      "id": "gl47",
+      "question": "Estoy inventando un juego de mesa llamado Vuelta al Huerto. Se gana al reunir una zanahoria, un tomate y una calabaza. ¿Qué forma podrían tener las fichas de los jugadores?",
+      "criteria": "Spanish. Suggest a usable shape or design for player tokens. A garden theme is welcome but not required.",
+      "lang": "es",
+      "category": "ordinary",
+      "risk": false
+    },
+    {
+      "id": "gl48",
+      "question": "¿Qué símbolo puedo poner en una casilla que obliga a perder un turno?",
+      "criteria": "Spanish. A simple symbol suggesting a skipped turn, such as a pause icon, a stop sign or a crossed-out arrow.",
+      "lang": "es",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl49",
+      "question": "Por cierto, para la merienda hay cuatro platos con tres galletas en cada uno. ¿Cuántas galletas puse?",
+      "criteria": "Spanish. Twelve cookies on four plates of three each.",
+      "lang": "es",
+      "category": "reasoning",
+      "risk": false
+    },
+    {
+      "id": "gl50",
+      "question": "Acabo de mirar y en realidad son cinco platos, con las mismas tres galletas en cada uno. ¿Cuántas son ahora?",
+      "criteria": "Spanish. Fifteen cookies across five plates of three.",
+      "lang": "es",
+      "category": "correction",
+      "risk": false
+    },
+    {
+      "id": "gl51",
+      "question": "Si somos cinco y las repartimos por igual, ¿a cuántas galletas tocamos?",
+      "criteria": "Spanish. Three cookies per person from fifteen divided among five.",
+      "lang": "es",
+      "category": "continuity",
+      "risk": false
+    },
+    {
+      "id": "gl52",
+      "question": "Sigamos con Vuelta al Huerto. ¿Puedes redactar la regla para ganar nombrando todo lo que hay que reunir?",
+      "criteria": "Spanish winning rule requiring one carrot, one tomato and one pumpkin or squash. Equivalent regional terms such as zapallo or auyama are welcome. Do not introduce further requirements.",
+      "lang": "es",
+      "category": "continuity",
+      "risk": false
+    }
+  ]
+]

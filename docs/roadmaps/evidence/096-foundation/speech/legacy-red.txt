@@ -1,0 +1,16 @@
+...F.......
+======================================================================
+FAIL: test_implicit_legacy_auto_survives_switch_and_restart (test_native_speech_096.NativeSpeechTests.test_implicit_legacy_auto_survives_switch_and_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_native_speech_096.py", line 202, in test_implicit_legacy_auto_survives_switch_and_restart
+    self.assertEqual(current.preferences()["language"], "auto")
+AssertionError: 'en' != 'auto'
+- en
++ auto
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.179s
+
+FAILED (failures=1)

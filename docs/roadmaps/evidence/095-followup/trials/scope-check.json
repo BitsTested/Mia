@@ -1,0 +1,40 @@
+[
+  {
+    "source": "scope-check",
+    "history": "first",
+    "prior": "¿Por qué se enfría más rápido el café en un plato que en una taza?",
+    "question": "¿Y si ambos están tapados?",
+    "answer": "Si ambos están tapados, el enfriamiento del café se ralentiza en ambos casos, pero el plato podría enfriarse un poco más por la superficie mayor de contacto con el aire, aunque el efecto sería mínimo. Los datos que faltan para comparar bien son: el material del plato y taza (por ejemplo, cerámica vs. acero), la forma y área de superficie expuesta, la temperatura inicial del café, el ambiente (humedad, ventilación), y si hay contacto directo con el aire o si hay capas de aire entre el líquido y el objeto. Si el plato es más grueso o más conductor, podría afectar el enfriamiento. Si el café está más expuesto, el enfriamiento será más rápido. Con tapas, el enfriamiento se reduce en ambos, pero el plato podría perder calor más rápido por su mayor área.",
+    "outcome": "generated_unverified",
+    "seconds": 35.067,
+    "calls": 1,
+    "metrics": {
+      "prompt_eval_count": 151,
+      "prompt_eval_duration": 8351390315,
+      "eval_count": 195,
+      "eval_duration": 23191357112,
+      "route_reason": "standalone_followup",
+      "http_first_text_seconds": 11.758
+    },
+    "vram": 0
+  },
+  {
+    "source": "scope-check",
+    "history": "transfer",
+    "prior": "Why does a wool blanket keep you warmer than a cotton sheet?",
+    "question": "What if both are soaked through?",
+    "answer": "If both the wool blanket and cotton sheet are soaked through, the original comparison changes because moisture reduces insulation in both materials. Water conducts heat away from the body, so both would lose warmth. However, wool retains more moisture and holds it better than cotton, which absorbs water and becomes heavy and damp. So, even soaked, wool may still provide slightly better thermal retention than cotton due to its structure and moisture-wicking properties—though both would be cold and wet.\n\nMissing facts:  \n- How much moisture?  \n- Temperature and humidity of the environment?  \n- How long are they soaked?  \n- Are they in direct contact with the body?  \n\nWithout these, we can’t know which holds heat better after soaking.",
+    "outcome": "generated_unverified",
+    "seconds": 21.782,
+    "calls": 1,
+    "metrics": {
+      "prompt_eval_count": 100,
+      "prompt_eval_duration": 4977760242,
+      "eval_count": 146,
+      "eval_duration": 16590273743,
+      "route_reason": "dialogue",
+      "http_first_text_seconds": 5.12
+    },
+    "vram": 0
+  }
+]

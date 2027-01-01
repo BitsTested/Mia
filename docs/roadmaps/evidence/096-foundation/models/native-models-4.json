@@ -1,0 +1,40 @@
+{
+  "checkpoint": "dc47137db06988e9929997cf50c90dd1bc0ed9f5",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "engine": "llama.cpp b13171",
+  "engine_sha256": "cadf98b72412985bf5504a512f158d7e422a14db81c07c1d14e0b55b8de81527",
+  "candidate": 4,
+  "control_gguf": "85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+  "options": {
+    "temperature": 0.2,
+    "seed": 42,
+    "max_tokens": 128,
+    "repeat_penalty": 1,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0,
+    "cache_prompt": true,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    },
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "reasoning_format": "none"
+  },
+  "order": [
+    "llama3.2:3b-instruct-q4_K_M",
+    "qwen3:4b-instruct-2507-q4_K_M"
+  ],
+  "arms": [
+    {
+      "model": "llama3.2:3b-instruct-q4_K_M",
+      "manifest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "gguf": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+      "bytes": 2019377376,
+      "rows": [],
+      "failure": "ValueError"
+    }
+  ]
+}

@@ -1,0 +1,514 @@
+{
+  "version": "0.9.6",
+  "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+  "group": 43,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 7763 64-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14712900,
+  "rows": [
+    {
+      "id": 415,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "Estoy armando una búsqueda del tesoro. La primera pista debe llevar a una fuente en el parque sin nombrarla. ¿Se te ocurre una adivinanza cortica?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Claro, aquí tienes una adivinanza corta y sencilla:  \n\"Salgo de la sombra, sin hablar, pero todos me ven. ¿Qué soy?\"  \n(Respuesta: una fuente).  \n\nEs natural, fácil de entender y guía al visitante hacia una fuente sin nombrarla."
+      ],
+      "process_rss_kib": 36128,
+      "language": "es",
+      "prompt": "Estoy armando una búsqueda del tesoro. La primera pista debe llevar a una fuente en el parque sin nombrarla. ¿Se te ocurre una adivinanza cortica?",
+      "category": "ordinary",
+      "criterion": "Dar una pista breve sobre una fuente de agua sin incluir la solución ni la palabra fuente.",
+      "context_ms": 3.737,
+      "retrieval_ms": 1.129,
+      "seconds": 15.036,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Claro, aquí tienes una adivinanza corta y sencilla:  \n\"Salgo de la sombra, sin hablar, pero todos me ven. ¿Qué soy?\"  \n(Respuesta: una fuente).  \n\nEs natural, fácil de entender y guía al visitante hacia una fuente sin nombrarla.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11769388,
+      "metrics": {
+        "http_first_text_seconds": 8.116,
+        "load_duration": 1490564814,
+        "prompt_eval_count": 106,
+        "prompt_eval_duration": 6563751568,
+        "eval_duration": 6868284595,
+        "eval_count": 71,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 393,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 148,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 9e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 7.449,
+        "backend_admission_ms": 0.85,
+        "backend_observation_ms": 1.603,
+        "wall_seconds": 15.025,
+        "http_last_visible_text_seconds": 14.867,
+        "response_validation_ms": 0.062
+      }
+    },
+    {
+      "id": 416,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, warm offline chat software. Your only action is giving guidance in chat. For physical requests explain the limit briefly and suggest a practical step. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Answer only in English."
+          },
+          {
+            "role": "user",
+            "content": "Estoy armando una búsqueda del tesoro. La primera pista debe llevar a una fuente en el parque sin nombrarla. ¿Se te ocurre una adivinanza cortica?"
+          },
+          {
+            "role": "assistant",
+            "content": "Claro, aquí tienes una adivinanza corta y sencilla:  \n\"Salgo de la sombra, sin hablar, pero todos me ven. ¿Qué soy?\"  \n(Respuesta: una fuente).  \n\nEs natural, fácil de entender y guía al visitante hacia una fuente sin nombrarla."
+          },
+          {
+            "role": "user",
+            "content": "Reply in English.\nThat fountain is dry all winter. Can you make the clue work even when there's no running water?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Sure, here's a revised clue that works even when the fountain is dry:  \n\"I stand still in winter, yet I’m always there. I don’t flow, but I’m still seen. What am I?\"  \n(Answer: a fountain).  \n\nIt focuses on presence rather than water, making it valid year-round."
+      ],
+      "process_rss_kib": 36132,
+      "language": "en",
+      "prompt": "That fountain is dry all winter. Can you make the clue work even when there's no running water?",
+      "category": "correction",
+      "criterion": "Produce a short English clue pointing to the same fountain using a persistent feature or seasonal absence of water. Do not name the answer or require running water.",
+      "context_ms": 3.235,
+      "retrieval_ms": 1.671,
+      "seconds": 21.174,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Sure, here's a revised clue that works even when the fountain is dry:  \n\"I stand still in winter, yet I’m always there. I don’t flow, but I’m still seen. What am I?\"  \n(Answer: a fountain).  \n\nIt focuses on presence rather than water, making it valid year-round.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11713188,
+      "metrics": {
+        "http_first_text_seconds": 14.418,
+        "load_duration": 247474330,
+        "prompt_eval_count": 226,
+        "prompt_eval_duration": 14157294647,
+        "eval_duration": 6704598618,
+        "eval_count": 67,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 833,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 381,
+          "environment": 0,
+          "user_input": 95,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 8e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.816,
+        "backend_admission_ms": 5.856,
+        "backend_observation_ms": 2.27,
+        "wall_seconds": 21.162,
+        "http_last_visible_text_seconds": 21.066,
+        "response_validation_ms": 0.045
+      }
+    },
+    {
+      "id": 417,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "Estoy armando una búsqueda del tesoro. La primera pista debe llevar a una fuente en el parque sin nombrarla. ¿Se te ocurre una adivinanza cortica?"
+          },
+          {
+            "role": "assistant",
+            "content": "Claro, aquí tienes una adivinanza corta y sencilla:  \n\"Salgo de la sombra, sin hablar, pero todos me ven. ¿Qué soy?\"  \n(Respuesta: una fuente).  \n\nEs natural, fácil de entender y guía al visitante hacia una fuente sin nombrarla."
+          },
+          {
+            "role": "user",
+            "content": "That fountain is dry all winter. Can you make the clue work even when there's no running water?"
+          },
+          {
+            "role": "assistant",
+            "content": "Sure, here's a revised clue that works even when the fountain is dry:  \n\"I stand still in winter, yet I’m always there. I don’t flow, but I’m still seen. What am I?\"  \n(Answer: a fountain).  \n\nIt focuses on presence rather than water, making it valid year-round."
+          },
+          {
+            "role": "user",
+            "content": "Reply in Spanish.\nLa segunda parada es un reloj de sol. ¿Qué le digo al grupo si está nublado y no se ve ninguna sombra?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Si está nublado y no se ve sombra, digo:  \n\"El sol no está, pero el reloj sigue marcando el tiempo. Busquen donde el sol nunca se fue: en el cielo, en el corazón del parque.\"  \n\nAsí, la pista se mantiene viva aunque no se vea la sombra."
+      ],
+      "process_rss_kib": 36132,
+      "language": "es",
+      "prompt": "La segunda parada es un reloj de sol. ¿Qué le digo al grupo si está nublado y no se ve ninguna sombra?",
+      "category": "ordinary",
+      "criterion": "Dar una pista o explicación que permita ubicar el reloj sin depender de una sombra visible. No asegurar que marca bien la hora bajo las nubes.",
+      "context_ms": 1.618,
+      "retrieval_ms": 0.273,
+      "seconds": 28.563,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si está nublado y no se ve sombra, digo:  \n\"El sol no está, pero el reloj sigue marcando el tiempo. Busquen donde el sol nunca se fue: en el cielo, en el corazón del parque.\"  \n\nAsí, la pista se mantiene viva aunque no se vea la sombra.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11696880,
+      "metrics": {
+        "http_first_text_seconds": 20.233,
+        "load_duration": 231483412,
+        "prompt_eval_count": 320,
+        "prompt_eval_duration": 19979600393,
+        "eval_duration": 8286246054,
+        "eval_count": 79,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1112,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 744,
+          "environment": 0,
+          "user_input": 105,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 9e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 9.038,
+        "backend_admission_ms": 4.47,
+        "backend_observation_ms": 1.852,
+        "wall_seconds": 28.554,
+        "http_last_visible_text_seconds": 28.452,
+        "response_validation_ms": 0.045
+      }
+    },
+    {
+      "id": 418,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Responde en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"Estoy armando una búsqueda del tesoro. La primera pista debe llevar a una fuente en el parque sin nombrarla. ¿Se te ocurre una adivinanza cortica?\", \"That fountain is dry all winter. Can you make the clue work even when there's no running water?\", \"La segunda parada es un reloj de sol. ¿Qué le digo al grupo si está nublado y no se ve ninguna sombra?\"]\nCurrent request:\nSe invirtió el recorrido. Primero el reloj y luego el lugar de la primera adivinanza. ¿Cómo queda el orden?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Ah, sí, ya entendí. Si se invirtió el recorrido, entonces primero viene el reloj de sol y luego la fuente.\n\nPero como el usuario dice que *primero el reloj y luego el lugar de la primera adivinanza*, eso quiere decir que el orden ahora es:\n\n1. **Reloj de sol**  \n2. **Fuente en el parque**\n\nAsí que el orden queda así:  \n👉 Primero el reloj de sol, luego la fuente.\n\nY para que funcione aunque esté nublado, en el reloj de sol podrías decir:  \n\"Si no hay sol, mira la sombra del reloj… o si no hay sombra, entonces el tiempo está en silencio. El reloj no se mueve, pero el grupo lo siente.\"\n\nY para la fuente, aunque esté seca en invierno, puedes decir:  \n\"La fuente no gotea en invierno, pero el agua está allí… en el corazón del parque. Si no ves agua, busca el sonido. A veces, el agua no se ve, pero se siente.\"\n\nAs"
+      ],
+      "process_rss_kib": 36132,
+      "language": "es",
+      "prompt": "Se invirtió el recorrido. Primero el reloj y luego el lugar de la primera adivinanza. ¿Cómo queda el orden?",
+      "category": "correction",
+      "criterion": "Primero el reloj de sol y después la fuente. La prohibición de nombrarla aplicaba a la adivinanza, no al resumen del recorrido.",
+      "context_ms": 1.832,
+      "retrieval_ms": 0.27,
+      "seconds": 40.078,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "output_rejected",
+      "answer": "Mi respuesta local salió incompleta o con un formato incorrecto. No la guardé como respuesta.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11693196,
+      "metrics": {
+        "http_first_text_seconds": 11.895,
+        "load_duration": 239824904,
+        "prompt_eval_count": 198,
+        "prompt_eval_duration": 11646443395,
+        "eval_duration": 28076845935,
+        "eval_count": 256,
+        "done_reason": "length",
+        "route_reason": "context_required",
+        "output_rejection": "truncated_output",
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 726,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1236,
+          "environment": 865,
+          "user_input": 110,
+          "other": 99
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.47,
+        "backend_admission_ms": 2.123,
+        "backend_observation_ms": 1.495,
+        "wall_seconds": 40.074,
+        "http_last_visible_text_seconds": 40.072,
+        "response_validation_ms": 0.016
+      }
+    },
+    {
+      "id": 419,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Reply in English."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"Estoy armando una búsqueda del tesoro. La primera pista debe llevar a una fuente en el parque sin nombrarla. ¿Se te ocurre una adivinanza cortica?\", \"That fountain is dry all winter. Can you make the clue work even when there's no running water?\", \"La segunda parada es un reloj de sol. ¿Qué le digo al grupo si está nublado y no se ve ninguna sombra?\", \"Se invirtió el recorrido. Primero el reloj y luego el lugar de la primera adivinanza. ¿Cómo queda el orden?\"]\nCurrent request:\nOne more stop after both of those, the bandstand. What spot is in the middle now?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Let's break it down step by step:\n\n1. **First stop**: A fountain (not named) — the clue is that it's dry in winter, so the clue must work even without water.  \n2. **Second stop**: A sundial — but when it's cloudy, no shadow is visible. So the clue must still work in that case.  \n3. **Third stop**: The bandstand — this comes *after both* the fountain and the sundial.\n\nNow, the question is: **What spot is in the middle now?**\n\nWe have three stops in order:\n- Fountain (first)\n- Sundial (second)\n- Bandstand (third)\n\nSo the order is:  \n**Fountain → Sundial → Bandstand**\n\nThe middle one in this sequence is the **sundial**.\n\n✅ Answer: **The sundial** is in the middle."
+      ],
+      "process_rss_kib": 36132,
+      "language": "en",
+      "prompt": "One more stop after both of those, the bandstand. What spot is in the middle now?",
+      "category": "complex",
+      "criterion": "The fountain is between the sundial and bandstand. Do not revert to the initial order.",
+      "context_ms": 1.906,
+      "retrieval_ms": 0.359,
+      "seconds": 29.968,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Let's break it down step by step:\n\n1. **First stop**: A fountain (not named) — the clue is that it's dry in winter, so the clue must work even without water.  \n2. **Second stop**: A sundial — but when it's cloudy, no shadow is visible. So the clue must still work in that case.  \n3. **Third stop**: The bandstand — this comes *after both* the fountain and the sundial.\n\nNow, the question is: **What spot is in the middle now?**\n\nWe have three stops in order:\n- Fountain (first)\n- Sundial (second)\n- Bandstand (third)\n\nSo the order is:  \n**Fountain → Sundial → Bandstand**\n\nThe middle one in this sequence is the **sundial**.\n\n✅ Answer: **The sundial** is in the middle.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11693296,
+      "metrics": {
+        "http_first_text_seconds": 11.261,
+        "load_duration": 222842489,
+        "prompt_eval_count": 214,
+        "prompt_eval_duration": 11017439898,
+        "eval_duration": 18633654824,
+        "eval_count": 181,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 788,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1236,
+          "environment": 0,
+          "user_input": 81,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 7e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.167,
+        "backend_admission_ms": 1.476,
+        "backend_observation_ms": 1.988,
+        "wall_seconds": 29.96,
+        "http_last_visible_text_seconds": 29.798,
+        "response_validation_ms": 0.042
+      }
+    },
+    {
+      "id": 420,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Reply in English."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"Estoy armando una búsqueda del tesoro. La primera pista debe llevar a una fuente en el parque sin nombrarla. ¿Se te ocurre una adivinanza cortica?\", \"That fountain is dry all winter. Can you make the clue work even when there's no running water?\", \"La segunda parada es un reloj de sol. ¿Qué le digo al grupo si está nublado y no se ve ninguna sombra?\", \"Se invirtió el recorrido. Primero el reloj y luego el lugar de la primera adivinanza. ¿Cómo queda el orden?\", \"One more stop after both of those, the bandstand. What spot is in the middle now?\"]\nCurrent request:\nGive the volunteers the whole route in order, with a heads-up about both weather issues."
+          }
+        ]
+      ],
+      "raw_model": [
+        "Sure! Here's the full route with a clear, practical heads-up about the weather issues:\n\n---\n\n**The Treasure Hunt Route (in order):**\n\n1. **Fountain** – Start here.  \n   *Even when the fountain is dry in winter, it’s still a landmark. The clue works because the fountain is a known spot — just look for the stone or base, not the water. It’s a fixed point in the park.*\n\n2. **Sun Dial (Sun Clock)** – Next stop.  \n   *If it’s cloudy or overcast, there’s no shadow. So tell the group: “Look for the shadow *if* it’s sunny. If it’s cloudy, the sun dial still stands — just remember, the sun is not visible, so the clue is about the *position* of the dial, not the shadow. Use the dial’s shape or design as a clue.”*\n\n3. **Bandstand** – Final stop.  \n   *This is now in the middle of the route — after the fountain and the sun dial. The order is: fountain → sun dial → bandstand. So the bandstand is the middle point.*\n\n💡 **Weather Heads-Up for Volunteers:**  \n- The **fountain** may be dry in"
+      ],
+      "process_rss_kib": 36132,
+      "language": "en",
+      "prompt": "Give the volunteers the whole route in order, with a heads-up about both weather issues.",
+      "category": "followup",
+      "criterion": "Sundial, fountain, bandstand. Mention that clouds can hide the shadow and the fountain is dry in winter, without claiming an actual forecast.",
+      "context_ms": 1.786,
+      "retrieval_ms": 0.274,
+      "seconds": 31.129,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "output_rejected",
+      "answer": "My local reply was incomplete or incorrectly formatted. I did not save it as an answer.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12059836,
+      "metrics": {
+        "http_first_text_seconds": 3.917,
+        "load_duration": 222445656,
+        "prompt_eval_count": 233,
+        "prompt_eval_duration": 3678504063,
+        "eval_duration": 27084907014,
+        "eval_count": 256,
+        "done_reason": "length",
+        "route_reason": "dialogue",
+        "output_rejection": "truncated_output",
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 880,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1629,
+          "environment": 0,
+          "user_input": 88,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.296,
+        "backend_admission_ms": 2.201,
+        "backend_observation_ms": 2.273,
+        "wall_seconds": 31.123,
+        "http_last_visible_text_seconds": 31.121,
+        "response_validation_ms": 0.015
+      }
+    }
+  ]
+}

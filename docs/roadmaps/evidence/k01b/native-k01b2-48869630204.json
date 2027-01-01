@@ -1,0 +1,6765 @@
+{
+  "run": 48869630204,
+  "job": 150282283552,
+  "commit": "fa381a6392d990cd36dd577fc0b3b0e2a5f4cfa0",
+  "artifact_id": 16567036560,
+  "artifact_sha256_reported": "7e5aab1a47aaf3f46e1938ac26aebed76c934520429a84f6328f1dfcc5a38db4",
+  "provenance": "Raw rows parsed directly from terminal job logs; artifact digest reported by GitHub upload step, ZIP not independently downloaded.",
+  "rows": [
+    {
+      "id": "N01",
+      "word": "a",
+      "kind": "tap",
+      "status": "completed",
+      "expected": "a",
+      "actual": "a",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 1,
+        "update": 1,
+        "up": 1,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 3,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 4.1248,
+          "handler_ms": 0.7195
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.8158,
+          "handler_ms": 0.0917
+        },
+        {
+          "kind": "up",
+          "queue_ms": 4.6079,
+          "handler_ms": 5.9399
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 230259993700,
+          "duration_ms": 0.0048
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 230260026700,
+          "duration_ms": 0.0014
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230264125300,
+          "duration_ms": 0.0635
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 230264471000,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 230264196500,
+          "duration_ms": 0.2784
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 230264476100,
+          "duration_ms": 0.1546
+        },
+        {
+          "stage": "prepare_gesture_geometry",
+          "start_ns": 230264632300,
+          "duration_ms": 0.0237
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 230264660900,
+          "duration_ms": 0.0071
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 230264682600,
+          "duration_ms": 0.1353
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 230264677400,
+          "duration_ms": 0.1459
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 230264824900,
+          "duration_ms": 0.0151
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230264845100,
+          "duration_ms": 0.0324
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 230264881900,
+          "duration_ms": 0.0031
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230264885700,
+          "duration_ms": 0.0284
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 230264916600,
+          "duration_ms": 0.0166
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 230264880500,
+          "duration_ms": 0.0537
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 230304667300,
+          "duration_ms": 0.0032
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230309279000,
+          "duration_ms": 0.0606
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 230309358100,
+          "duration_ms": 0.0056
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230309364700,
+          "duration_ms": 0.0285
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 230309399100,
+          "duration_ms": 0.0258
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 230309345400,
+          "duration_ms": 0.0807
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230309427900,
+          "duration_ms": 0.0287
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 230309474300,
+          "duration_ms": 0.1455
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 230309471800,
+          "duration_ms": 0.1491
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 230315210600,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "refresh_predictions",
+          "start_ns": 230313010500,
+          "duration_ms": 2.2045
+        },
+        {
+          "stage": "put",
+          "start_ns": 230309626900,
+          "duration_ms": 5.5888
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 230209379600,
+          "inject_end_ns": 230209479300,
+          "stage": "down"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 230255155300,
+          "inject_end_ns": 230255219200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 230303921800,
+          "inject_end_ns": 230304018800,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "and",
+        "are",
+        "all"
+      ],
+      "elapsed_ms": 343.8457000000028
+    },
+    {
+      "id": "N02",
+      "word": "ñ",
+      "kind": "tap",
+      "status": "completed",
+      "expected": "ñ",
+      "actual": "ñ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 2,
+        "update": 2,
+        "up": 2,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 6,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 4.1182,
+          "handler_ms": 6.4803
+        },
+        {
+          "kind": "update",
+          "queue_ms": 10.5714,
+          "handler_ms": 0.1444
+        },
+        {
+          "kind": "up",
+          "queue_ms": 4.1087,
+          "handler_ms": 4.5158
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 230708678800,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 230708708500,
+          "duration_ms": 0.0007
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230712800200,
+          "duration_ms": 0.0852
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 230713155800,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 230712892800,
+          "duration_ms": 0.2662
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 230713160200,
+          "duration_ms": 0.1454
+        },
+        {
+          "stage": "prepare_gesture_geometry",
+          "start_ns": 230713307300,
+          "duration_ms": 0.0127
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 230713324200,
+          "duration_ms": 0.0031
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 230713339000,
+          "duration_ms": 5.9128
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 230713334800,
+          "duration_ms": 5.9203
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 230719257300,
+          "duration_ms": 0.0199
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230719281600,
+          "duration_ms": 0.0652
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 230719351400,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230719354700,
+          "duration_ms": 0.0531
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 230719409600,
+          "duration_ms": 0.0136
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 230719350000,
+          "duration_ms": 0.0742
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 230758447000,
+          "duration_ms": 0.002
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230762558400,
+          "duration_ms": 0.0762
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 230762641300,
+          "duration_ms": 0.0033
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230762645600,
+          "duration_ms": 0.0547
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 230762703500,
+          "duration_ms": 0.0202
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 230762639800,
+          "duration_ms": 0.085
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 230762727900,
+          "duration_ms": 0.0569
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 230762806800,
+          "duration_ms": 0.1064
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 230762804200,
+          "duration_ms": 0.1099
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 230767063400,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "refresh_predictions",
+          "start_ns": 230766583100,
+          "duration_ms": 0.485
+        },
+        {
+          "stage": "put",
+          "start_ns": 230762919600,
+          "duration_ms": 4.1498
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 230662396900,
+          "inject_end_ns": 230662492000,
+          "stage": "down"
+        },
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 230707977400,
+          "inject_end_ns": 230708031400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 230757877900,
+          "inject_end_ns": 230757955900,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [],
+      "elapsed_ms": 344.06830000000355
+    },
+    {
+      "id": "N03",
+      "word": "!",
+      "kind": "tap",
+      "status": "completed",
+      "expected": "!",
+      "actual": "!",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 3,
+        "update": 3,
+        "up": 3,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 9,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 4.1313,
+          "handler_ms": 0.6372
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.7405,
+          "handler_ms": 0.086
+        },
+        {
+          "kind": "up",
+          "queue_ms": 0.0173,
+          "handler_ms": 5.0896
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231162295400,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231162325800,
+          "duration_ms": 0.0007
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231166430300,
+          "duration_ms": 0.0413
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 231166755200,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 231166479000,
+          "duration_ms": 0.2799
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 231166760000,
+          "duration_ms": 0.1604
+        },
+        {
+          "stage": "prepare_gesture_geometry",
+          "start_ns": 231166922000,
+          "duration_ms": 0.0137
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231166938400,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 231166949400,
+          "duration_ms": 0.0974
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 231166946700,
+          "duration_ms": 0.1013
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231167049300,
+          "duration_ms": 0.0146
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231167067300,
+          "duration_ms": 0.0233
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231167095200,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231167098000,
+          "duration_ms": 0.0311
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231167131000,
+          "duration_ms": 0.0197
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 231167093200,
+          "duration_ms": 0.0589
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231210815600,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231210836100,
+          "duration_ms": 0.0405
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231210882900,
+          "duration_ms": 0.0039
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231210887600,
+          "duration_ms": 0.0209
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231210912400,
+          "duration_ms": 0.0236
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 231210880600,
+          "duration_ms": 0.0563
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231210938500,
+          "duration_ms": 0.0208
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 231210976000,
+          "duration_ms": 0.1433
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 231210973400,
+          "duration_ms": 0.1469
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 231215901500,
+          "duration_ms": 0.0177
+        },
+        {
+          "stage": "refresh_predictions",
+          "start_ns": 231214643700,
+          "duration_ms": 1.2779
+        },
+        {
+          "stage": "put",
+          "start_ns": 231211124400,
+          "duration_ms": 4.798
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            798,
+            176
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231118279400,
+          "inject_end_ns": 231118386800,
+          "stage": "down"
+        },
+        {
+          "point": [
+            798,
+            176
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231161522700,
+          "inject_end_ns": 231161601800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            798,
+            176
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231210024700,
+          "inject_end_ns": 231210140500,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [],
+      "elapsed_ms": 343.9437000000112
+    },
+    {
+      "id": "N04",
+      "word": "hello",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "hello ",
+      "actual": "hello ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 4,
+        "update": 16,
+        "up": 4,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 24,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 8.2011,
+          "handler_ms": 0.6284
+        },
+        {
+          "kind": "update",
+          "queue_ms": 8.8028,
+          "handler_ms": 21.5953
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0941,
+          "handler_ms": 0.3224
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.095,
+          "handler_ms": 0.2103
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0163,
+          "handler_ms": 0.2559
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.6087,
+          "handler_ms": 0.2374
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0141,
+          "handler_ms": 0.3381
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.5949,
+          "handler_ms": 0.3609
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.015,
+          "handler_ms": 0.2751
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.014,
+          "handler_ms": 0.2893
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1118,
+          "handler_ms": 0.4018
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0139,
+          "handler_ms": 0.2772
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0975,
+          "handler_ms": 0.2896
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0132,
+          "handler_ms": 0.2037
+        },
+        {
+          "kind": "up",
+          "queue_ms": 4.1148,
+          "handler_ms": 5.3745
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231616964300,
+          "duration_ms": 0.002
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231616993000,
+          "duration_ms": 0.0007
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231625168400,
+          "duration_ms": 0.0715
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 231625512300,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 231625246200,
+          "duration_ms": 0.2695
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 231625516900,
+          "duration_ms": 0.145
+        },
+        {
+          "stage": "prepare_gesture_geometry",
+          "start_ns": 231625663400,
+          "duration_ms": 0.012
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231625677600,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 231625689100,
+          "duration_ms": 0.0904
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 231625686000,
+          "duration_ms": 0.0947
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231625781900,
+          "duration_ms": 0.0119
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231625797000,
+          "duration_ms": 0.044
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 231625865400,
+          "duration_ms": 21.2682
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231625844800,
+          "duration_ms": 21.2924
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231647138400,
+          "duration_ms": 0.0597
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231647204000,
+          "duration_ms": 0.0331
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 231647242500,
+          "duration_ms": 0.1455
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 231625843600,
+          "duration_ms": 21.5465
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231682299000,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231686396400,
+          "duration_ms": 0.1046
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 231686520400,
+          "duration_ms": 0.0328
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231686507000,
+          "duration_ms": 0.0472
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231686554800,
+          "duration_ms": 0.0729
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231686629500,
+          "duration_ms": 0.0222
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 231686655700,
+          "duration_ms": 0.0591
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 231686505100,
+          "duration_ms": 0.2109
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231725301900,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231729400100,
+          "duration_ms": 0.0397
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 231729453400,
+          "duration_ms": 0.0251
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231729445100,
+          "duration_ms": 0.0345
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231729480200,
+          "duration_ms": 0.0244
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231729509000,
+          "duration_ms": 0.0208
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 231729532300,
+          "duration_ms": 0.0747
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 231729443100,
+          "duration_ms": 0.165
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231772253900,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231772272900,
+          "duration_ms": 0.0521
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 231772339400,
+          "duration_ms": 0.0296
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231772329300,
+          "duration_ms": 0.041
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231772371000,
+          "duration_ms": 0.0412
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231772415700,
+          "duration_ms": 0.0232
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 231772441800,
+          "duration_ms": 0.0828
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 231772327800,
+          "duration_ms": 0.1988
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231819221900,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231823833800,
+          "duration_ms": 0.0452
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 231823895200,
+          "duration_ms": 0.0284
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231823884900,
+          "duration_ms": 0.0398
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231823925300,
+          "duration_ms": 0.0262
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231823955000,
+          "duration_ms": 0.0216
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 231823979600,
+          "duration_ms": 0.0885
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 231823882700,
+          "duration_ms": 0.1863
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231866197400,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231866214000,
+          "duration_ms": 0.115
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 231866342500,
+          "duration_ms": 0.0256
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231866333400,
+          "duration_ms": 0.0358
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231866369900,
+          "duration_ms": 0.0768
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231866448500,
+          "duration_ms": 0.0194
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 231866470000,
+          "duration_ms": 0.0793
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 231866331700,
+          "duration_ms": 0.2186
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231913699100,
+          "duration_ms": 0.0017
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231918297100,
+          "duration_ms": 0.1142
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 231918425900,
+          "duration_ms": 0.0274
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231918417000,
+          "duration_ms": 0.0375
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231918455000,
+          "duration_ms": 0.0784
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231918535500,
+          "duration_ms": 0.0205
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 231918558700,
+          "duration_ms": 0.0947
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 231918415200,
+          "duration_ms": 0.24
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 231962007400,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231962024700,
+          "duration_ms": 0.0707
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 231962109700,
+          "duration_ms": 0.025
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 231962099700,
+          "duration_ms": 0.0361
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 231962136400,
+          "duration_ms": 0.0538
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 231962193400,
+          "duration_ms": 0.02
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 231962216100,
+          "duration_ms": 0.081
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 231962098200,
+          "duration_ms": 0.1999
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 232005307500,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232005324200,
+          "duration_ms": 0.0774
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 232005415800,
+          "duration_ms": 0.027
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 232005406100,
+          "duration_ms": 0.0386
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232005445300,
+          "duration_ms": 0.0525
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 232005500600,
+          "duration_ms": 0.0194
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 232005523300,
+          "duration_ms": 0.0874
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 232005404500,
+          "duration_ms": 0.2072
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 232052290200,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232056405600,
+          "duration_ms": 0.1278
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 232056549900,
+          "duration_ms": 0.031
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 232056539500,
+          "duration_ms": 0.0425
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232056582600,
+          "duration_ms": 0.0865
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 232056671100,
+          "duration_ms": 0.021
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 232056694800,
+          "duration_ms": 0.1082
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 232056537400,
+          "duration_ms": 0.2669
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 232099463900,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232099480800,
+          "duration_ms": 0.0592
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 232099555400,
+          "duration_ms": 0.0307
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 232099544900,
+          "duration_ms": 0.0432
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232099588700,
+          "duration_ms": 0.037
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 232099629600,
+          "duration_ms": 0.021
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 232099653400,
+          "duration_ms": 0.1012
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 232099543000,
+          "duration_ms": 0.2126
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 232147691400,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232151791900,
+          "duration_ms": 0.0525
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 232151860600,
+          "duration_ms": 0.0288
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 232151850600,
+          "duration_ms": 0.0398
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232151891100,
+          "duration_ms": 0.0353
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 232151929600,
+          "duration_ms": 0.0214
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 232151954200,
+          "duration_ms": 0.1233
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 232151848500,
+          "duration_ms": 0.2304
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 232194786700,
+          "duration_ms": 0.0016
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232194802000,
+          "duration_ms": 0.0497
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 232194856200,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232194860500,
+          "duration_ms": 0.0344
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 232194898100,
+          "duration_ms": 0.021
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 232194922600,
+          "duration_ms": 0.0803
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 232194854400,
+          "duration_ms": 0.1495
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 232241873800,
+          "duration_ms": 0.0019
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232245991100,
+          "duration_ms": 0.0546
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 232246051700,
+          "duration_ms": 0.0032
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232246055700,
+          "duration_ms": 0.0346
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 232246093000,
+          "duration_ms": 0.0215
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 232246117800,
+          "duration_ms": 0.0994
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 232246049900,
+          "duration_ms": 0.1682
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 232246220100,
+          "duration_ms": 0.0367
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 232246300000,
+          "duration_ms": 0.0526
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 232246298600,
+          "duration_ms": 0.0548
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 232247054300,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 232250633700,
+          "duration_ms": 0.7269
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            567,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231569897600,
+          "inject_end_ns": 231569998400,
+          "stage": "down"
+        },
+        {
+          "point": [
+            525,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231616255200,
+          "inject_end_ns": 231616311900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231681789400,
+          "inject_end_ns": 231681844100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            441,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231724805100,
+          "inject_end_ns": 231724859400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231771593200,
+          "inject_end_ns": 231771633500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231818626200,
+          "inject_end_ns": 231818691300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            568,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231865708200,
+          "inject_end_ns": 231865762200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            653,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231913180500,
+          "inject_end_ns": 231913232100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 231961496400,
+          "inject_end_ns": 231961549400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 232004790200,
+          "inject_end_ns": 232004845000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 232051725400,
+          "inject_end_ns": 232051787500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 232098878900,
+          "inject_end_ns": 232098937900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 232147151700,
+          "inject_end_ns": 232147204100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 232194271000,
+          "inject_end_ns": 232194318000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 232241188300,
+          "inject_end_ns": 232241268300,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "hello",
+        "hero"
+      ],
+      "elapsed_ms": 1283.371499999987
+    },
+    {
+      "id": "N05",
+      "word": "gracias",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "gracias ",
+      "actual": "gracias ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 5,
+        "update": 41,
+        "up": 5,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 51,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 4.7253,
+          "handler_ms": 0.6662
+        },
+        {
+          "kind": "update",
+          "queue_ms": 5.3311,
+          "handler_ms": 0.2255
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1339,
+          "handler_ms": 0.3813
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0481,
+          "handler_ms": 0.2735
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1031,
+          "handler_ms": 0.2676
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0178,
+          "handler_ms": 0.2645
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.6045,
+          "handler_ms": 0.3602
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0156,
+          "handler_ms": 0.2803
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0161,
+          "handler_ms": 0.3053
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1013,
+          "handler_ms": 0.4226
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.042,
+          "handler_ms": 0.4126
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.2821,
+          "handler_ms": 0.5775
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.4751,
+          "handler_ms": 1.0334
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1212,
+          "handler_ms": 0.5658
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.6127,
+          "handler_ms": 0.2872
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0193,
+          "handler_ms": 0.4356
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1072,
+          "handler_ms": 0.3354
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0153,
+          "handler_ms": 0.2456
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.015,
+          "handler_ms": 0.3432
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1351,
+          "handler_ms": 0.2499
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0176,
+          "handler_ms": 0.2996
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0938,
+          "handler_ms": 0.2611
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0144,
+          "handler_ms": 0.3479
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.5939,
+          "handler_ms": 0.2618
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0258,
+          "handler_ms": 0.3231
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0943,
+          "handler_ms": 0.2697
+        },
+        {
+          "kind": "up",
+          "queue_ms": 4.7735,
+          "handler_ms": 47.1313
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233008725100,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233008787600,
+          "duration_ms": 0.0008
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233013454200,
+          "duration_ms": 0.0753
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 233013817500,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 233013536900,
+          "duration_ms": 0.2846
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 233013822600,
+          "duration_ms": 0.1495
+        },
+        {
+          "stage": "prepare_gesture_geometry",
+          "start_ns": 233013974000,
+          "duration_ms": 0.0122
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233013989300,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 233014001500,
+          "duration_ms": 0.0941
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 233013998400,
+          "duration_ms": 0.0986
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233014098700,
+          "duration_ms": 0.0181
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233014119900,
+          "duration_ms": 0.0435
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233014176600,
+          "duration_ms": 0.0666
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233014167300,
+          "duration_ms": 0.0771
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233014245100,
+          "duration_ms": 0.0424
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233014289600,
+          "duration_ms": 0.0177
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233014309600,
+          "duration_ms": 0.0337
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233014166000,
+          "duration_ms": 0.1781
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233059869800,
+          "duration_ms": 0.0031
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233064008600,
+          "duration_ms": 0.1267
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233064155300,
+          "duration_ms": 0.0375
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233064143100,
+          "duration_ms": 0.0508
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233064194500,
+          "duration_ms": 0.0729
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233064270400,
+          "duration_ms": 0.0304
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233064303100,
+          "duration_ms": 0.0796
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233064140500,
+          "duration_ms": 0.2447
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233100515400,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233100566800,
+          "duration_ms": 0.0479
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233100632500,
+          "duration_ms": 0.0355
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233100620900,
+          "duration_ms": 0.0482
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233100669700,
+          "duration_ms": 0.0249
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233100699100,
+          "duration_ms": 0.0231
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233100725500,
+          "duration_ms": 0.111
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233100618700,
+          "duration_ms": 0.2189
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233147707800,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233151815200,
+          "duration_ms": 0.0499
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233151882600,
+          "duration_ms": 0.0353
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233151871600,
+          "duration_ms": 0.0474
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233151919600,
+          "duration_ms": 0.0252
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233151948700,
+          "duration_ms": 0.0229
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233151974400,
+          "duration_ms": 0.1036
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233151869200,
+          "duration_ms": 0.21
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233195248100,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233195269400,
+          "duration_ms": 0.0457
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233195332000,
+          "duration_ms": 0.0359
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233195320500,
+          "duration_ms": 0.0485
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233195369500,
+          "duration_ms": 0.0237
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233195397100,
+          "duration_ms": 0.0222
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233195422400,
+          "duration_ms": 0.1077
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233195318300,
+          "duration_ms": 0.2127
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233241778700,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233246386500,
+          "duration_ms": 0.1169
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233246520900,
+          "duration_ms": 0.0326
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233246510600,
+          "duration_ms": 0.0445
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233246555700,
+          "duration_ms": 0.0658
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233246624000,
+          "duration_ms": 0.0233
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233246650700,
+          "duration_ms": 0.0922
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233246508300,
+          "duration_ms": 0.2355
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233290445700,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233290464400,
+          "duration_ms": 0.0588
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233290540700,
+          "duration_ms": 0.0318
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233290529000,
+          "duration_ms": 0.0446
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233290574300,
+          "duration_ms": 0.0333
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233290611700,
+          "duration_ms": 0.0226
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233290637000,
+          "duration_ms": 0.1033
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233290526100,
+          "duration_ms": 0.216
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233333430200,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233333449500,
+          "duration_ms": 0.0761
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233333542400,
+          "duration_ms": 0.035
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233333531600,
+          "duration_ms": 0.0468
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233333579000,
+          "duration_ms": 0.0295
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233333613000,
+          "duration_ms": 0.0229
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233333639200,
+          "duration_ms": 0.1119
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233333529100,
+          "duration_ms": 0.2229
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233381656600,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233385762000,
+          "duration_ms": 0.1298
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233385909300,
+          "duration_ms": 0.0365
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233385898500,
+          "duration_ms": 0.0499
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233385949000,
+          "duration_ms": 0.0665
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233386018100,
+          "duration_ms": 0.0254
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233386046800,
+          "duration_ms": 0.1334
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233385896000,
+          "duration_ms": 0.2853
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233428684500,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233428730200,
+          "duration_ms": 0.1192
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233428866900,
+          "duration_ms": 0.0359
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233428855400,
+          "duration_ms": 0.0484
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233428904400,
+          "duration_ms": 0.0673
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233428974600,
+          "duration_ms": 0.0283
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233429007100,
+          "duration_ms": 0.1319
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233428853100,
+          "duration_ms": 0.2869
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233476936100,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233481223300,
+          "duration_ms": 0.2764
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233481522700,
+          "duration_ms": 0.041
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233481508900,
+          "duration_ms": 0.0572
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233481566900,
+          "duration_ms": 0.0704
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233481640300,
+          "duration_ms": 0.0322
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233481675900,
+          "duration_ms": 0.1195
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233481506200,
+          "duration_ms": 0.2902
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233523109800,
+          "duration_ms": 0.0035
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233527591400,
+          "duration_ms": 0.3297
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233527953500,
+          "duration_ms": 0.1189
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233527935100,
+          "duration_ms": 0.1397
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233528076200,
+          "duration_ms": 0.2675
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233528352200,
+          "duration_ms": 0.0458
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233528403400,
+          "duration_ms": 0.2124
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233527930000,
+          "duration_ms": 0.6889
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233571311400,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233575437000,
+          "duration_ms": 0.1927
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233575654500,
+          "duration_ms": 0.0415
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233575638700,
+          "duration_ms": 0.0599
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233575699500,
+          "duration_ms": 0.1184
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233575821500,
+          "duration_ms": 0.0332
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233575860400,
+          "duration_ms": 0.1372
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233575635400,
+          "duration_ms": 0.3636
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233615310100,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233619926500,
+          "duration_ms": 0.0675
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233620010100,
+          "duration_ms": 0.0299
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233620000200,
+          "duration_ms": 0.0409
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233620041800,
+          "duration_ms": 0.0452
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233620091700,
+          "duration_ms": 0.0172
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233620111600,
+          "duration_ms": 0.0978
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233619997700,
+          "duration_ms": 0.2127
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233662764900,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233662787900,
+          "duration_ms": 0.1351
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233662941500,
+          "duration_ms": 0.0369
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233662929100,
+          "duration_ms": 0.0503
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233662980100,
+          "duration_ms": 0.0785
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233663061700,
+          "duration_ms": 0.0256
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233663090500,
+          "duration_ms": 0.128
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233662926600,
+          "duration_ms": 0.294
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233710560700,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233714671400,
+          "duration_ms": 0.062
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233714752500,
+          "duration_ms": 0.0366
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233714740800,
+          "duration_ms": 0.0494
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233714790900,
+          "duration_ms": 0.0344
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233714829300,
+          "duration_ms": 0.0248
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233714857700,
+          "duration_ms": 0.145
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233714738300,
+          "duration_ms": 0.2655
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233758340400,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233758358500,
+          "duration_ms": 0.0469
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233758419900,
+          "duration_ms": 0.0316
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233758410500,
+          "duration_ms": 0.0421
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233758453200,
+          "duration_ms": 0.0304
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233758486900,
+          "duration_ms": 0.0213
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233758511400,
+          "duration_ms": 0.0897
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233758408700,
+          "duration_ms": 0.1933
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233802369500,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233802386900,
+          "duration_ms": 0.1127
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233802513000,
+          "duration_ms": 0.0266
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233802503900,
+          "duration_ms": 0.0376
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233802542200,
+          "duration_ms": 0.0752
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233802619600,
+          "duration_ms": 0.0201
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233802642200,
+          "duration_ms": 0.0853
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233802502400,
+          "duration_ms": 0.2261
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233849584900,
+          "duration_ms": 0.0019
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233853722600,
+          "duration_ms": 0.0541
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233853791900,
+          "duration_ms": 0.0278
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233853782000,
+          "duration_ms": 0.0388
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233853821400,
+          "duration_ms": 0.0346
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233853859900,
+          "duration_ms": 0.0211
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233853884100,
+          "duration_ms": 0.0853
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233853780200,
+          "duration_ms": 0.1902
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233896869600,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233896890700,
+          "duration_ms": 0.059
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233896966600,
+          "duration_ms": 0.0357
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233896955500,
+          "duration_ms": 0.0479
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233897004000,
+          "duration_ms": 0.0293
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233897037700,
+          "duration_ms": 0.0229
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233897063900,
+          "duration_ms": 0.1229
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233896953300,
+          "duration_ms": 0.2345
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233944176300,
+          "duration_ms": 0.0016
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233948272500,
+          "duration_ms": 0.0479
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233948335900,
+          "duration_ms": 0.0295
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233948325700,
+          "duration_ms": 0.0419
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233948368200,
+          "duration_ms": 0.0298
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233948401700,
+          "duration_ms": 0.034
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233948439000,
+          "duration_ms": 0.0911
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233948323900,
+          "duration_ms": 0.2073
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 233992259800,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233992277000,
+          "duration_ms": 0.1067
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 233992398700,
+          "duration_ms": 0.0314
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 233992388700,
+          "duration_ms": 0.0424
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 233992431700,
+          "duration_ms": 0.0631
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 233992497000,
+          "duration_ms": 0.0247
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 233992525100,
+          "duration_ms": 0.0965
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 233992386600,
+          "duration_ms": 0.236
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234039064100,
+          "duration_ms": 0.002
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234043661500,
+          "duration_ms": 0.0558
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 234043733400,
+          "duration_ms": 0.0304
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234043723000,
+          "duration_ms": 0.0419
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234043765600,
+          "duration_ms": 0.0316
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234043801500,
+          "duration_ms": 0.0223
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234043826900,
+          "duration_ms": 0.0923
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 234043721200,
+          "duration_ms": 0.1989
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234086774700,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234086804000,
+          "duration_ms": 0.0676
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 234086890800,
+          "duration_ms": 0.0387
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234086877500,
+          "duration_ms": 0.0531
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234086931400,
+          "duration_ms": 0.0339
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234086969500,
+          "duration_ms": 0.0289
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234087002000,
+          "duration_ms": 0.1203
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 234086875300,
+          "duration_ms": 0.249
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234134155600,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234138253400,
+          "duration_ms": 0.0649
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234138325000,
+          "duration_ms": 0.0041
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234138329900,
+          "duration_ms": 0.0311
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234138365400,
+          "duration_ms": 0.0234
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234138393300,
+          "duration_ms": 0.1259
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 234138322800,
+          "duration_ms": 0.1974
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234177920000,
+          "duration_ms": 0.0275
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234182698000,
+          "duration_ms": 0.0833
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234182791200,
+          "duration_ms": 0.0048
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234182796900,
+          "duration_ms": 0.049
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234182851200,
+          "duration_ms": 0.0324
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234182888900,
+          "duration_ms": 0.1331
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 234182788200,
+          "duration_ms": 0.2356
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234183026300,
+          "duration_ms": 0.037
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234183134100,
+          "duration_ms": 0.0588
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 234183132500,
+          "duration_ms": 0.0616
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 234211394600,
+          "duration_ms": 0.004
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 234228770700,
+          "duration_ms": 0.9903
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            511,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 232960465600,
+          "inject_end_ns": 232960591600,
+          "stage": "down"
+        },
+        {
+          "point": [
+            497,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233007791200,
+          "inject_end_ns": 233007864700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233059050400,
+          "inject_end_ns": 233059131500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            469,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233099937500,
+          "inject_end_ns": 233100007100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            455,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233147091000,
+          "inject_end_ns": 233147160300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            413,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233194654100,
+          "inject_end_ns": 233194716100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            371,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233241252000,
+          "inject_end_ns": 233241305600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            329,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233289718000,
+          "inject_end_ns": 233289811500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233332755700,
+          "inject_end_ns": 233332820300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            315,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233380998700,
+          "inject_end_ns": 233381066800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233427924600,
+          "inject_end_ns": 233428001100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            371,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233476235200,
+          "inject_end_ns": 233476301100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            305
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233521985700,
+          "inject_end_ns": 233522060600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            470,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233570575300,
+          "inject_end_ns": 233570637200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            540,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233614616300,
+          "inject_end_ns": 233614676200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            610,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233661965300,
+          "inject_end_ns": 233662042600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            681,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233709853400,
+          "inject_end_ns": 233709924900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            582,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233757706900,
+          "inject_end_ns": 233757787300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233801773200,
+          "inject_end_ns": 233801827100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            386,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233848913000,
+          "inject_end_ns": 233848966300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233896108600,
+          "inject_end_ns": 233896184100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            301,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233943552800,
+          "inject_end_ns": 233943605000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            315,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 233991469600,
+          "inject_end_ns": 233991537900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            329,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234038428400,
+          "inject_end_ns": 234038479000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234085929100,
+          "inject_end_ns": 234086017100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234133372600,
+          "inject_end_ns": 234133442500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234176704900,
+          "inject_end_ns": 234176818500,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "gracias",
+        "gratis",
+        "travis"
+      ],
+      "elapsed_ms": 1577.1871000000033
+    },
+    {
+      "id": "N06",
+      "word": "window",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "window ",
+      "actual": "window ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 6,
+        "update": 62,
+        "up": 6,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 74,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 8.1949,
+          "handler_ms": 0.6339
+        },
+        {
+          "kind": "update",
+          "queue_ms": 8.7674,
+          "handler_ms": 0.1799
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0995,
+          "handler_ms": 0.2405
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.015,
+          "handler_ms": 0.3491
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0927,
+          "handler_ms": 0.2558
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0143,
+          "handler_ms": 0.3384
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0874,
+          "handler_ms": 0.3581
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0155,
+          "handler_ms": 0.3354
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0929,
+          "handler_ms": 0.3113
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.5903,
+          "handler_ms": 0.292
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0129,
+          "handler_ms": 0.3809
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0991,
+          "handler_ms": 0.3482
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0147,
+          "handler_ms": 0.2773
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.093,
+          "handler_ms": 0.3487
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0948,
+          "handler_ms": 0.418
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0473,
+          "handler_ms": 0.4155
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0937,
+          "handler_ms": 0.2977
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0141,
+          "handler_ms": 0.2335
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.5974,
+          "handler_ms": 0.2501
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.5979,
+          "handler_ms": 0.2309
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0133,
+          "handler_ms": 0.2133
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0977,
+          "handler_ms": 0.1841
+        },
+        {
+          "kind": "up",
+          "queue_ms": 0.0157,
+          "handler_ms": 6.144
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234694211600,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234694275100,
+          "duration_ms": 0.0008
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234702409900,
+          "duration_ms": 0.0414
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 234702734700,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 234702457800,
+          "duration_ms": 0.2805
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 234702739400,
+          "duration_ms": 0.1658
+        },
+        {
+          "stage": "prepare_gesture_geometry",
+          "start_ns": 234702906900,
+          "duration_ms": 0.0134
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234702923000,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 234702933700,
+          "duration_ms": 0.0908
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 234702931400,
+          "duration_ms": 0.0944
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234703027500,
+          "duration_ms": 0.0132
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234703043700,
+          "duration_ms": 0.0267
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 234703083500,
+          "duration_ms": 0.0509
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234703074400,
+          "duration_ms": 0.0608
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234703135800,
+          "duration_ms": 0.0245
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234703162200,
+          "duration_ms": 0.0149
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234703179700,
+          "duration_ms": 0.0417
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 234703073100,
+          "duration_ms": 0.1492
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234755517700,
+          "duration_ms": 0.0031
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234759621500,
+          "duration_ms": 0.0501
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 234759690500,
+          "duration_ms": 0.0346
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234759678700,
+          "duration_ms": 0.0475
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234759726800,
+          "duration_ms": 0.0273
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234759758500,
+          "duration_ms": 0.0266
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234759788400,
+          "duration_ms": 0.0692
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 234759676100,
+          "duration_ms": 0.1828
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234802800500,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234802818500,
+          "duration_ms": 0.1183
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 234802951500,
+          "duration_ms": 0.0268
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234802941700,
+          "duration_ms": 0.0375
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234802979800,
+          "duration_ms": 0.079
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234803061100,
+          "duration_ms": 0.0193
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234803083300,
+          "duration_ms": 0.081
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 234802939400,
+          "duration_ms": 0.2261
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234850691300,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234854786900,
+          "duration_ms": 0.0538
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 234854860100,
+          "duration_ms": 0.0291
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234854846500,
+          "duration_ms": 0.0437
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234854890800,
+          "duration_ms": 0.0349
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234854929900,
+          "duration_ms": 0.0209
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234854953800,
+          "duration_ms": 0.0852
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 234854844200,
+          "duration_ms": 0.196
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234898026800,
+          "duration_ms": 0.0019
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234898043600,
+          "duration_ms": 0.117
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 234898174500,
+          "duration_ms": 0.0249
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234898165300,
+          "duration_ms": 0.0353
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234898201100,
+          "duration_ms": 0.0828
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234898285700,
+          "duration_ms": 0.0188
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234898306500,
+          "duration_ms": 0.0722
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 234898163400,
+          "duration_ms": 0.2163
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234945491000,
+          "duration_ms": 0.0018
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234949581300,
+          "duration_ms": 0.0732
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 234949668800,
+          "duration_ms": 0.0269
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234949660400,
+          "duration_ms": 0.0365
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234949697700,
+          "duration_ms": 0.0479
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234949749300,
+          "duration_ms": 0.0212
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234949773100,
+          "duration_ms": 0.162
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 234949658300,
+          "duration_ms": 0.2784
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 234992929600,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234992948000,
+          "duration_ms": 0.1109
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 234993071700,
+          "duration_ms": 0.0254
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 234993063100,
+          "duration_ms": 0.0351
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 234993099000,
+          "duration_ms": 0.0807
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 234993183200,
+          "duration_ms": 0.0194
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 234993205300,
+          "duration_ms": 0.0744
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 234993061700,
+          "duration_ms": 0.2197
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235040178800,
+          "duration_ms": 0.0018
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235044275000,
+          "duration_ms": 0.085
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235044376100,
+          "duration_ms": 0.0292
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235044365500,
+          "duration_ms": 0.0409
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235044407100,
+          "duration_ms": 0.0609
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235044471800,
+          "duration_ms": 0.0191
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235044493400,
+          "duration_ms": 0.0892
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235044363700,
+          "duration_ms": 0.2198
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235083512600,
+          "duration_ms": 0.0033
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235088106300,
+          "duration_ms": 0.0833
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235088204400,
+          "duration_ms": 0.0272
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235088194900,
+          "duration_ms": 0.0386
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235088234300,
+          "duration_ms": 0.0555
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235088293200,
+          "duration_ms": 0.0211
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235088317100,
+          "duration_ms": 0.0782
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235088192800,
+          "duration_ms": 0.2036
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235131459500,
+          "duration_ms": 0.002
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235131475100,
+          "duration_ms": 0.1063
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235131596100,
+          "duration_ms": 0.0276
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235131585900,
+          "duration_ms": 0.0388
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235131625500,
+          "duration_ms": 0.0726
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235131699800,
+          "duration_ms": 0.0186
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235131721200,
+          "duration_ms": 0.1306
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235131584100,
+          "duration_ms": 0.2693
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235178013100,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235182115000,
+          "duration_ms": 0.0635
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235182193800,
+          "duration_ms": 0.0278
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235182183900,
+          "duration_ms": 0.0398
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235182224500,
+          "duration_ms": 0.0369
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235182265100,
+          "duration_ms": 0.0229
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235182290900,
+          "duration_ms": 0.1683
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235182182000,
+          "duration_ms": 0.2788
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235225345400,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235225363400,
+          "duration_ms": 0.0612
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235225441000,
+          "duration_ms": 0.0318
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235225430300,
+          "duration_ms": 0.0435
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235225474500,
+          "duration_ms": 0.0362
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235225514900,
+          "duration_ms": 0.0209
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235225538400,
+          "duration_ms": 0.0987
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235225428100,
+          "duration_ms": 0.21
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235273234500,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235277331200,
+          "duration_ms": 0.0744
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235277429600,
+          "duration_ms": 0.0358
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235277413300,
+          "duration_ms": 0.0543
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235277468300,
+          "duration_ms": 0.0572
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235277529700,
+          "duration_ms": 0.0231
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235277556400,
+          "duration_ms": 0.1197
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235277410000,
+          "duration_ms": 0.2671
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235317932700,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235322031100,
+          "duration_ms": 0.1318
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235322181100,
+          "duration_ms": 0.0342
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235322169900,
+          "duration_ms": 0.0466
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235322217200,
+          "duration_ms": 0.0826
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235322302700,
+          "duration_ms": 0.0237
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235322330100,
+          "duration_ms": 0.1148
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235322167200,
+          "duration_ms": 0.2787
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235366416800,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235366467300,
+          "duration_ms": 0.1519
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235366637000,
+          "duration_ms": 0.0328
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235366624900,
+          "duration_ms": 0.046
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235366671600,
+          "duration_ms": 0.0813
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235366755500,
+          "duration_ms": 0.0218
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235366781000,
+          "duration_ms": 0.0971
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235366622500,
+          "duration_ms": 0.2578
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235413763200,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235417860500,
+          "duration_ms": 0.0607
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235417939300,
+          "duration_ms": 0.0321
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235417928200,
+          "duration_ms": 0.0442
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235417973300,
+          "duration_ms": 0.0367
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235418014200,
+          "duration_ms": 0.0205
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235418037600,
+          "duration_ms": 0.1166
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235417925700,
+          "duration_ms": 0.2295
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235461122900,
+          "duration_ms": 0.0016
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235461139100,
+          "duration_ms": 0.0483
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235461200600,
+          "duration_ms": 0.0262
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235461191700,
+          "duration_ms": 0.0364
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235461228900,
+          "duration_ms": 0.0353
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235461267400,
+          "duration_ms": 0.0201
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235461289800,
+          "duration_ms": 0.0801
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235461190100,
+          "duration_ms": 0.1806
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235508872100,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235513472600,
+          "duration_ms": 0.0471
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235513534900,
+          "duration_ms": 0.0292
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235513525500,
+          "duration_ms": 0.0409
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235513567000,
+          "duration_ms": 0.0308
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235513601200,
+          "duration_ms": 0.0234
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235513627700,
+          "duration_ms": 0.0913
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235513523400,
+          "duration_ms": 0.1967
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235552960100,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235557561200,
+          "duration_ms": 0.0458
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235557622100,
+          "duration_ms": 0.0282
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235557612500,
+          "duration_ms": 0.039
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235557652000,
+          "duration_ms": 0.0249
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235557680500,
+          "duration_ms": 0.0191
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235557702300,
+          "duration_ms": 0.0862
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235557610700,
+          "duration_ms": 0.1787
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235600023200,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235600039100,
+          "duration_ms": 0.0348
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 235600087900,
+          "duration_ms": 0.027
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235600078800,
+          "duration_ms": 0.0371
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235600116500,
+          "duration_ms": 0.0211
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235600141100,
+          "duration_ms": 0.0205
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235600164400,
+          "duration_ms": 0.0847
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235600076500,
+          "duration_ms": 0.1736
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235647332000,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235651433200,
+          "duration_ms": 0.032
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235651471300,
+          "duration_ms": 0.0031
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235651476400,
+          "duration_ms": 0.0199
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235651500200,
+          "duration_ms": 0.022
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235651525700,
+          "duration_ms": 0.0879
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235651469200,
+          "duration_ms": 0.1454
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 235693708600,
+          "duration_ms": 0.0019
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235693726400,
+          "duration_ms": 0.033
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 235693764600,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235693768300,
+          "duration_ms": 0.0191
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 235693792400,
+          "duration_ms": 0.0224
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235693841100,
+          "duration_ms": 0.0853
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 235693762900,
+          "duration_ms": 0.1646
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 235693929400,
+          "duration_ms": 0.0222
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 235693998800,
+          "duration_ms": 0.0508
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 235693997700,
+          "duration_ms": 0.0527
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 235694499700,
+          "duration_ms": 0.0018
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 235699539800,
+          "duration_ms": 0.3245
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234646863900,
+          "inject_end_ns": 234646977100,
+          "stage": "down"
+        },
+        {
+          "point": [
+            428,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234693256300,
+          "inject_end_ns": 234693328300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            512,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234754931600,
+          "inject_end_ns": 234754993400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            596,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234802260900,
+          "inject_end_ns": 234802316900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            681,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234850162600,
+          "inject_end_ns": 234850217700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            652,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234897545000,
+          "inject_end_ns": 234897597800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            624,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234944932500,
+          "inject_end_ns": 234944985700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            596,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 234992410300,
+          "inject_end_ns": 234992467200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            567,
+            305
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235039645400,
+          "inject_end_ns": 235039696500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            525,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235082957500,
+          "inject_end_ns": 235083010100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235130846900,
+          "inject_end_ns": 235130906300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            441,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235177467800,
+          "inject_end_ns": 235177532500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235224704900,
+          "inject_end_ns": 235224766700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235272419400,
+          "inject_end_ns": 235272488800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            568,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235317224800,
+          "inject_end_ns": 235317293000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            653,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235365716300,
+          "inject_end_ns": 235365779900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235413114500,
+          "inject_end_ns": 235413170100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            639,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235460498200,
+          "inject_end_ns": 235460552200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            540,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235508258200,
+          "inject_end_ns": 235508311800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            442,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235552266500,
+          "inject_end_ns": 235552324300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235599316900,
+          "inject_end_ns": 235599390300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235646690000,
+          "inject_end_ns": 235646743100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 235692890600,
+          "inject_end_ns": 235692985000,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "window",
+        "widow"
+      ],
+      "elapsed_ms": 1299.0735999999856
+    },
+    {
+      "id": "N07",
+      "word": "mañana",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "mañana ",
+      "actual": "mañana ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 7,
+        "update": 83,
+        "up": 7,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 97,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 4.1677,
+          "handler_ms": 0.6974
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.8059,
+          "handler_ms": 0.3618
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0146,
+          "handler_ms": 0.3427
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.3385,
+          "handler_ms": 0.3681
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0152,
+          "handler_ms": 0.2707
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.351,
+          "handler_ms": 0.3185
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0177,
+          "handler_ms": 0.3214
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1516,
+          "handler_ms": 0.3561
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.5999,
+          "handler_ms": 0.3707
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0156,
+          "handler_ms": 0.3506
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.3425,
+          "handler_ms": 0.3546
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0158,
+          "handler_ms": 0.3327
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0156,
+          "handler_ms": 0.29
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0948,
+          "handler_ms": 0.3179
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0155,
+          "handler_ms": 0.4319
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.3325,
+          "handler_ms": 0.2993
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0134,
+          "handler_ms": 0.3198
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1048,
+          "handler_ms": 0.317
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0961,
+          "handler_ms": 0.3621
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.014,
+          "handler_ms": 0.2424
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0975,
+          "handler_ms": 0.2373
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0202,
+          "handler_ms": 0.1953
+        },
+        {
+          "kind": "up",
+          "queue_ms": 4.1388,
+          "handler_ms": 9.8449
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236099503000,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236099564300,
+          "duration_ms": 0.0011
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236103674000,
+          "duration_ms": 0.1067
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 236104082800,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 236103786700,
+          "duration_ms": 0.2995
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 236104087400,
+          "duration_ms": 0.1416
+        },
+        {
+          "stage": "prepare_gesture_geometry",
+          "start_ns": 236104230300,
+          "duration_ms": 0.0146
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236104247600,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 236104259200,
+          "duration_ms": 0.0921
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 236104256200,
+          "duration_ms": 0.0964
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236104354000,
+          "duration_ms": 0.0142
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236104371400,
+          "duration_ms": 0.0612
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236104445600,
+          "duration_ms": 0.0592
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236104436400,
+          "duration_ms": 0.07
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236104507400,
+          "duration_ms": 0.1496
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236104659600,
+          "duration_ms": 0.0175
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236104680100,
+          "duration_ms": 0.0508
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236104435200,
+          "duration_ms": 0.2967
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236145923400,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236145941300,
+          "duration_ms": 0.13
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236146089000,
+          "duration_ms": 0.0323
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236146077200,
+          "duration_ms": 0.0453
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236146123100,
+          "duration_ms": 0.072
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236146197800,
+          "duration_ms": 0.0223
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236146223100,
+          "duration_ms": 0.057
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236146074700,
+          "duration_ms": 0.2066
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236193681300,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236198023300,
+          "duration_ms": 0.1118
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236198152600,
+          "duration_ms": 0.0349
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236198141200,
+          "duration_ms": 0.0473
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236198189200,
+          "duration_ms": 0.0658
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236198257700,
+          "duration_ms": 0.0221
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236198282700,
+          "duration_ms": 0.1046
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236198139000,
+          "duration_ms": 0.2495
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236240521000,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236240539600,
+          "duration_ms": 0.0558
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236240612500,
+          "duration_ms": 0.0328
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236240600500,
+          "duration_ms": 0.0458
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236240646900,
+          "duration_ms": 0.0294
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236240680900,
+          "duration_ms": 0.0221
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236240705800,
+          "duration_ms": 0.1006
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236240598500,
+          "duration_ms": 0.2091
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236288163800,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236292518700,
+          "duration_ms": 0.0687
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236292606100,
+          "duration_ms": 0.0363
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236292594300,
+          "duration_ms": 0.0493
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236292644100,
+          "duration_ms": 0.0377
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236292686400,
+          "duration_ms": 0.0241
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236292713900,
+          "duration_ms": 0.1193
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236292592100,
+          "duration_ms": 0.2421
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236337483000,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236337504300,
+          "duration_ms": 0.0779
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236337599200,
+          "duration_ms": 0.0369
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236337587700,
+          "duration_ms": 0.0497
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236337638000,
+          "duration_ms": 0.0444
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236337686900,
+          "duration_ms": 0.0234
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236337713700,
+          "duration_ms": 0.1079
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236337585600,
+          "duration_ms": 0.2371
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236384261600,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236388417200,
+          "duration_ms": 0.0855
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236388522200,
+          "duration_ms": 0.0396
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236388509600,
+          "duration_ms": 0.0533
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236388563700,
+          "duration_ms": 0.0492
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236388617800,
+          "duration_ms": 0.0262
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236388647400,
+          "duration_ms": 0.1196
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236388506700,
+          "duration_ms": 0.2631
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236427454800,
+          "duration_ms": 0.003
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236432058700,
+          "duration_ms": 0.0969
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236432175500,
+          "duration_ms": 0.0371
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236432163100,
+          "duration_ms": 0.0506
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236432214400,
+          "duration_ms": 0.0569
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236432277100,
+          "duration_ms": 0.0257
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236432306500,
+          "duration_ms": 0.1189
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236432160400,
+          "duration_ms": 0.2659
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236474553900,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236474572800,
+          "duration_ms": 0.0822
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236474672000,
+          "duration_ms": 0.0359
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236474660300,
+          "duration_ms": 0.0493
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236474710300,
+          "duration_ms": 0.0506
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236474765400,
+          "duration_ms": 0.0227
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236474791400,
+          "duration_ms": 0.1282
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236474658300,
+          "duration_ms": 0.2623
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236522847700,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236527193800,
+          "duration_ms": 0.0891
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236527303200,
+          "duration_ms": 0.0374
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236527290400,
+          "duration_ms": 0.0511
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236527342300,
+          "duration_ms": 0.0436
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236527390500,
+          "duration_ms": 0.0234
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236527417300,
+          "duration_ms": 0.1271
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236527287600,
+          "duration_ms": 0.2577
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236570747600,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236570766800,
+          "duration_ms": 0.0668
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236570851100,
+          "duration_ms": 0.0337
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236570839400,
+          "duration_ms": 0.0472
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236570887300,
+          "duration_ms": 0.0601
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236570951900,
+          "duration_ms": 0.0236
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236570978800,
+          "duration_ms": 0.117
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236570837200,
+          "duration_ms": 0.2596
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236614940700,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236614959200,
+          "duration_ms": 0.0535
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236615052300,
+          "duration_ms": 0.0326
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236615042500,
+          "duration_ms": 0.0435
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236615086600,
+          "duration_ms": 0.0298
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236615120100,
+          "duration_ms": 0.0216
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236615145300,
+          "duration_ms": 0.1005
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236615040300,
+          "duration_ms": 0.2065
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236662338400,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236666436900,
+          "duration_ms": 0.063
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236666518200,
+          "duration_ms": 0.0372
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236666506300,
+          "duration_ms": 0.0518
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236666558700,
+          "duration_ms": 0.0318
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236666595400,
+          "duration_ms": 0.024
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236666622900,
+          "duration_ms": 0.1278
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236666503700,
+          "duration_ms": 0.248
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236710239800,
+          "duration_ms": 0.003
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236710258700,
+          "duration_ms": 0.1436
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236710419300,
+          "duration_ms": 0.0353
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236710408600,
+          "duration_ms": 0.0469
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236710456100,
+          "duration_ms": 0.071
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236710529600,
+          "duration_ms": 0.0221
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236710554600,
+          "duration_ms": 0.132
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236710406100,
+          "duration_ms": 0.2817
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236758060900,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236762396300,
+          "duration_ms": 0.0781
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236762489900,
+          "duration_ms": 0.0264
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236762479800,
+          "duration_ms": 0.0375
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236762517900,
+          "duration_ms": 0.0559
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236762577800,
+          "duration_ms": 0.0202
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236762601400,
+          "duration_ms": 0.0893
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236762477600,
+          "duration_ms": 0.2155
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236805619900,
+          "duration_ms": 0.0017
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236805635300,
+          "duration_ms": 0.0849
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236805733700,
+          "duration_ms": 0.0511
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236805724900,
+          "duration_ms": 0.0609
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236805786500,
+          "duration_ms": 0.0591
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236805848600,
+          "duration_ms": 0.0205
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236805871900,
+          "duration_ms": 0.0804
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236805723100,
+          "duration_ms": 0.2303
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236852800000,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236856907700,
+          "duration_ms": 0.0861
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236857009100,
+          "duration_ms": 0.0295
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236856999200,
+          "duration_ms": 0.0406
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236857040400,
+          "duration_ms": 0.0567
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236857100800,
+          "duration_ms": 0.0215
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236857125500,
+          "duration_ms": 0.0962
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236856997200,
+          "duration_ms": 0.2256
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236896628300,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236900727500,
+          "duration_ms": 0.1318
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236900875600,
+          "duration_ms": 0.0284
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236900865300,
+          "duration_ms": 0.0414
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236900907400,
+          "duration_ms": 0.071
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236900980100,
+          "duration_ms": 0.0215
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236901004800,
+          "duration_ms": 0.0814
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236900863500,
+          "duration_ms": 0.2236
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236943809200,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236943825900,
+          "duration_ms": 0.0536
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236943893400,
+          "duration_ms": 0.0265
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236943884300,
+          "duration_ms": 0.0368
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236943921600,
+          "duration_ms": 0.0334
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236943958400,
+          "duration_ms": 0.0208
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236943982000,
+          "duration_ms": 0.0834
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236943882500,
+          "duration_ms": 0.1838
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 236990477800,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236994578600,
+          "duration_ms": 0.0463
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 236994638600,
+          "duration_ms": 0.0293
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 236994629800,
+          "duration_ms": 0.0392
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 236994669700,
+          "duration_ms": 0.0294
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 236994703000,
+          "duration_ms": 0.0216
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 236994727300,
+          "duration_ms": 0.0852
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 236994628300,
+          "duration_ms": 0.1852
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237037780200,
+          "duration_ms": 0.004
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237037804200,
+          "duration_ms": 0.0458
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237037854400,
+          "duration_ms": 0.003
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237037859000,
+          "duration_ms": 0.0288
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237037890500,
+          "duration_ms": 0.0208
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237037914800,
+          "duration_ms": 0.082
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237037852700,
+          "duration_ms": 0.145
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237084914600,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237089056000,
+          "duration_ms": 0.0478
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237089109300,
+          "duration_ms": 0.0033
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237089113400,
+          "duration_ms": 0.0279
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237089145200,
+          "duration_ms": 0.0206
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237089169500,
+          "duration_ms": 0.1078
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237089107300,
+          "duration_ms": 0.1711
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237089280500,
+          "duration_ms": 0.0318
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237089360200,
+          "duration_ms": 0.0509
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 237089358800,
+          "duration_ms": 0.0533
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 237093464900,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 237098504800,
+          "duration_ms": 0.389
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            624,
+            305
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236051730500,
+          "inject_end_ns": 236051841700,
+          "stage": "down"
+        },
+        {
+          "point": [
+            540,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236098724700,
+          "inject_end_ns": 236098788400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            456,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236145337000,
+          "inject_end_ns": 236145398300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            371,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236193078800,
+          "inject_end_ns": 236193150400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236239882000,
+          "inject_end_ns": 236239951200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            414,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236287464300,
+          "inject_end_ns": 236287541400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            541,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236336798300,
+          "inject_end_ns": 236336860300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            668,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236383538100,
+          "inject_end_ns": 236383610200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236426746500,
+          "inject_end_ns": 236426819000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            668,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236473834200,
+          "inject_end_ns": 236473905800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            541,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236522125000,
+          "inject_end_ns": 236522200100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            414,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236570024700,
+          "inject_end_ns": 236570092800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236614251700,
+          "inject_end_ns": 236614315500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            357,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236661514100,
+          "inject_end_ns": 236661584200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            427,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236709504600,
+          "inject_end_ns": 236709573400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            497,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236757422700,
+          "inject_end_ns": 236757476200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            567,
+            305
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236805017000,
+          "inject_end_ns": 236805069000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            497,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236852198500,
+          "inject_end_ns": 236852251200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            427,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236895906300,
+          "inject_end_ns": 236895954500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            357,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236943202700,
+          "inject_end_ns": 236943257000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 236989869300,
+          "inject_end_ns": 236989948300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237037168200,
+          "inject_end_ns": 237037217800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237084092000,
+          "inject_end_ns": 237084186500,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "mañana",
+        "marihuana"
+      ],
+      "elapsed_ms": 1282.9522999999767
+    },
+    {
+      "id": "N08",
+      "word": "hello",
+      "kind": "cancel",
+      "status": "completed",
+      "expected": "",
+      "actual": "",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 8,
+        "update": 96,
+        "up": 7,
+        "cancel": 1,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 112,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 8.2174,
+          "handler_ms": 0.6767
+        },
+        {
+          "kind": "update",
+          "queue_ms": 8.8336,
+          "handler_ms": 0.2406
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0863,
+          "handler_ms": 0.324
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0158,
+          "handler_ms": 0.2591
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0968,
+          "handler_ms": 0.2291
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0156,
+          "handler_ms": 0.225
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0927,
+          "handler_ms": 0.3695
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0142,
+          "handler_ms": 0.3514
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0138,
+          "handler_ms": 0.2926
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.594,
+          "handler_ms": 0.2997
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.014,
+          "handler_ms": 0.3581
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.015,
+          "handler_ms": 0.238
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0982,
+          "handler_ms": 0.2435
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0136,
+          "handler_ms": 0.2112
+        },
+        {
+          "kind": "cancel",
+          "queue_ms": 4.6329,
+          "handler_ms": 0.0738
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237492482900,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237492545300,
+          "duration_ms": 0.0008
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237500703800,
+          "duration_ms": 0.073
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 237501050500,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 237500783700,
+          "duration_ms": 0.27
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 237501054900,
+          "duration_ms": 0.1782
+        },
+        {
+          "stage": "prepare_gesture_geometry",
+          "start_ns": 237501234900,
+          "duration_ms": 0.0149
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237501252700,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 237501264300,
+          "duration_ms": 0.0975
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 237501260800,
+          "duration_ms": 0.102
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237501364000,
+          "duration_ms": 0.0128
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237501380100,
+          "duration_ms": 0.0455
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 237501438000,
+          "duration_ms": 0.0659
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237501429300,
+          "duration_ms": 0.0759
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237501505900,
+          "duration_ms": 0.0444
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237501552600,
+          "duration_ms": 0.0164
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237501571900,
+          "duration_ms": 0.0465
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237501428300,
+          "duration_ms": 0.191
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237537412300,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237541501600,
+          "duration_ms": 0.1057
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 237541623800,
+          "duration_ms": 0.0295
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237541613000,
+          "duration_ms": 0.0415
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237541655100,
+          "duration_ms": 0.0756
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237541733200,
+          "duration_ms": 0.0233
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237541759500,
+          "duration_ms": 0.0622
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237541610900,
+          "duration_ms": 0.2121
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237585300900,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237585319700,
+          "duration_ms": 0.0468
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 237585383100,
+          "duration_ms": 0.0343
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237585371900,
+          "duration_ms": 0.0466
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237585419200,
+          "duration_ms": 0.0251
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237585448600,
+          "duration_ms": 0.0215
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237585473400,
+          "duration_ms": 0.1019
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237585369900,
+          "duration_ms": 0.2065
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237632222800,
+          "duration_ms": 0.0019
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237636322500,
+          "duration_ms": 0.0401
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 237636378800,
+          "duration_ms": 0.0306
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237636368100,
+          "duration_ms": 0.0423
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237636411000,
+          "duration_ms": 0.0228
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237636437000,
+          "duration_ms": 0.0215
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237636461500,
+          "duration_ms": 0.0864
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237636366400,
+          "duration_ms": 0.1825
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237678983000,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237679001200,
+          "duration_ms": 0.043
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 237679058700,
+          "duration_ms": 0.0289
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237679049000,
+          "duration_ms": 0.0396
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237679089100,
+          "duration_ms": 0.0277
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237679119800,
+          "duration_ms": 0.0191
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237679141700,
+          "duration_ms": 0.0815
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237679047000,
+          "duration_ms": 0.1773
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237726695500,
+          "duration_ms": 0.0018
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237730791300,
+          "duration_ms": 0.1253
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 237730932000,
+          "duration_ms": 0.0301
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237730922600,
+          "duration_ms": 0.0408
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237730964000,
+          "duration_ms": 0.0797
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237731045900,
+          "duration_ms": 0.0222
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237731071000,
+          "duration_ms": 0.0862
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237730920400,
+          "duration_ms": 0.2377
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237774043700,
+          "duration_ms": 0.002
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237774060400,
+          "duration_ms": 0.115
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 237774190100,
+          "duration_ms": 0.0267
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237774180400,
+          "duration_ms": 0.0375
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237774218600,
+          "duration_ms": 0.0839
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237774304700,
+          "duration_ms": 0.0209
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237774328600,
+          "duration_ms": 0.0799
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237774178000,
+          "duration_ms": 0.232
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237817934300,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237817950800,
+          "duration_ms": 0.0773
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 237818042900,
+          "duration_ms": 0.0295
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237818032800,
+          "duration_ms": 0.0407
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237818074200,
+          "duration_ms": 0.0528
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237818130800,
+          "duration_ms": 0.0192
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237818152700,
+          "duration_ms": 0.0872
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237818030700,
+          "duration_ms": 0.2103
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237865444400,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237870041800,
+          "duration_ms": 0.0795
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 237870137000,
+          "duration_ms": 0.0287
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237870126800,
+          "duration_ms": 0.0411
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237870168600,
+          "duration_ms": 0.0528
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237870224600,
+          "duration_ms": 0.0219
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237870249700,
+          "duration_ms": 0.0888
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237870124900,
+          "duration_ms": 0.2145
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237913140200,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237913157200,
+          "duration_ms": 0.1245
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 237913295300,
+          "duration_ms": 0.0265
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237913285700,
+          "duration_ms": 0.0372
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237913323500,
+          "duration_ms": 0.0889
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237913414300,
+          "duration_ms": 0.0199
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237913436600,
+          "duration_ms": 0.0755
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237913284100,
+          "duration_ms": 0.229
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 237958484300,
+          "duration_ms": 0.002
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237958501800,
+          "duration_ms": 0.0521
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 237958567300,
+          "duration_ms": 0.0256
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 237958558300,
+          "duration_ms": 0.0364
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 237958595500,
+          "duration_ms": 0.0364
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 237958635500,
+          "duration_ms": 0.0199
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 237958657800,
+          "duration_ms": 0.0789
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 237958556600,
+          "duration_ms": 0.1811
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 238006332700,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 238010433900,
+          "duration_ms": 0.0525
+        },
+        {
+          "stage": "motion_canvas_line",
+          "start_ns": 238010500700,
+          "duration_ms": 0.0272
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 238010491000,
+          "duration_ms": 0.0381
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 238010529800,
+          "duration_ms": 0.0371
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 238010570100,
+          "duration_ms": 0.0194
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 238010591800,
+          "duration_ms": 0.0824
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 238010489200,
+          "duration_ms": 0.186
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 238053096200,
+          "duration_ms": 0.0016
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 238053112000,
+          "duration_ms": 0.0554
+        },
+        {
+          "stage": "add_gesture_point",
+          "start_ns": 238053172700,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "motion_hit_test",
+          "start_ns": 238053177400,
+          "duration_ms": 0.0351
+        },
+        {
+          "stage": "arm_gesture_timeout",
+          "start_ns": 238053215200,
+          "duration_ms": 0.0212
+        },
+        {
+          "stage": "motion_label_configure",
+          "start_ns": 238053239800,
+          "duration_ms": 0.0804
+        },
+        {
+          "stage": "pointer_move",
+          "start_ns": 238053170600,
+          "duration_ms": 0.1506
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 238100274500,
+          "duration_ms": 0.0021
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            567,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237444150900,
+          "inject_end_ns": 237444264500,
+          "stage": "down"
+        },
+        {
+          "point": [
+            525,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237491671300,
+          "inject_end_ns": 237491727500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237536865500,
+          "inject_end_ns": 237536922000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            441,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237584595900,
+          "inject_end_ns": 237584662000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237631662600,
+          "inject_end_ns": 237631723900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237678447300,
+          "inject_end_ns": 237678518100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            568,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237726148800,
+          "inject_end_ns": 237726205000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            653,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237773496200,
+          "inject_end_ns": 237773550800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237817356500,
+          "inject_end_ns": 237817416000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237864829800,
+          "inject_end_ns": 237864887900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237912585800,
+          "inject_end_ns": 237912640400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 237957924300,
+          "inject_end_ns": 237957977900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 238005789000,
+          "inject_end_ns": 238005845000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 238052518100,
+          "inject_end_ns": 238052573100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x48000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 238099458500,
+          "inject_end_ns": 238099551100,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [],
+      "elapsed_ms": 905.0076999999987
+    }
+  ]
+}

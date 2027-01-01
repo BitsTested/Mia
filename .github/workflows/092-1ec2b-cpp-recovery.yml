@@ -1,0 +1,57 @@
+name: MIA 1E-C.2B recover only failed quantized backend
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec2b-cpp-recovery.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cpp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore same corpus without repeating completed arms
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2 cmake ninja-build
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5 requests psutil
+          mkdir -p evidence-1ec2b-cpp
+          gh api repos/BitsTested/Mia/actions/artifacts/16405178378/zip > "$RUNNER_TEMP/old.zip"
+          echo "e70ee6380ac971d495b1c3b0100667e7e6796537a654626b65ea6bc68b71c9c2  $RUNNER_TEMP/old.zip" | sha256sum -c -
+          python - <<'PY'
+          import zipfile,os,hashlib
+          from pathlib import Path
+          with zipfile.ZipFile(Path(os.environ["RUNNER_TEMP"])/"old.zip") as z:
+              assert z.testzip() is None
+              root=Path("evidence-1ec2b-cpp")
+              for name in z.namelist():
+                  if name.startswith("corpus/") and ".." not in Path(name).parts:
+                      p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(z.read(name))
+              assert hashlib.sha256((root/"corpus/corpus.json").read_bytes()).hexdigest()=="b6eb95e1da3a41475c6b08c30f4e3e3516f235f3fd9191cdfcbc74a1c2a46e03"
+          PY
+      - name: Build exact source and verify Q5_1 weights
+        run: |
+          git clone --depth 1 --branch v1.8.3 https://github.com/ggml-org/whisper.cpp.git "$RUNNER_TEMP/whisper"
+          test "$(git -C "$RUNNER_TEMP/whisper" rev-parse HEAD)" = 2eeeba56e9edd762b4b38467bab96c2517163158
+          grep -E 'bool no_context +=' "$RUNNER_TEMP/whisper/examples/server/server.cpp"
+          cmake -S "$RUNNER_TEMP/whisper" -B "$RUNNER_TEMP/wbuild" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=OFF -DWHISPER_BUILD_TESTS=OFF
+          cmake --build "$RUNNER_TEMP/wbuild" --target whisper-server -j 4
+          curl --fail --location --retry 2 --max-time 600 https://huggingface.co/ggerganov/whisper.cpp/resolve/0b364b566045a405be7225ee1e415a073e04da77/ggml-small-q5_1.bin -o "$RUNNER_TEMP/small-q5.bin"
+          echo "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb  $RUNNER_TEMP/small-q5.bin" | sha256sum -c -
+      - name: Corrected resident CPU Q5_1 execution
+        run: python qa/1ec2b_cpp/compare.py run --corpus evidence-1ec2b-cpp/corpus --out evidence-1ec2b-cpp/cppq5cpu --arm cppq5cpu --exe "$RUNNER_TEMP/wbuild/bin/whisper-server" --weights "$RUNNER_TEMP/small-q5.bin"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec2b-cpp-recovered
+          path: evidence-1ec2b-cpp/
+          if-no-files-found: warn

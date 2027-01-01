@@ -1,0 +1,20 @@
+import json,hashlib,os,urllib.request as u
+from pathlib import Path
+D=Path(os.environ['TMPDIR'])
+manifest=json.loads((D/'tiny.json').read_text())
+rev=manifest['sha']
+assert rev=='d90ca5fe260221311c53c58e660288d3deb8d356'
+out=D/'tiny'
+out.mkdir(exist_ok=True)
+for row in manifest['siblings']:
+ name=row['rfilename']
+ if name not in ['config.json','model.bin','tokenizer.json','vocabulary.txt']:continue
+ url=f'https://huggingface.co/Systran/faster-whisper-tiny/resolve/{rev}/{name}'
+ data=u.urlopen(url,timeout=25).read(row['size']+1)
+ assert len(data)==row['size']
+ if 'lfs' in row:
+    assert hashlib.sha256(data).hexdigest()==row['lfs']['sha256']
+ else:
+    assert hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()==row['blobId']
+ (out/name).write_bytes(data)
+ print(name,'verified',flush=True)

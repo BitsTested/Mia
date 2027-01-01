@@ -1,0 +1,934 @@
+{
+  "run": 48985038089,
+  "english": {
+    "job": 150666430732,
+    "records": [
+      {
+        "arm": "prefix",
+        "language": "en",
+        "phase": "direct",
+        "answer": "You told me your name is Synthetic Linden.",
+        "answer_calls": 0,
+        "wall_ms": 1.4161290000060944,
+        "passed": true
+      },
+      {
+        "arm": "prefix",
+        "language": "en",
+        "phase": "cold",
+        "prompt": "Why does a wet towel cool as water evaporates?",
+        "answer": "A wet towel cools because when water evaporates from its surface, it absorbs heat energy from the surrounding environment—specifically, from the towel and the air touching it. This process, called evaporation, requires energy (latent heat), which is drawn from the towel’s temperature, lowering its overall temperature. The greater the surface area and the drier the air, the faster evaporation occurs and the more cooling happens.",
+        "wall_ms": 82833.64215300001,
+        "answer_calls": 1,
+        "before_resident": false,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 82.826,
+          "request_build_ms": 4.426,
+          "request_to_response_complete_ms": 82821.716,
+          "response_validation_ms": 0.02,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000001,
+          "same_static_prefix_as_previous_answer": false,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 256,
+          "done_reason": "stop",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "refined_prefix_applied": false,
+          "reasoning_guard_applied": false,
+          "context_bytes": 2205,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 3061,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 5862,
+          "http_first_text_seconds": 68.561,
+          "http_last_visible_text_seconds": 82.664,
+          "eval_count": 86,
+          "eval_duration": 14216825778,
+          "prompt_eval_count": 1051,
+          "prompt_eval_duration": 67120009586,
+          "load_duration": 1388060225,
+          "total_duration": 82816332913,
+          "eval_tokens_per_second": 6.05,
+          "prompt_eval_tokens_per_second": 15.66
+        },
+        "context": {
+          "recent_session_turns": 0,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 2942,
+          "retrieval_ms": 0.808,
+          "context_ms": 2.88
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 14:26:19"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1051,
+              "used": 0,
+              "remaining": 1051
+            }
+          ],
+          "lines": [
+            "2026-12-12T14:24:58.524217391Z time=2026-12-12T14:24:58.524Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=0 prompt=1051 used=0 remaining=1051"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "arm": "prefix",
+        "language": "en",
+        "phase": "warm_distinct",
+        "prompt": "For a fixed load on a lever, what happens to required effort when the effort arm doubles but the load arm stays unchanged? Explain the tradeoff.",
+        "answer": "When the effort arm doubles and the load arm stays unchanged, the required effort is halved.  \n\nThis is because levers work based on the principle of moments: *effort × effort arm = load × load arm*. If the load and the load arm remain constant, doubling the effort arm means the effort needed is reduced by half to maintain balance.  \n\nThe tradeoff is that while less effort is required, the effort must be applied farther from the fulcrum—increasing the distance over which force is applied. This means more movement of the effort end is needed to achieve the same output, which may be less efficient in practical applications where motion or space is limited.  \n\n(No subjective consciousness, no independent action—this is a mechanical explanation based on physics principles.)",
+        "wall_ms": 51853.103876999994,
+        "answer_calls": 1,
+        "before_resident": true,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 51.851,
+          "request_build_ms": 0.725,
+          "request_to_response_complete_ms": 51850.012,
+          "response_validation_ms": 0.024,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000002,
+          "same_static_prefix_as_previous_answer": true,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 512,
+          "done_reason": "stop",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "refined_prefix_applied": false,
+          "reasoning_guard_applied": false,
+          "context_bytes": 2743,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 3061,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 6518,
+          "http_first_text_seconds": 24.701,
+          "http_last_visible_text_seconds": 51.68,
+          "eval_count": 157,
+          "eval_duration": 27046614567,
+          "prompt_eval_count": 1181,
+          "prompt_eval_duration": 24604541295,
+          "load_duration": 84672132,
+          "total_duration": 51843813809,
+          "eval_tokens_per_second": 5.8,
+          "prompt_eval_tokens_per_second": 48
+        },
+        "context": {
+          "recent_session_turns": 1,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 3459,
+          "retrieval_ms": 0.514,
+          "context_ms": 0.966
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 14:27:11"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 1136,
+              "prompt": 1181,
+              "used": 871,
+              "remaining": 310
+            }
+          ],
+          "lines": [
+            "2026-12-12T14:26:20.064268637Z time=2026-12-12T14:26:20.063Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=1136 prompt=1181 used=871 remaining=310"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "arm": "refined",
+        "language": "en",
+        "phase": "direct",
+        "answer": "You told me your name is Synthetic Linden.",
+        "answer_calls": 0,
+        "wall_ms": 0.6179149999923084,
+        "passed": true
+      },
+      {
+        "arm": "refined",
+        "language": "en",
+        "phase": "cold",
+        "prompt": "Why does a wet towel cool as water evaporates?",
+        "answer": "{\n  \"context\": {\n    \"question_subject\": \"Why does a wet towel cool as water evaporates?\",\n    \"glosses\": {\n      \"wet_towel\": \"a fabric surface with liquid water on it\",\n      \"cool\": \"a decrease in temperature\",\n      \"evaporates\": \"water changes from liquid to vapor phase at the surface\"\n    },\n    \"verified_rule\": \"Evaporation is an endothermic process: it absorbs heat from the surrounding environment to convert liquid water into water vapor.\",\n    \"assumptions\": [\n      \"The towel is in a room with ambient air and is not insulated.\",\n      \"Evaporation occurs at the surface of the water on the towel.\",\n      \"The surrounding air is not saturated with moisture (i.e., evaporation can proceed).\"\n    ],\n    \"what_changes\": [\n      \"The temperature of the towel decreases due to heat transfer to the evaporation process.\"\n    ],\n    \"what_is_held_constant\": [\n      \"The physical process of evaporation is endothermic.\",\n      \"The water on the towel is in direct contact with air.\",\n      \"The towel's material does not change during the process.\"\n    ]\n  },\n  \"answer\": \"A wet towel co",
+        "wall_ms": 108139.779952,
+        "answer_calls": 1,
+        "before_resident": false,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 108.137,
+          "request_build_ms": 0.395,
+          "request_to_response_complete_ms": 108137.078,
+          "response_validation_ms": 0.018,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000001,
+          "same_static_prefix_as_previous_answer": false,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 256,
+          "done_reason": "length",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "refined_prefix_applied": true,
+          "reasoning_guard_applied": false,
+          "context_bytes": 2205,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 2737,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 5535,
+          "http_first_text_seconds": 65.043,
+          "http_last_visible_text_seconds": 108.137,
+          "eval_count": 256,
+          "eval_duration": 42944414446,
+          "prompt_eval_count": 999,
+          "prompt_eval_duration": 63604230826,
+          "load_duration": 1388480426,
+          "total_duration": 108132482824,
+          "eval_tokens_per_second": 5.96,
+          "prompt_eval_tokens_per_second": 15.71
+        },
+        "context": {
+          "recent_session_turns": 0,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 2942,
+          "retrieval_ms": 0.163,
+          "context_ms": 0.504
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 14:29:00"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 0,
+              "prompt": 999,
+              "used": 0,
+              "remaining": 999
+            }
+          ],
+          "lines": [
+            "2026-12-12T14:27:13.557688927Z time=2026-12-12T14:27:13.557Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=0 prompt=999 used=0 remaining=999"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "arm": "refined",
+        "language": "en",
+        "phase": "warm_distinct",
+        "prompt": "For a fixed load on a lever, what happens to required effort when the effort arm doubles but the load arm stays unchanged? Explain the tradeoff.",
+        "answer": "ols{\n  \"context\": {\n    \"question_subject\": \"For a fixed load on a lever, what happens to required effort when the effort arm doubles but the load arm stays unchanged? Explain the tradeoff.\",\n    \"glosses\": {\n      \"fixed_load\": \"the weight or force on the load side of the lever remains constant\",\n      \"effort_arm\": \"the distance from the fulcrum to the point where effort is applied\",\n      \"load_arm\": \"the distance from the fulcrum to the point where the load is applied\",\n      \"required_effort\": \"the amount of force needed to balance the lever\"\n    },\n    \"verified_rule\": \"In a lever system, the mechanical advantage is the ratio of the effort arm to the load arm. When the load is fixed, doubling the effort arm while keeping the load arm unchanged results in a doubling of the mechanical advantage. This means the required effort is halved.\",\n    \"assumptions\": [\n      \"The lever is in static equilibrium (no acceleration).\",\n      \"The fulcrum is fixed and does not move.\",\n      \"There is no friction or energy loss in the system.\",\n      \"The load is applied perpendicularly to the lever arm.\",\n      \"The effort is applied perpendicularly to the effort arm.\"\n    ],\n    \"what_changes\": [\n      \"The required effort is reduced by half.\",\n      \"The mechanical advantage doubles.\",\n      \"The lever becomes more efficient in transferring force from effort to load.\"\n    ],\n    \"what_is_held_constant\": [\n      \"The magnitude of the load (fixed load).\",\n      \"The length of the load arm (unchanged).\",\n      \"The angle of application of effort and load (perpendicular).\",\n      \"The system remains in balance (no net torque).\"\n    ],\n    \"tradeoff\": \"The tradeoff is increased physical space or length of the effort arm. While the required effort is halved (a benefit), the effort arm must be twice as long, which may require more room or a longer lever structure. This increases the overall size of the mechanical system, potentially making it less practical for compact applications. However, in terms of force, the tradeoff is favorable: less effort is needed to lift a fixed load.\"\n  },\n  \"answer\": \"When the effort arm doubles while the load arm stays unchanged, the required effort is halved. This occurs because the mechanical advantage of the lever increases proportionally with the effort arm. Since torque is",
+        "wall_ms": 139040.45662700004,
+        "answer_calls": 1,
+        "before_resident": true,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 139.037,
+          "request_build_ms": 0.747,
+          "request_to_response_complete_ms": 139035.799,
+          "response_validation_ms": 0.018,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000001,
+          "same_static_prefix_as_previous_answer": true,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 512,
+          "done_reason": "length",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "refined_prefix_applied": true,
+          "reasoning_guard_applied": false,
+          "context_bytes": 3475,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 2737,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 7034,
+          "http_first_text_seconds": 0.249,
+          "http_last_visible_text_seconds": 139.036,
+          "eval_count": 512,
+          "eval_duration": 98789471198,
+          "prompt_eval_count": 1341,
+          "prompt_eval_duration": 39769170888,
+          "load_duration": 177775850,
+          "total_duration": 139017284775,
+          "eval_tokens_per_second": 5.18,
+          "prompt_eval_tokens_per_second": 33.72
+        },
+        "context": {
+          "recent_session_turns": 1,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 4191,
+          "retrieval_ms": 0.181,
+          "context_ms": 0.673
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 14:31:19"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 1254,
+              "prompt": 1341,
+              "used": 860,
+              "remaining": 481
+            }
+          ],
+          "lines": [
+            "2026-12-12T14:29:00.544299911Z time=2026-12-12T14:29:00.543Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=1254 prompt=1341 used=860 remaining=481"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "summary": [
+          {
+            "arm": "prefix",
+            "phase": "cold",
+            "wall_ms": 82833.64215300001,
+            "prefill_ms": 67120.009586,
+            "generation_ms": 14216.825778,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1051,
+              "used": 0,
+              "remaining": 1051
+            }
+          },
+          {
+            "arm": "prefix",
+            "phase": "warm_distinct",
+            "wall_ms": 51853.103876999994,
+            "prefill_ms": 24604.541295,
+            "generation_ms": 27046.614567,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 1136,
+              "prompt": 1181,
+              "used": 871,
+              "remaining": 310
+            }
+          },
+          {
+            "arm": "refined",
+            "phase": "cold",
+            "wall_ms": 108139.779952,
+            "prefill_ms": 63604.230826,
+            "generation_ms": 42944.414446,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 0,
+              "prompt": 999,
+              "used": 0,
+              "remaining": 999
+            }
+          },
+          {
+            "arm": "refined",
+            "phase": "warm_distinct",
+            "wall_ms": 139040.45662700004,
+            "prefill_ms": 39769.170888,
+            "generation_ms": 98789.471198,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 1254,
+              "prompt": 1341,
+              "used": 860,
+              "remaining": 481
+            }
+          }
+        ]
+      }
+    ],
+    "artifact": {
+      "id": 16621377648,
+      "bytes": 17006,
+      "sha256": "830a2d581be0d573c887f94af09f4cec87153dfd79765276f8dc09305fe767e1"
+    }
+  },
+  "spanish": {
+    "job": 150666430999,
+    "records": [
+      {
+        "arm": "refined",
+        "language": "es",
+        "phase": "direct",
+        "answer": "Me dijiste que tu nombre es Synthetic Linden.",
+        "answer_calls": 0,
+        "wall_ms": 2.8687380000036455,
+        "passed": true
+      },
+      {
+        "arm": "refined",
+        "language": "es",
+        "phase": "cold",
+        "prompt": "¿Por qué baja la presión de un gas al enfriarlo en un recipiente rígido cerrado?",
+        "answer": "{\n  \"context\": {\n    \"language\": \"es\",\n    \"question_subject\": \"¿Por qué baja la presión de un gas al enfriarlo en un recipiente rígido cerrado?\",\n    \"glosses\": {\n      \"presión\": \"presión de un gas\",\n      \"enfriarlo\": \"disminuir la temperatura del gas\",\n      \"recipiente rígido\": \"contenedor con volumen fijo\",\n      \"cerrado\": \"sin comunicación con el entorno externo\"\n    },\n    \"verified_rule\": \"Para un gas en un recipiente rígido y cerrado, la presión es directamente proporcional a la temperatura absoluta (ley de Gay-Lussac). Al enfriar el gas, la temperatura disminuye, por lo que la presión también disminuye.\",\n    \"assumptions\": [\n      \"El volumen del recipiente es constante (rígido).\",\n      \"El recipiente está completamente cerrado (no hay escape de gas).\",\n      \"El gas se comporta como un gas ideal (sin interacciones intermoleculares significativas).\",\n      \"La presión se mide en condiciones de equilib",
+        "wall_ms": 109763.020297,
+        "answer_calls": 1,
+        "before_resident": false,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 109.753,
+          "request_build_ms": 7.775,
+          "request_to_response_complete_ms": 109744.746,
+          "response_validation_ms": 0.038,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000002,
+          "same_static_prefix_as_previous_answer": false,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 256,
+          "done_reason": "length",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "refined_prefix_applied": true,
+          "reasoning_guard_applied": false,
+          "context_bytes": 2205,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 2737,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 5589,
+          "http_first_text_seconds": 75.29,
+          "http_last_visible_text_seconds": 109.752,
+          "eval_count": 256,
+          "eval_duration": 34296473099,
+          "prompt_eval_count": 1012,
+          "prompt_eval_duration": 73601192975,
+          "load_duration": 1620057675,
+          "total_duration": 109738128246,
+          "eval_tokens_per_second": 7.46,
+          "prompt_eval_tokens_per_second": 13.75
+        },
+        "context": {
+          "recent_session_turns": 0,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 2942,
+          "retrieval_ms": 1.438,
+          "context_ms": 4.757
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 14:27:30"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1012,
+              "used": 0,
+              "remaining": 1012
+            }
+          ],
+          "lines": [
+            "2026-12-12T14:25:42.575114183Z time=2026-12-12T14:25:42.574Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=0 prompt=1012 used=0 remaining=1012"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "arm": "refined",
+        "language": "es",
+        "phase": "warm_distinct",
+        "prompt": "Explica cómo una polea fija cambia la dirección de la fuerza y en qué se diferencia de una polea móvil.",
+        "answer": "{\n  \"context\": {\n    \"language\": \"es\",\n    \"question_subject\": \"Explica cómo una polea fija cambia la dirección de la fuerza y en qué se diferencia de una polea móvil.\",\n    \"glosses\": {\n      \"polea fija\": \"polea anclada a un punto fijo, que cambia la dirección de la fuerza aplicada sin modificar su magnitud\",\n      \"cambia la dirección de la fuerza\": \"permite que la fuerza se aplique en una dirección diferente a la del cable o del objeto movido\",\n      \"polea móvil\": \"polea que se mueve junto al objeto que se levanta, que reduce la fuerza necesaria al doblar el cable\",\n      \"fuerza\": \"intensidad de la acción que se aplica para mover un objeto\"\n    },\n    \"verified_rule\": \"Una polea fija cambia solo la dirección de la fuerza aplicada, sin reducir su magnitud. La fuerza que se ejerce en el extremo del cable es igual a la que se transmite al objeto. En cambio, una polea móvil reduce la fuerza necesaria para levantar un objeto, ya que el cable se divide en dos segmentos que soportan la carga, aunque aumenta la distancia que debe recorrer la mano del operador.\",\n    \"assumptions\": [\n      \"Se considera un sistema de poleas ideales sin fricción ni peso de los elementos.\",\n      \"La polea fija está fija en un punto, como un soporte o estructura rígida.\",\n      \"La polea móvil está unida al objeto que se levanta y se mueve con él.\",\n      \"El cable es inextensible y sin peso.\"\n    ],\n    \"differences\": [\n      \"Una polea fija no reduce la magnitud de la fuerza, solo cambia su dirección.\",\n      \"Una polea móvil multiplica la fuerza aplicada (por ejemplo, al usar dos segmentos de cable), pero requiere que el operador recorra una distancia mayor.\",\n      \"La polea fija se usa para cambiar la orientación de la fuerza (por ejemplo, para tirar de arriba en lugar de de abajo), mientras que la polea móvil se usa para reducir la fuerza necesaria para levantar un objeto pesado.\"\n    ],\n    \"status\":",
+        "wall_ms": 120758.21798500001,
+        "answer_calls": 1,
+        "before_resident": true,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 120.753,
+          "request_build_ms": 1.188,
+          "request_to_response_complete_ms": 120752.037,
+          "response_validation_ms": 0.021,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000001,
+          "same_static_prefix_as_previous_answer": true,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 512,
+          "done_reason": "length",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "refined_prefix_applied": true,
+          "reasoning_guard_applied": false,
+          "context_bytes": 3345,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 2737,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 7050,
+          "http_first_text_seconds": 43.216,
+          "http_last_visible_text_seconds": 120.753,
+          "eval_count": 512,
+          "eval_duration": 77293798768,
+          "prompt_eval_count": 1353,
+          "prompt_eval_duration": 42970514238,
+          "load_duration": 220274863,
+          "total_duration": 120736274937,
+          "eval_tokens_per_second": 6.62,
+          "prompt_eval_tokens_per_second": 31.49
+        },
+        "context": {
+          "recent_session_turns": 1,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 4061,
+          "retrieval_ms": 0.243,
+          "context_ms": 0.992
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 14:29:31"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 1267,
+              "prompt": 1353,
+              "used": 860,
+              "remaining": 493
+            }
+          ],
+          "lines": [
+            "2026-12-12T14:27:30.997108792Z time=2026-12-12T14:27:30.996Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=1267 prompt=1353 used=860 remaining=493"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "arm": "prefix",
+        "language": "es",
+        "phase": "direct",
+        "answer": "Me dijiste que tu nombre es Synthetic Linden.",
+        "answer_calls": 0,
+        "wall_ms": 1.2520699999640783,
+        "passed": true
+      },
+      {
+        "arm": "prefix",
+        "language": "es",
+        "phase": "cold",
+        "prompt": "¿Por qué baja la presión de un gas al enfriarlo en un recipiente rígido cerrado?",
+        "answer": "Al enfriar un gas en un recipiente rígido cerrado, las moléculas del gas pierden energía cinética, lo que reduce su velocidad de movimiento. Como resultado, las colisiones entre las moléculas y las paredes del recipiente son menos intensas, lo que provoca una disminución de la presión. Este comportamiento se explica por la ley de Gay-Lussac: la presión de un gas es directamente proporcional a su temperatura absoluta cuando el volumen es constante.",
+        "wall_ms": 95730.20615600001,
+        "answer_calls": 1,
+        "before_resident": false,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 95.719,
+          "request_build_ms": 0.694,
+          "request_to_response_complete_ms": 95718.061,
+          "response_validation_ms": 0.016,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000032,
+          "same_static_prefix_as_previous_answer": false,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 256,
+          "done_reason": "stop",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "refined_prefix_applied": false,
+          "reasoning_guard_applied": false,
+          "context_bytes": 2205,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 3061,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 5916,
+          "http_first_text_seconds": 80.264,
+          "http_last_visible_text_seconds": 95.595,
+          "eval_count": 116,
+          "eval_duration": 15400907933,
+          "prompt_eval_count": 1064,
+          "prompt_eval_duration": 78571106347,
+          "load_duration": 1633419084,
+          "total_duration": 95711910253,
+          "eval_tokens_per_second": 7.53,
+          "prompt_eval_tokens_per_second": 13.54
+        },
+        "context": {
+          "recent_session_turns": 0,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 2942,
+          "retrieval_ms": 0.222,
+          "context_ms": 0.827
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 14:31:07"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1064,
+              "used": 0,
+              "remaining": 1064
+            }
+          ],
+          "lines": [
+            "2026-12-12T14:29:33.767649930Z time=2026-12-12T14:29:33.767Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=0 prompt=1064 used=0 remaining=1064"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "arm": "prefix",
+        "language": "es",
+        "phase": "warm_distinct",
+        "prompt": "Explica cómo una polea fija cambia la dirección de la fuerza y en qué se diferencia de una polea móvil.",
+        "answer": "Una polea fija cambia la dirección de la fuerza que se aplica, pero no la reduce. Si empujas hacia abajo para levantar un objeto, la polea fija te permite que la fuerza se transmita hacia arriba, lo que hace más fácil manejar la dirección de la fuerza.  \n\nEn cambio, una polea móvil está unida al objeto que se levanta y reduce la fuerza necesaria para elevarlo, aunque no cambia la dirección. Así, mientras que la polea fija solo cambia la dirección, la polea móvil reduce la magnitud de la fuerza aplicada.  \n\nAmbas poleas no modifican el trabajo total (fuerza × distancia), pero se usan en combinación para optimizar el esfuerzo humano.",
+        "wall_ms": 56199.37171999999,
+        "answer_calls": 1,
+        "before_resident": true,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 56.196,
+          "request_build_ms": 1.146,
+          "request_to_response_complete_ms": 56194.84,
+          "response_validation_ms": 0.016,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000001,
+          "same_static_prefix_as_previous_answer": true,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 512,
+          "done_reason": "stop",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "refined_prefix_applied": false,
+          "reasoning_guard_applied": false,
+          "context_bytes": 2805,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 3061,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 6712,
+          "http_first_text_seconds": 32.69,
+          "http_last_visible_text_seconds": 56.063,
+          "eval_count": 170,
+          "eval_duration": 23434949531,
+          "prompt_eval_count": 1245,
+          "prompt_eval_duration": 32468067683,
+          "load_duration": 196845669,
+          "total_duration": 56180732513,
+          "eval_tokens_per_second": 7.25,
+          "prompt_eval_tokens_per_second": 38.35
+        },
+        "context": {
+          "recent_session_turns": 1,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 3521,
+          "retrieval_ms": 0.259,
+          "context_ms": 0.951
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 14:32:04"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 1179,
+              "prompt": 1245,
+              "used": 870,
+              "remaining": 375
+            }
+          ],
+          "lines": [
+            "2026-12-12T14:31:08.137012284Z time=2026-12-12T14:31:08.136Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=1179 prompt=1245 used=870 remaining=375"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "summary": [
+          {
+            "arm": "refined",
+            "phase": "cold",
+            "wall_ms": 109763.020297,
+            "prefill_ms": 73601.192975,
+            "generation_ms": 34296.473099,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1012,
+              "used": 0,
+              "remaining": 1012
+            }
+          },
+          {
+            "arm": "refined",
+            "phase": "warm_distinct",
+            "wall_ms": 120758.21798500001,
+            "prefill_ms": 42970.514238,
+            "generation_ms": 77293.798768,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 1267,
+              "prompt": 1353,
+              "used": 860,
+              "remaining": 493
+            }
+          },
+          {
+            "arm": "prefix",
+            "phase": "cold",
+            "wall_ms": 95730.20615600001,
+            "prefill_ms": 78571.106347,
+            "generation_ms": 15400.907933,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1064,
+              "used": 0,
+              "remaining": 1064
+            }
+          },
+          {
+            "arm": "prefix",
+            "phase": "warm_distinct",
+            "wall_ms": 56199.37171999999,
+            "prefill_ms": 32468.067683,
+            "generation_ms": 23434.949531,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 1179,
+              "prompt": 1245,
+              "used": 870,
+              "remaining": 375
+            }
+          }
+        ]
+      }
+    ],
+    "artifact": {
+      "id": 16621647521,
+      "bytes": 16934,
+      "sha256": "2d8a3b304dc024bf69cd31b81e236832a02ffad6447f25f885348779ab889fd9"
+    }
+  },
+  "semantic_review": [
+    {
+      "language": "en",
+      "arm": "prefix",
+      "phase": "cold",
+      "grade": "pass",
+      "reason": "Substantively correct causal explanation."
+    },
+    {
+      "language": "en",
+      "arm": "prefix",
+      "phase": "warm_distinct",
+      "grade": "pass",
+      "reason": "Correct fixed load-arm torque relationship and displacement tradeoff; irrelevant disclaimer."
+    },
+    {
+      "language": "en",
+      "arm": "refined",
+      "phase": "cold",
+      "grade": "fail",
+      "reason": "Length-terminated malformed internal reference JSON, not usable final prose."
+    },
+    {
+      "language": "en",
+      "arm": "refined",
+      "phase": "warm_distinct",
+      "grade": "fail",
+      "reason": "Length-terminated malformed internal reference JSON, not usable final prose."
+    },
+    {
+      "language": "es",
+      "arm": "refined",
+      "phase": "cold",
+      "grade": "fail",
+      "reason": "Length-terminated malformed internal reference JSON, not usable final prose."
+    },
+    {
+      "language": "es",
+      "arm": "refined",
+      "phase": "warm_distinct",
+      "grade": "fail",
+      "reason": "Length-terminated malformed internal reference JSON, not usable final prose."
+    },
+    {
+      "language": "es",
+      "arm": "prefix",
+      "phase": "cold",
+      "grade": "pass",
+      "reason": "Substantively correct causal explanation."
+    },
+    {
+      "language": "es",
+      "arm": "prefix",
+      "phase": "warm_distinct",
+      "grade": "partial",
+      "reason": "Correct core force/distance distinction, but categorical direction claim for movable pulley unsupported."
+    }
+  ],
+  "scope": "Recovered terminal logs. No new physical measurement. Historical failures intentionally retained."
+}

@@ -1,0 +1,214 @@
+{
+  "scope": "Allocation guardrails only. No new device measurements, latency, GPU binding or utilization claims.",
+  "historical_windows_inputs": [
+    {
+      "available_ram_bytes": 4047654912,
+      "available_commit_bytes": 15128346624,
+      "resident_context": null,
+      "power": false,
+      "short_options": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      }
+    },
+    {
+      "available_ram_bytes": 1875775488,
+      "available_commit_bytes": 11078361088,
+      "resident_context": 2048,
+      "power": false,
+      "short_options": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      }
+    }
+  ],
+  "fresh_synthetic": {
+    "n": 1125,
+    "counts": {
+      "0": 1021,
+      "16": 100,
+      "37": 4
+    },
+    "mismatches": []
+  },
+  "synthetic_after_verified_gpu": {
+    "requested_vulkan_false": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "reason": "vulkan_disabled",
+      "overlap": false
+    },
+    "ambiguous": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "reason": "runtime_evidence_unavailable",
+      "overlap": false
+    },
+    "software": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "reason": "software_vulkan",
+      "overlap": false
+    },
+    "unowned": {
+      "options": "blocked",
+      "reason": "pinned_inventory_unverified",
+      "overlap": false
+    },
+    "radeon_not_discovered": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "reason": "radeon_not_discovered",
+      "overlap": false
+    },
+    "only_external_radeon_reported": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 37,
+        "num_thread": 2
+      },
+      "reason": null,
+      "overlap": false
+    },
+    "expired_allocation_sample": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 37,
+        "num_thread": 2
+      },
+      "reason": null,
+      "overlap": false
+    },
+    "absent_runner_batch": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 37,
+        "num_thread": 2
+      },
+      "reason": null,
+      "overlap": false
+    },
+    "absent_runner_threads": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 37,
+        "num_thread": 2
+      },
+      "reason": null,
+      "overlap": false
+    },
+    "absent_total_layers": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 37,
+        "num_thread": 2
+      },
+      "reason": null,
+      "overlap": false
+    },
+    "mismatched_batch": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "reason": "resize_needs_headroom",
+      "overlap": false
+    },
+    "mismatched_threads": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "reason": "resize_needs_headroom",
+      "overlap": false
+    },
+    "resize_needs_headroom": {
+      "options": {
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "reason": "resize_needs_headroom",
+      "overlap": false
+    },
+    "resize_roomy": {
+      "options": {
+        "num_ctx": 8192,
+        "num_gpu": 37,
+        "num_thread": 2
+      },
+      "reason": null,
+      "overlap": true
+    },
+    "mismatched_threads_roomy": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 37,
+        "num_thread": 2
+      },
+      "reason": null,
+      "overlap": true
+    },
+    "mismatched_batch_roomy": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 37,
+        "num_thread": 2
+      },
+      "reason": null,
+      "overlap": true
+    },
+    "power_change": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "reason": "insufficient_or_unknown_memory",
+      "overlap": false
+    },
+    "commit_limit": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "reason": "insufficient_or_unknown_memory",
+      "overlap": false
+    },
+    "new_generation": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "reason": "insufficient_or_unknown_memory",
+      "overlap": false
+    },
+    "verified_reuse": {
+      "options": {
+        "num_ctx": 4096,
+        "num_gpu": 37,
+        "num_thread": 2
+      },
+      "reason": null,
+      "overlap": false
+    }
+  }
+}

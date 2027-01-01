@@ -1,0 +1,924 @@
+﻿2026-12-12T21:17:53.8258226Z Current runner version: '2.338.2'
+2026-12-12T21:17:53.8283291Z ##[group]Runner Image Provisioner
+2026-12-12T21:17:53.8284234Z Hosted Compute Agent
+2026-12-12T21:17:53.8284850Z Version: 20261207.648
+2026-12-12T21:17:53.8285557Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-12T21:17:53.8286447Z Build Date: 2026-12-07T12:11:09Z
+2026-12-12T21:17:53.8287300Z Worker ID: {5be3f475-a8d6-49b7-a1bf-fe8eb22e0e3d}
+2026-12-12T21:17:53.8288182Z Region: westus2
+2026-12-12T21:17:53.8288760Z Cloud: Azure
+2026-12-12T21:17:53.8289325Z ##[endgroup]
+2026-12-12T21:17:53.8290843Z ##[group]Operating System
+2026-12-12T21:17:53.8291571Z Microsoft Windows Server 2025
+2026-12-12T21:17:53.8292265Z 10.0.26100
+2026-12-12T21:17:53.8292831Z Datacenter
+2026-12-12T21:17:53.8293378Z ##[endgroup]
+2026-12-12T21:17:53.8293978Z ##[group]Runner Image
+2026-12-12T21:17:53.8294723Z Image: windows-2025-vs2026
+2026-12-12T21:17:53.8295394Z Version: 20261207.335.1
+2026-12-12T21:17:53.8297181Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+2026-12-12T21:17:53.8299267Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+2026-12-12T21:17:53.8300400Z ##[endgroup]
+2026-12-12T21:17:53.8301615Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T21:17:53.8303913Z Contents: read
+2026-12-12T21:17:53.8304553Z Metadata: read
+2026-12-12T21:17:53.8305157Z ##[endgroup]
+2026-12-12T21:17:53.8307381Z Secret source: Actions
+2026-12-12T21:17:53.8308423Z Cache mode: write
+2026-12-12T21:17:53.8309196Z Prepare workflow directory
+2026-12-12T21:17:53.8646562Z Prepare all required actions
+2026-12-12T21:17:53.8705465Z Getting action download info
+2026-12-12T21:17:54.3195291Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-12T21:17:54.4211818Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-12T21:17:54.5365894Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-12T21:17:54.8309893Z Complete job name: windows
+2026-12-12T21:17:54.9735537Z ##[group]Run actions/checkout@v4
+2026-12-12T21:17:54.9736441Z with:
+2026-12-12T21:17:54.9736779Z   repository: BitsTested/Mia
+2026-12-12T21:17:54.9740343Z   token: ***
+2026-12-12T21:17:54.9740674Z   ssh-strict: true
+2026-12-12T21:17:54.9741014Z   ssh-user: git
+2026-12-12T21:17:54.9741348Z   persist-credentials: true
+2026-12-12T21:17:54.9741729Z   clean: true
+2026-12-12T21:17:54.9742076Z   sparse-checkout-cone-mode: true
+2026-12-12T21:17:54.9742479Z   fetch-depth: 1
+2026-12-12T21:17:54.9742816Z   fetch-tags: false
+2026-12-12T21:17:54.9743164Z   show-progress: true
+2026-12-12T21:17:54.9743506Z   lfs: false
+2026-12-12T21:17:54.9743817Z   submodules: false
+2026-12-12T21:17:54.9744153Z   set-safe-directory: true
+2026-12-12T21:17:54.9744546Z   allow-unsafe-pr-checkout: false
+2026-12-12T21:17:54.9745097Z env:
+2026-12-12T21:17:54.9745423Z   PYTHONUTF8: 1
+2026-12-12T21:17:54.9745744Z ##[endgroup]
+2026-12-12T21:17:55.0904148Z Syncing repository: BitsTested/Mia
+2026-12-12T21:17:55.0905886Z ##[group]Getting Git version info
+2026-12-12T21:17:55.0906392Z Working directory is 'D:\a\Mia\Mia'
+2026-12-12T21:17:55.1487524Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-12T21:17:55.5029334Z git version 2.56.1.windows.2
+2026-12-12T21:17:55.5067383Z ##[endgroup]
+2026-12-12T21:17:55.5082941Z Temporarily overriding HOME='D:\a\_temp\d5e8da88-35a8-4113-91b1-4097315edc1e' before making global git config changes
+2026-12-12T21:17:55.5084331Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T21:17:55.5091372Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Mia\Mia
+2026-12-12T21:17:55.5675390Z Deleting the contents of 'D:\a\Mia\Mia'
+2026-12-12T21:17:55.5686079Z ##[group]Initializing the repository
+2026-12-12T21:17:55.5695619Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\Mia\Mia
+2026-12-12T21:17:55.6395374Z Initialized empty Git repository in D:/a/Mia/Mia/.git/
+2026-12-12T21:17:55.6433484Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/BitsTested/Mia
+2026-12-12T21:17:55.6975523Z ##[endgroup]
+2026-12-12T21:17:55.6976630Z ##[group]Disabling automatic garbage collection
+2026-12-12T21:17:55.6982225Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-12T21:17:55.7260919Z ##[endgroup]
+2026-12-12T21:17:55.7262275Z ##[group]Setting up auth
+2026-12-12T21:17:55.7270363Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T21:17:55.7558474Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-12T21:17:57.1286362Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T21:17:57.1570196Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-12T21:17:57.5825738Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T21:17:57.6125326Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-12T21:17:58.0691304Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-12T21:17:58.0986544Z ##[endgroup]
+2026-12-12T21:17:58.0987375Z ##[group]Fetching the repository
+2026-12-12T21:17:58.0998865Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +09b646ebc4dc9337cc58e08dacc8f4f93a848388:refs/remotes/origin/integration/mia-092-application
+2026-12-12T21:18:01.0989680Z From https://github.com/BitsTested/Mia
+2026-12-12T21:18:01.0990657Z  * [new ref]         09b646ebc4dc9337cc58e08dacc8f4f93a848388 -> origin/integration/mia-092-application
+2026-12-12T21:18:01.1024134Z ##[endgroup]
+2026-12-12T21:18:01.1024589Z ##[group]Determining the checkout info
+2026-12-12T21:18:01.1026625Z ##[endgroup]
+2026-12-12T21:18:01.1035119Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-12T21:18:01.1504387Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-12T21:18:01.1776266Z ##[group]Checking out the ref
+2026-12-12T21:18:01.1783465Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B integration/mia-092-application refs/remotes/origin/integration/mia-092-application
+2026-12-12T21:18:01.6382549Z Switched to a new branch 'integration/mia-092-application'
+2026-12-12T21:18:01.6476945Z branch 'integration/mia-092-application' set up to track 'origin/integration/mia-092-application'.
+2026-12-12T21:18:01.6556120Z ##[endgroup]
+2026-12-12T21:18:01.6945408Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-12T21:18:01.7193778Z 09b646ebc4dc9337cc58e08dacc8f4f93a848388
+2026-12-12T21:18:01.7618516Z ##[group]Run actions/setup-python@v5
+2026-12-12T21:18:01.7618802Z with:
+2026-12-12T21:18:01.7618984Z   python-version: 3.12
+2026-12-12T21:18:01.7619174Z   check-latest: false
+2026-12-12T21:18:01.7621286Z   token: ***
+2026-12-12T21:18:01.7621458Z   update-environment: true
+2026-12-12T21:18:01.7621645Z   allow-prereleases: false
+2026-12-12T21:18:01.7621842Z   freethreaded: false
+2026-12-12T21:18:01.7622049Z env:
+2026-12-12T21:18:01.7622189Z   PYTHONUTF8: 1
+2026-12-12T21:18:01.7622338Z ##[endgroup]
+2026-12-12T21:18:01.8857326Z ##[group]Installed versions
+2026-12-12T21:18:01.9013008Z (node:5676) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T21:18:01.9013560Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T21:18:01.9014407Z Successfully set up CPython (3.12.10)
+2026-12-12T21:18:01.9015454Z ##[endgroup]
+2026-12-12T21:18:01.9251272Z ##[group]Run python mia_cognition.py --self-test
+2026-12-12T21:18:01.9251697Z python mia_cognition.py --self-test
+2026-12-12T21:18:01.9781410Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T21:18:01.9781738Z env:
+2026-12-12T21:18:01.9782016Z   PYTHONUTF8: 1
+2026-12-12T21:18:01.9782292Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:18:01.9782672Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-12T21:18:01.9783026Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:18:01.9783341Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:18:01.9783671Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:18:01.9783918Z ##[endgroup]
+2026-12-12T21:18:04.8120209Z test_exact_baseline_owns_only_verified_bytes_and_rolls_back_without_manifest (test_084_bridge.Verified084PlannerTests.test_exact_baseline_owns_only_verified_bytes_and_rolls_back_without_manifest) ... ok
+2026-12-12T21:18:04.8145838Z test_modified_legacy_and_identical_unknown_collision_are_refused (test_084_bridge.Verified084PlannerTests.test_modified_legacy_and_identical_unknown_collision_are_refused) ... ok
+2026-12-12T21:18:04.8563577Z test_recovery_refuses_mismatched_and_corrupt_journal (test_084_bridge.Verified084PlannerTests.test_recovery_refuses_mismatched_and_corrupt_journal) ... ok
+2026-12-12T21:18:05.2413176Z test_direct_identity_does_not_probe_or_infer (test_acceleration_1eb.RequestBoundaryTests.test_direct_identity_does_not_probe_or_infer) ... ok
+2026-12-12T21:18:05.2471996Z test_failed_gpu_call_never_retries_and_next_uses_cpu (test_acceleration_1eb.RequestBoundaryTests.test_failed_gpu_call_never_retries_and_next_uses_cpu) ... ok
+2026-12-12T21:18:05.2480876Z test_low_memory_and_unknown_inventory_fail_closed (test_acceleration_1eb.RequestBoundaryTests.test_low_memory_and_unknown_inventory_fail_closed) ... ok
+2026-12-12T21:18:05.2482437Z test_new_utterance_never_clears_previous_stop (test_acceleration_1eb.RequestBoundaryTests.test_new_utterance_never_clears_previous_stop) ... ok
+2026-12-12T21:18:05.2493094Z test_next_request_after_undocking_is_cpu_including_repair (test_acceleration_1eb.RequestBoundaryTests.test_next_request_after_undocking_is_cpu_including_repair) ... ok
+2026-12-12T21:18:05.2506120Z test_reported_cpu_allocation_latches_fallback (test_acceleration_1eb.RequestBoundaryTests.test_reported_cpu_allocation_latches_fallback) ... ok
+2026-12-12T21:18:05.2507696Z test_admit_explicit_docked_candidate (test_acceleration_1eb.TrialTests.test_admit_explicit_docked_candidate) ... ok
+2026-12-12T21:18:05.2515883Z test_cancel_no_segments (test_acceleration_1eb.TrialTests.test_cancel_no_segments) ... ok
+2026-12-12T21:18:05.2521597Z test_complete_audio_private_buffer (test_acceleration_1eb.TrialTests.test_complete_audio_private_buffer) ... ok
+2026-12-12T21:18:05.2523209Z test_inventory_does_not_accept_ambiguous_or_wrong_digest (test_acceleration_1eb.TrialTests.test_inventory_does_not_accept_ambiguous_or_wrong_digest) ... ok
+2026-12-12T21:18:05.2524369Z test_placement_not_backend (test_acceleration_1eb.TrialTests.test_placement_not_backend) ... ok
+2026-12-12T21:18:05.2525902Z test_refuse_unknown_or_contended_or_external (test_acceleration_1eb.TrialTests.test_refuse_unknown_or_contended_or_external) ... ok
+2026-12-12T21:18:05.2531155Z test_tail_failure_and_changed_final_discard (test_acceleration_1eb.TrialTests.test_tail_failure_and_changed_final_discard) ... ok
+2026-12-12T21:18:05.2585855Z test_atlas_and_master (test_animation_084.Animation084Tests.test_atlas_and_master) ... ok
+2026-12-12T21:18:05.2604518Z test_motion_and_visemes (test_animation_084.Animation084Tests.test_motion_and_visemes) ... ok
+2026-12-12T21:18:05.2606024Z test_prior_release_inventory (test_animation_084.Animation084Tests.test_prior_release_inventory) ... ok
+2026-12-12T21:18:05.3880890Z test_real_transaction_for_manually_installed_084_to_085 (test_animation_084.Animation084Tests.test_real_transaction_for_manually_installed_084_to_085) ... ok
+2026-12-12T21:18:05.4369501Z test_unmanaged_identical_and_prior_release_adoption (test_animation_084.Animation084Tests.test_unmanaged_identical_and_prior_release_adoption) ... ok
+2026-12-12T21:18:05.4602456Z test_icon_contains_all_actual_png_sizes (test_app_icon.IconTests.test_icon_contains_all_actual_png_sizes) ... ok
+2026-12-12T21:18:05.4940116Z test_icon_reused_and_restored (test_app_icon.IconTests.test_icon_reused_and_restored) ... ok
+2026-12-12T21:18:05.8183050Z test_awareness_reports_actual_state_and_limits (test_awareness.AwarenessTests.test_awareness_reports_actual_state_and_limits) ... ok
+2026-12-12T21:18:06.0638627Z test_bilingual_self_description (test_awareness.AwarenessTests.test_bilingual_self_description) ... ok
+2026-12-12T21:18:06.3036598Z test_context_reset_clears_last_answer (test_awareness.AwarenessTests.test_context_reset_clears_last_answer) ... ok
+2026-12-12T21:18:06.4873516Z test_growth_priority_uses_recorded_weakness (test_awareness.AwarenessTests.test_growth_priority_uses_recorded_weakness) ... ok
+2026-12-12T21:18:06.6981298Z test_input_modes_are_observed (test_awareness.AwarenessTests.test_input_modes_are_observed) ... ok
+2026-12-12T21:18:06.9582461Z test_model_state_observed_not_assumed (test_awareness.AwarenessTests.test_model_state_observed_not_assumed) ... ok
+2026-12-12T21:18:07.1877505Z test_rating_persistence_no_double_count_and_no_transcript (test_awareness.AwarenessTests.test_rating_persistence_no_double_count_and_no_transcript) ... ok
+2026-12-12T21:18:07.4088086Z test_unavailable_model_reported (test_awareness.AwarenessTests.test_unavailable_model_reported) ... ok
+2026-12-12T21:18:07.6316581Z test_verified_and_taught_answer_provenance (test_awareness.AwarenessTests.test_verified_and_taught_answer_provenance) ... ok
+2026-12-12T21:18:07.6322035Z test_cancel_during_preparation_discards_everything (test_bilingual_barrier.BilingualBarrierTests.test_cancel_during_preparation_discards_everything) ... ok
+2026-12-12T21:18:07.6326666Z test_complete_barrier_and_no_provisional_audio (test_bilingual_barrier.BilingualBarrierTests.test_complete_barrier_and_no_provisional_audio) ... ok
+2026-12-12T21:18:07.6331278Z test_duplicate_same_turn_dropped (test_bilingual_barrier.BilingualBarrierTests.test_duplicate_same_turn_dropped) ... ok
+2026-12-12T21:18:07.6334700Z test_failed_preparation_falls_back_before_playback (test_bilingual_barrier.BilingualBarrierTests.test_failed_preparation_falls_back_before_playback) ... ok
+2026-12-12T21:18:07.6335861Z test_invalid_annotation (test_bilingual_barrier.BilingualBarrierTests.test_invalid_annotation) ... ok
+2026-12-12T21:18:07.6339654Z test_playback_failure_does_not_replay_or_fallback (test_bilingual_barrier.BilingualBarrierTests.test_playback_failure_does_not_replay_or_fallback) ... ok
+2026-12-12T21:18:07.6341761Z test_same_profile_stale_turn_dropped (test_bilingual_barrier.BilingualBarrierTests.test_same_profile_stale_turn_dropped) ... ok
+2026-12-12T21:18:07.6345380Z test_stale_profile_never_plays_or_falls_back (test_bilingual_barrier.BilingualBarrierTests.test_stale_profile_never_plays_or_falls_back) ... ok
+2026-12-12T21:18:07.6348022Z test_text_mismatch_uses_existing_fallback (test_bilingual_barrier.BilingualBarrierTests.test_text_mismatch_uses_existing_fallback) ... ok
+2026-12-12T21:18:07.6350645Z test_turn_replacement_during_synthesis (test_bilingual_barrier.BilingualBarrierTests.test_turn_replacement_during_synthesis) ... ok
+2026-12-12T21:18:07.6353195Z test_unsupported_voice_uses_fallback (test_bilingual_barrier.BilingualBarrierTests.test_unsupported_voice_uses_fallback) ... ok
+2026-12-12T21:18:07.6355833Z test_untrusted_metadata_is_not_a_plan (test_bilingual_barrier.BilingualBarrierTests.test_untrusted_metadata_is_not_a_plan) ... ok
+2026-12-12T21:18:07.6359618Z test_cancel_after_first_fragment (test_bilingual_voice.AnnotatedVoiceTests.test_cancel_after_first_fragment) ... ok
+2026-12-12T21:18:07.6363868Z test_complete_same_engine (test_bilingual_voice.AnnotatedVoiceTests.test_complete_same_engine) ... ok
+2026-12-12T21:18:07.6365382Z test_exact_coverage_and_locale (test_bilingual_voice.AnnotatedVoiceTests.test_exact_coverage_and_locale) ... ok
+2026-12-12T21:18:07.6368923Z test_failure_and_format_mismatch_discard_all (test_bilingual_voice.AnnotatedVoiceTests.test_failure_and_format_mismatch_discard_all) ... ok
+2026-12-12T21:18:07.8035664Z test_arithmetic_guardrails (test_cognition.CognitionTests.test_arithmetic_guardrails) ... ok
+2026-12-12T21:18:08.1583281Z test_automatic_practice_and_opt_out (test_cognition.CognitionTests.test_automatic_practice_and_opt_out) ... ok
+2026-12-12T21:18:08.4760495Z test_bilingual_arithmetic (test_cognition.CognitionTests.test_bilingual_arithmetic) ... ok
+2026-12-12T21:18:08.7140371Z test_canonical_origin_uses_device_clock_and_fixed_avatar_age (test_cognition.CognitionTests.test_canonical_origin_uses_device_clock_and_fixed_avatar_age) ... ok
+2026-12-12T21:18:09.0311885Z test_clock_queries_read_fresh_clock_without_language_model (test_cognition.CognitionTests.test_clock_queries_read_fresh_clock_without_language_model) ... ok
+2026-12-12T21:18:09.2810338Z test_contradictions_and_correction (test_cognition.CognitionTests.test_contradictions_and_correction) ... ok
+2026-12-12T21:18:09.4641829Z test_curiosity_no_private_transcript (test_cognition.CognitionTests.test_curiosity_no_private_transcript) ... ok
+2026-12-12T21:18:09.7769121Z test_dependency_reasoning (test_cognition.CognitionTests.test_dependency_reasoning) ... ok
+2026-12-12T21:18:10.0981655Z test_english_spanish_dialogue (test_cognition.CognitionTests.test_english_spanish_dialogue) ... ok
+2026-12-12T21:18:10.5075726Z test_explicit_identity_memory_survives_restart_in_lean_mode (test_cognition.CognitionTests.test_explicit_identity_memory_survives_restart_in_lean_mode) ... ok
+2026-12-12T21:18:10.8351672Z test_expression_arithmetic_respects_number_only_in_both_languages (test_cognition.CognitionTests.test_expression_arithmetic_respects_number_only_in_both_languages) ... ok
+2026-12-12T21:18:11.1500603Z test_fast_feedback_route_saves_once_and_checks_real_memory (test_cognition.CognitionTests.test_fast_feedback_route_saves_once_and_checks_real_memory) ... ok
+2026-12-12T21:18:11.4101911Z test_headless_character_identity_comes_from_canonical_state (test_cognition.CognitionTests.test_headless_character_identity_comes_from_canonical_state) ... ok
+2026-12-12T21:18:11.8585769Z test_identity_memory_stays_with_active_profile (test_cognition.CognitionTests.test_identity_memory_stays_with_active_profile) ... ok
+2026-12-12T21:18:12.0897491Z test_implied_future_memory_requires_clear_consent (test_cognition.CognitionTests.test_implied_future_memory_requires_clear_consent) ... ok
+2026-12-12T21:18:12.4008028Z test_inline_and_trailing_memory_consent (test_cognition.CognitionTests.test_inline_and_trailing_memory_consent) ... ok
+2026-12-12T21:18:12.5564479Z test_learning_context_does_not_scan_full_state (test_cognition.CognitionTests.test_learning_context_does_not_scan_full_state) ... ok
+2026-12-12T21:18:12.9573634Z test_math_never_interprets_superscript_as_decimal_digit (test_cognition.CognitionTests.test_math_never_interprets_superscript_as_decimal_digit) ... ok
+2026-12-12T21:18:13.2437529Z test_memory_compatibility (test_cognition.CognitionTests.test_memory_compatibility) ... ok
+2026-12-12T21:18:13.9192222Z test_memory_intent_variants_and_near_match_require_clear_content (test_cognition.CognitionTests.test_memory_intent_variants_and_near_match_require_clear_content) ... ok
+2026-12-12T21:18:14.1592830Z test_model_context_and_no_implicit_execution (test_cognition.CognitionTests.test_model_context_and_no_implicit_execution) ... ok
+2026-12-12T21:18:14.3299596Z test_model_memory_evidence_preserves_speaker_roles (test_cognition.CognitionTests.test_model_memory_evidence_preserves_speaker_roles) ... ok
+2026-12-12T21:18:14.5282007Z test_natural_memory_request_persists_and_deduplicates (test_cognition.CognitionTests.test_natural_memory_request_persists_and_deduplicates) ... ok
+2026-12-12T21:18:14.8126592Z test_negated_commit_to_memory_does_not_save (test_cognition.CognitionTests.test_negated_commit_to_memory_does_not_save) ... ok
+2026-12-12T21:18:15.0490797Z test_no_unrequested_memory_or_command_execution (test_cognition.CognitionTests.test_no_unrequested_memory_or_command_execution) ... ok
+2026-12-12T21:18:15.7535621Z test_owner_hard_memory_phrases_write_verified_private_storage (test_cognition.CognitionTests.test_owner_hard_memory_phrases_write_verified_private_storage) ... ok
+2026-12-12T21:18:16.0165516Z test_pending_memory_does_not_store_clock_or_unrelated_question (test_cognition.CognitionTests.test_pending_memory_does_not_store_clock_or_unrelated_question) ... ok
+2026-12-12T21:18:16.3030690Z test_planning (test_cognition.CognitionTests.test_planning) ... ok
+2026-12-12T21:18:16.5776354Z test_polite_hard_memory_request_persists_across_restart (test_cognition.CognitionTests.test_polite_hard_memory_request_persists_across_restart) ... ok
+2026-12-12T21:18:16.8631276Z test_practice_selects_less_practiced_skill (test_cognition.CognitionTests.test_practice_selects_less_practiced_skill) ... ok
+2026-12-12T21:18:17.0507899Z test_previous_calculation_does_not_certify_new_unrecorded_turn (test_cognition.CognitionTests.test_previous_calculation_does_not_certify_new_unrecorded_turn) ... ok
+2026-12-12T21:18:17.3382774Z test_session_only_definitions_follow_acknowledgment_and_scope (test_cognition.CognitionTests.test_session_only_definitions_follow_acknowledgment_and_scope) ... ok
+2026-12-12T21:18:17.5393272Z test_spanish_explicit_memory (test_cognition.CognitionTests.test_spanish_explicit_memory) ... ok
+2026-12-12T21:18:17.7421109Z test_spanish_polite_memory_request_and_recall (test_cognition.CognitionTests.test_spanish_polite_memory_request_and_recall) ... ok
+2026-12-12T21:18:18.2462258Z test_speaker_identity_compound_questions_without_qwen (test_cognition.CognitionTests.test_speaker_identity_compound_questions_without_qwen) ... ok
+2026-12-12T21:18:18.5174665Z test_spoken_style_identity_correction_commit_to_memory (test_cognition.CognitionTests.test_spoken_style_identity_correction_commit_to_memory) ... ok
+2026-12-12T21:18:18.6906398Z test_state_and_reflection (test_cognition.CognitionTests.test_state_and_reflection) ... ok
+2026-12-12T21:18:18.9340480Z test_teach_recall_restart (test_cognition.CognitionTests.test_teach_recall_restart) ... ok
+2026-12-12T21:18:19.1867855Z test_two_turn_memory_and_cancel (test_cognition.CognitionTests.test_two_turn_memory_and_cancel) ... ok
+2026-12-12T21:18:19.4599943Z test_unknown_language_selection_persists (test_cognition.CognitionTests.test_unknown_language_selection_persists) ... ok
+2026-12-12T21:18:19.6953820Z test_verified_bilingual_word_problem_honors_number_only_format (test_cognition.CognitionTests.test_verified_bilingual_word_problem_honors_number_only_format) ... ok
+2026-12-12T21:18:19.9922199Z test_verified_word_problem_route (test_cognition.CognitionTests.test_verified_word_problem_route) ... ok
+2026-12-12T21:18:19.9941850Z test_absence_and_ambiguity_use_resolved_action_not_empty_packet (test_conflict_closure_1d6.ConflictClosureTests.test_absence_and_ambiguity_use_resolved_action_not_empty_packet) ... ok
+2026-12-12T21:18:19.9953492Z test_english_neutral_referent_realization_prefix (test_conflict_closure_1d6.ConflictClosureTests.test_english_neutral_referent_realization_prefix) ... ok
+2026-12-12T21:18:19.9958774Z test_missing_policy_requires_scope_and_speaker (test_conflict_closure_1d6.ConflictClosureTests.test_missing_policy_requires_scope_and_speaker) ... ok
+2026-12-12T21:18:19.9960630Z test_missing_projection_is_scoped_and_language_specific (test_conflict_closure_1d6.ConflictClosureTests.test_missing_projection_is_scoped_and_language_specific) ... ok
+2026-12-12T21:18:19.9970852Z test_named_unresolved_correction_retains_previous_path (test_conflict_closure_1d6.ConflictClosureTests.test_named_unresolved_correction_retains_previous_path) ... ok
+2026-12-12T21:18:19.9979819Z test_policy_correction_and_ambiguous_source_separation (test_conflict_closure_1d6.ConflictClosureTests.test_policy_correction_and_ambiguous_source_separation) ... ok
+2026-12-12T21:18:19.9987362Z test_polite_wrapper_and_exact_subject (test_conflict_closure_1d6.ConflictClosureTests.test_polite_wrapper_and_exact_subject) ... ok
+2026-12-12T21:18:19.9990930Z test_projection_false_greens_are_rejected (test_conflict_closure_1d6.ConflictClosureTests.test_projection_false_greens_are_rejected) ... ok
+2026-12-12T21:18:19.9992456Z test_referent_target_is_not_requested_attribute (test_conflict_closure_1d6.ConflictClosureTests.test_referent_target_is_not_requested_attribute) ... ok
+2026-12-12T21:18:19.9999107Z test_reported_statement_not_direct_fact (test_conflict_closure_1d6.ConflictClosureTests.test_reported_statement_not_direct_fact) ... ok
+2026-12-12T21:18:20.0006587Z test_retrospective_conflict_requires_choice_not_schema_explanation (test_conflict_closure_1d6.ConflictClosureTests.test_retrospective_conflict_requires_choice_not_schema_explanation) ... ok
+2026-12-12T21:18:20.2429449Z test_current_single_value_qualified_and_unresolved_correction (test_conflict_policy_1d5.ConflictPolicyTests.test_current_single_value_qualified_and_unresolved_correction) ... ok
+2026-12-12T21:18:20.7036564Z test_natural_current_conflict_bilingual_and_retrospective (test_conflict_policy_1d5.ConflictPolicyTests.test_natural_current_conflict_bilingual_and_retrospective) ... ok
+2026-12-12T21:18:20.9035861Z test_policy_multiple_sources_and_validation (test_conflict_policy_1d5.ConflictPolicyTests.test_policy_multiple_sources_and_validation) ... ok
+2026-12-12T21:18:21.1713960Z test_speaker_and_unavailable_and_ambiguous_policy (test_conflict_policy_1d5.ConflictPolicyTests.test_speaker_and_unavailable_and_ambiguous_policy) ... ok
+2026-12-12T21:18:21.1726302Z test_ac_disconnect_and_battery_pressure_cancel_active_preparation (test_desktop_session.BatterySpeechSessionTests.test_ac_disconnect_and_battery_pressure_cancel_active_preparation) ... ok
+2026-12-12T21:18:21.1732055Z test_battery_opt_in_and_resource_drop_discard_draft (test_desktop_session.BatterySpeechSessionTests.test_battery_opt_in_and_resource_drop_discard_draft) ... ok
+2026-12-12T21:18:21.1743079Z test_final_check_does_not_reuse_sub_half_second_sample (test_desktop_session.CorrectiveSpeechTests.test_final_check_does_not_reuse_sub_half_second_sample) ... ok
+2026-12-12T21:18:21.1746375Z test_final_probe_invalidates_draft_and_latches (test_desktop_session.CorrectiveSpeechTests.test_final_probe_invalidates_draft_and_latches) ... ok
+2026-12-12T21:18:21.1767571Z test_prefix_tail_revalidate_identity_backend_threads_and_latch (test_desktop_session.CorrectiveSpeechTests.test_prefix_tail_revalidate_identity_backend_threads_and_latch) ... ok
+2026-12-12T21:18:21.1776056Z test_stream_can_continue_while_evidence_is_waiting (test_desktop_session.CorrectiveSpeechTests.test_stream_can_continue_while_evidence_is_waiting) ... ok
+2026-12-12T21:18:21.5418205Z test_avatar_context_reaches_neural_adapter_without_persisting_as_memory (test_desktop_session.DesktopSessionTests.test_avatar_context_reaches_neural_adapter_without_persisting_as_memory) ... ok
+2026-12-12T21:18:22.4819930Z test_bilingual_natural_memory_edits_and_recall_after_restart (test_desktop_session.DesktopSessionTests.test_bilingual_natural_memory_edits_and_recall_after_restart) ... ok
+2026-12-12T21:18:22.9991888Z test_canonical_character_and_animation_snapshot (test_desktop_session.DesktopSessionTests.test_canonical_character_and_animation_snapshot) ... ok
+2026-12-12T21:18:23.2772049Z test_claude_english_greeting_uses_preview_only_without_fallback (test_desktop_session.DesktopSessionTests.test_claude_english_greeting_uses_preview_only_without_fallback) ... ok
+2026-12-12T21:18:23.8434647Z test_completed_avatar_activity_and_holiday (test_desktop_session.DesktopSessionTests.test_completed_avatar_activity_and_holiday) ... ok
+2026-12-12T21:18:24.4815010Z test_completed_outfit_persists_in_each_profile (test_desktop_session.DesktopSessionTests.test_completed_outfit_persists_in_each_profile) ... ok
+2026-12-12T21:18:25.0081210Z test_compound_identity_questions_stay_in_active_profile (test_desktop_session.DesktopSessionTests.test_compound_identity_questions_stay_in_active_profile) ... ok
+2026-12-12T21:18:25.2184849Z test_discard_and_command_protection (test_desktop_session.DesktopSessionTests.test_discard_and_command_protection) ... ok
+2026-12-12T21:18:25.6757263Z test_keyboard_mode_defaults_persists_and_is_profile_specific (test_desktop_session.DesktopSessionTests.test_keyboard_mode_defaults_persists_and_is_profile_specific) ... ok
+2026-12-12T21:18:27.4019251Z test_local_device_and_reported_city_grounded_without_inference (test_desktop_session.DesktopSessionTests.test_local_device_and_reported_city_grounded_without_inference) ... ok
+2026-12-12T21:18:27.7141878Z test_missing_saved_microphone_does_not_record (test_desktop_session.DesktopSessionTests.test_missing_saved_microphone_does_not_record) ... ok
+2026-12-12T21:18:28.0313768Z test_no_recording_or_download_at_launch (test_desktop_session.DesktopSessionTests.test_no_recording_or_download_at_launch) ... ok
+2026-12-12T21:18:30.0959955Z test_profiles_isolate_memory_context_and_settings (test_desktop_session.DesktopSessionTests.test_profiles_isolate_memory_context_and_settings) ... ok
+2026-12-12T21:18:30.5779045Z test_regional_claude_english_is_profile_scoped_and_uses_claude (test_desktop_session.DesktopSessionTests.test_regional_claude_english_is_profile_scoped_and_uses_claude) ... ok
+2026-12-12T21:18:30.8388370Z test_rejected_wardrobe_cannot_be_selected_and_old_preference_survives (test_desktop_session.DesktopSessionTests.test_rejected_wardrobe_cannot_be_selected_and_old_preference_survives) ... ok
+2026-12-12T21:18:31.3888172Z test_reported_ammunition_animation_error_and_avatar_awareness (test_desktop_session.DesktopSessionTests.test_reported_ammunition_animation_error_and_avatar_awareness) ... ok
+2026-12-12T21:18:31.6630836Z test_selected_text_file_is_read_only_and_not_memory (test_desktop_session.DesktopSessionTests.test_selected_text_file_is_read_only_and_not_memory) ... ok
+2026-12-12T21:18:31.9496103Z test_shared_database_and_settings_persist (test_desktop_session.DesktopSessionTests.test_shared_database_and_settings_persist) ... ok
+2026-12-12T21:18:32.2122057Z test_spoken_reply_uses_selected_language (test_desktop_session.DesktopSessionTests.test_spoken_reply_uses_selected_language) ... ok
+2026-12-12T21:18:32.6516441Z test_switch_discards_pending_speech_and_memory_request (test_desktop_session.DesktopSessionTests.test_switch_discards_pending_speech_and_memory_request) ... ok
+2026-12-12T21:18:32.9619103Z test_transcript_confirmation_and_progress (test_desktop_session.DesktopSessionTests.test_transcript_confirmation_and_progress) ... ok
+2026-12-12T21:18:33.4094420Z test_translation_uses_target_language_for_audio_without_changing_preferences (test_desktop_session.DesktopSessionTests.test_translation_uses_target_language_for_audio_without_changing_preferences) ... ok
+2026-12-12T21:18:33.4143238Z test_bilingual_gesture_candidates (test_desktop_session.TouchInputTests.test_bilingual_gesture_candidates) ... ok
+2026-12-12T21:18:33.4145048Z test_controller_navigation_edges_and_stick_deadzone (test_desktop_session.TouchInputTests.test_controller_navigation_edges_and_stick_deadzone) ... ok
+2026-12-12T21:18:33.4146973Z test_controller_second_slot_and_b_x_edges (test_desktop_session.TouchInputTests.test_controller_second_slot_and_b_x_edges) ... ok
+2026-12-12T21:18:33.4152232Z test_external_keyboard_probe_refreshes_after_hotplug (test_desktop_session.TouchInputTests.test_external_keyboard_probe_refreshes_after_hotplug) ... ok
+2026-12-12T21:18:33.4153243Z test_external_keyboard_transport_classification (test_desktop_session.TouchInputTests.test_external_keyboard_transport_classification) ... ok
+2026-12-12T21:18:33.4154257Z test_key_geometry_while_popup_has_capture (test_desktop_session.TouchInputTests.test_key_geometry_while_popup_has_capture) ... ok
+2026-12-12T21:18:33.4155270Z test_keyboard_overlay_avoids_avatar_when_room_exists (test_desktop_session.TouchInputTests.test_keyboard_overlay_avoids_avatar_when_room_exists) ... ok
+2026-12-12T21:18:33.4156803Z test_keyboard_uses_secondary_monitor_coordinates_and_work_area (test_desktop_session.TouchInputTests.test_keyboard_uses_secondary_monitor_coordinates_and_work_area) ... ok
+2026-12-12T21:18:33.4173323Z test_prefix_predictions_and_tolerant_swipe (test_desktop_session.TouchInputTests.test_prefix_predictions_and_tolerant_swipe) ... ok
+2026-12-12T21:18:33.5547935Z test_calendar_actual_and_observed_boundary (test_environment_5.EnvironmentalTests.test_calendar_actual_and_observed_boundary) ... ok
+2026-12-12T21:18:33.7239313Z test_calendar_personal_boundary_and_pending_memory (test_environment_5.EnvironmentalTests.test_calendar_personal_boundary_and_pending_memory) ... ok
+2026-12-12T21:18:33.9861636Z test_clock_and_tomorrow_across_year (test_environment_5.EnvironmentalTests.test_clock_and_tomorrow_across_year) ... ok
+2026-12-12T21:18:34.1571562Z test_context_uses_one_clock_read (test_environment_5.EnvironmentalTests.test_context_uses_one_clock_read) ... ok
+2026-12-12T21:18:34.3135274Z test_device_identity_not_guessed (test_environment_5.EnvironmentalTests.test_device_identity_not_guessed) ... ok
+2026-12-12T21:18:34.7448425Z test_location_survives_restart_and_is_private (test_environment_5.EnvironmentalTests.test_location_survives_restart_and_is_private) ... ok
+2026-12-12T21:18:35.1404194Z test_power_and_dock_independent_and_fresh (test_environment_5.EnvironmentalTests.test_power_and_dock_independent_and_fresh) ... ok
+2026-12-12T21:18:35.4357069Z test_unknown_is_not_false (test_environment_5.EnvironmentalTests.test_unknown_is_not_false) ... ok
+2026-12-12T21:18:35.6459118Z test_current_truth_and_competing_scopes (test_evidence_attribution_1d4.EvidenceAttributionTests.test_current_truth_and_competing_scopes) ... ok
+2026-12-12T21:18:35.8691227Z test_material_and_correction (test_evidence_attribution_1d4.EvidenceAttributionTests.test_material_and_correction) ... ok
+2026-12-12T21:18:36.0873911Z test_missing_and_ambiguous_do_not_expose_other_subjects (test_evidence_attribution_1d4.EvidenceAttributionTests.test_missing_and_ambiguous_do_not_expose_other_subjects) ... ok
+2026-12-12T21:18:36.3132861Z test_spanish_weight_and_conflict (test_evidence_attribution_1d4.EvidenceAttributionTests.test_spanish_weight_and_conflict) ... ok
+2026-12-12T21:18:36.5211491Z test_unresolved_correction_and_complex_statement (test_evidence_attribution_1d4.EvidenceAttributionTests.test_unresolved_correction_and_complex_statement) ... ok
+2026-12-12T21:18:36.5214223Z test_acceleration_options_and_layer_budget_are_bounded (test_gpu.GpuEvidenceTests.test_acceleration_options_and_layer_budget_are_bounded) ... ok
+2026-12-12T21:18:36.5221158Z test_allocation_and_discovery_do_not_prove_vulkan (test_gpu.GpuEvidenceTests.test_allocation_and_discovery_do_not_prove_vulkan) ... ok
+2026-12-12T21:18:36.5222752Z test_current_llama_server_startup_is_recognized (test_gpu.GpuEvidenceTests.test_current_llama_server_startup_is_recognized) ... ok
+2026-12-12T21:18:36.5224212Z test_legacy_runner_flash_and_cache_from_context_logs (test_gpu.GpuEvidenceTests.test_legacy_runner_flash_and_cache_from_context_logs) ... ok
+2026-12-12T21:18:36.5228804Z test_runtime_does_not_restart_when_external_service_has_bad_inventory (test_gpu.GpuEvidenceTests.test_runtime_does_not_restart_when_external_service_has_bad_inventory) ... ok
+2026-12-12T21:18:36.5266832Z test_sensor_support_and_units (test_gpu.GpuEvidenceTests.test_sensor_support_and_units) ... ok
+2026-12-12T21:18:36.5268044Z test_unrecognized_and_overlong_logs_cannot_store_sensitive_values (test_gpu.GpuEvidenceTests.test_unrecognized_and_overlong_logs_cannot_store_sensitive_values) ... ok
+2026-12-12T21:18:36.5565885Z test_windows_job_reaps_its_private_runner (test_gpu.GpuEvidenceTests.test_windows_job_reaps_its_private_runner) ... ok
+2026-12-12T21:18:36.5572278Z test_preload_is_one_empty_request_with_identical_runner_options (test_gpu.ProgressiveTransportTests.test_preload_is_one_empty_request_with_identical_runner_options) ... ok
+2026-12-12T21:18:36.5585565Z test_stream_error_does_not_generate_a_final_answer_or_retry (test_gpu.ProgressiveTransportTests.test_stream_error_does_not_generate_a_final_answer_or_retry) ... ok
+2026-12-12T21:18:36.5592666Z test_text_only_stream_uses_loopback_and_bounded_options (test_gpu.ProgressiveTransportTests.test_text_only_stream_uses_loopback_and_bounded_options) ... ok
+2026-12-12T21:18:36.5594153Z test_active_generation_invalidates_during_reload (test_gpu.RunnerGenerationTests.test_active_generation_invalidates_during_reload) ... ok
+2026-12-12T21:18:36.8739479Z test_conflict_negation_and_ambiguous_subject (test_grounded_recall_4a.GroundingTests.test_conflict_negation_and_ambiguous_subject) ... ok
+2026-12-12T21:18:37.2528970Z test_creator_neural_payload_distinguishes_named_testimony_and_history (test_grounded_recall_4a.GroundingTests.test_creator_neural_payload_distinguishes_named_testimony_and_history) ... ok
+2026-12-12T21:18:37.7476406Z test_exact_subject_and_relation_correction_restart_deletion (test_grounded_recall_4a.GroundingTests.test_exact_subject_and_relation_correction_restart_deletion) ... ok
+2026-12-12T21:18:38.0491420Z test_mixed_subjects_and_explicit_json_format (test_grounded_recall_4a.GroundingTests.test_mixed_subjects_and_explicit_json_format) ... ok
+2026-12-12T21:18:38.4947841Z test_named_creator_and_language (test_grounded_recall_4a.GroundingTests.test_named_creator_and_language) ... ok
+2026-12-12T21:18:38.7016994Z test_narrow_neural_prompt_excludes_distractors_without_scripted_reply (test_grounded_recall_4a.GroundingTests.test_narrow_neural_prompt_excludes_distractors_without_scripted_reply) ... ok
+2026-12-12T21:18:38.9607737Z test_oversized_exact_evidence_keeps_context_budget (test_grounded_recall_4a.GroundingTests.test_oversized_exact_evidence_keeps_context_budget) ... ok
+2026-12-12T21:18:39.1848479Z test_session_testimony_is_not_persistent_and_new_chat_removes_it (test_grounded_recall_4a.GroundingTests.test_session_testimony_is_not_persistent_and_new_chat_removes_it) ... ok
+2026-12-12T21:18:39.3687002Z test_ack_preserves_session_not_database (test_grounding_corrections_4a1.GroundingCorrectionTests.test_ack_preserves_session_not_database) ... ok
+2026-12-12T21:18:39.8631869Z test_creator_missing_conflicting_and_shared_provenance (test_grounding_corrections_4a1.GroundingCorrectionTests.test_creator_missing_conflicting_and_shared_provenance) ... ok
+2026-12-12T21:18:40.5613204Z test_creator_sequence_is_explicit_even_without_testimony (test_grounding_corrections_4a1.GroundingCorrectionTests.test_creator_sequence_is_explicit_even_without_testimony) ... ok
+2026-12-12T21:18:40.7463950Z test_creator_wire_uses_readable_labels_not_internal_keys (test_grounding_corrections_4a1.GroundingCorrectionTests.test_creator_wire_uses_readable_labels_not_internal_keys) ... ok
+2026-12-12T21:18:40.7465309Z test_literal_ack_route_is_narrow_and_general (test_grounding_corrections_4a1.GroundingCorrectionTests.test_literal_ack_route_is_narrow_and_general) ... ok
+2026-12-12T21:18:40.7466187Z test_quality_rejects_unfounded_extra_or_reassigned_claims (test_grounding_corrections_4a1.GroundingCorrectionTests.test_quality_rejects_unfounded_extra_or_reassigned_claims) ... ok
+2026-12-12T21:18:40.7471421Z test_real_adapter_ack_uses_one_call_without_rewriting (test_grounding_corrections_4a1.GroundingCorrectionTests.test_real_adapter_ack_uses_one_call_without_rewriting) ... ok
+2026-12-12T21:18:40.9655547Z test_language_retry_preserves_first_pass_and_review (test_hardware_feedback.HardwareFeedbackTests.test_language_retry_preserves_first_pass_and_review) ... ok
+2026-12-12T21:18:40.9657543Z test_only_disconnected_edge_fragments_are_removed (test_hardware_feedback.HardwareFeedbackTests.test_only_disconnected_edge_fragments_are_removed) ... ok
+2026-12-12T21:18:42.1531361Z test_real_atlas_cleanup (test_hardware_feedback.HardwareFeedbackTests.test_real_atlas_cleanup) ... ok
+2026-12-12T21:18:42.4053595Z test_repair_only_suggests_and_never_persists_unconfirmed (test_hardware_feedback.HardwareFeedbackTests.test_repair_only_suggests_and_never_persists_unconfirmed) ... ok
+2026-12-12T21:18:42.9239729Z test_switch_naturally_and_use_correct_reply_language (test_hardware_feedback.HardwareFeedbackTests.test_switch_naturally_and_use_correct_reply_language) ... ok
+2026-12-12T21:18:43.5968128Z test_distinct_name_and_full_birth_date_persist_across_profiles (test_identity_recall_085.IdentityRecall085Tests.test_distinct_name_and_full_birth_date_persist_across_profiles) ... ok
+2026-12-12T21:18:44.2632725Z test_natural_name_and_birthday_after_restart (test_identity_recall_085.IdentityRecall085Tests.test_natural_name_and_birthday_after_restart) ... ok
+2026-12-12T21:18:44.4854934Z test_no_implicit_recall_for_quoted_or_unrelated_questions (test_identity_recall_085.IdentityRecall085Tests.test_no_implicit_recall_for_quoted_or_unrelated_questions) ... ok
+2026-12-12T21:18:44.4861993Z test_docked_restart_and_failed_admission_latches_cpu (test_integrated_acceleration_1ef2.IntegratedAccelerationTests.test_docked_restart_and_failed_admission_latches_cpu) ... ok
+2026-12-12T21:18:44.4863489Z test_external_and_busy_never_restart_or_change (test_integrated_acceleration_1ef2.IntegratedAccelerationTests.test_external_and_busy_never_restart_or_change) ... ok
+2026-12-12T21:18:44.4866317Z test_preflight_and_explicit_vulkan_selection (test_integrated_acceleration_1ef2.IntegratedAccelerationTests.test_preflight_and_explicit_vulkan_selection) ... ok
+2026-12-12T21:18:44.4867349Z test_semantic_guidance_no_format_or_topic_hardcoding (test_integrated_acceleration_1ef2.IntegratedAccelerationTests.test_semantic_guidance_no_format_or_topic_hardcoding) ... ok
+2026-12-12T21:18:44.4882003Z test_local_model_rejection_is_one_call_not_backend_failure (test_integrated_output_contract.IntegratedOutputContractTests.test_local_model_rejection_is_one_call_not_backend_failure) ... ok
+2026-12-12T21:18:44.6478888Z test_rejected_content_does_not_enter_working_memory (test_integrated_output_contract.IntegratedOutputContractTests.test_rejected_content_does_not_enter_working_memory) ... ok
+2026-12-12T21:18:44.6482104Z test_structured_and_truncated_rejections (test_integrated_output_contract.IntegratedOutputContractTests.test_structured_and_truncated_rejections) ... ok
+2026-12-12T21:18:44.6483043Z test_valid_requested_formats (test_integrated_output_contract.IntegratedOutputContractTests.test_valid_requested_formats) ... ok
+2026-12-12T21:18:44.6484305Z test_only_old_and_new_are_changed (test_k01b_highlight.HighlightTest.test_only_old_and_new_are_changed) ... ok
+2026-12-12T21:18:45.0038725Z test_geometry_retarget_keeps_index_and_rebuilds_templates (test_k01b_retarget.RetargetTest.test_geometry_retarget_keeps_index_and_rebuilds_templates) ... ok
+2026-12-12T21:18:45.0042322Z test_action_glosses_distinguish_move_delete_lose_and_copy (test_language_grounding_4b1.FinalLanguageTests.test_action_glosses_distinguish_move_delete_lose_and_copy) ... ok
+2026-12-12T21:18:45.0102119Z test_full_legacy_fidelity_preserves_source_digits_and_direct_address (test_language_grounding_4b1.FinalLanguageTests.test_full_legacy_fidelity_preserves_source_digits_and_direct_address) ... ok
+2026-12-12T21:18:45.0108109Z test_native_regional_address_requirement_uses_source_only (test_language_grounding_4b1.FinalLanguageTests.test_native_regional_address_requirement_uses_source_only) ... ok
+2026-12-12T21:18:45.0114846Z test_register_hints_preserve_actual_sentiment_and_address (test_language_grounding_4b1.FinalLanguageTests.test_register_hints_preserve_actual_sentiment_and_address) ... ok
+2026-12-12T21:18:45.2922919Z test_session_usage_neural_call_no_persistence_or_rewrite (test_language_grounding_4b1.FinalLanguageTests.test_session_usage_neural_call_no_persistence_or_rewrite) ... ok
+2026-12-12T21:18:45.2924407Z test_session_usage_only_matches_original_current_subject (test_language_grounding_4b1.FinalLanguageTests.test_session_usage_only_matches_original_current_subject) ... ok
+2026-12-12T21:18:45.2926892Z test_terminal_constraint_and_quote_negative_controls (test_language_grounding_4b1.FinalLanguageTests.test_terminal_constraint_and_quote_negative_controls) ... ok
+2026-12-12T21:18:46.0500050Z test_transform_routes_keep_constraints_separate_and_raw_output (test_language_grounding_4b1.FinalLanguageTests.test_transform_routes_keep_constraints_separate_and_raw_output) ... ok
+2026-12-12T21:18:46.2334857Z test_adaptive_retention_is_neural_only_and_zero_overrides (test_language_model.LanguageIntegrationTests.test_adaptive_retention_is_neural_only_and_zero_overrides) ... ok
+2026-12-12T21:18:46.3948746Z test_chat_does_not_dispatch_commands (test_language_model.LanguageIntegrationTests.test_chat_does_not_dispatch_commands) ... ok
+2026-12-12T21:18:46.3962785Z test_colloquial_prompt_preserves_original_and_target_language (test_language_model.LanguageIntegrationTests.test_colloquial_prompt_preserves_original_and_target_language) ... ok
+2026-12-12T21:18:46.3964050Z test_compact_prompt_retains_critical_instructions_and_full_fallback (test_language_model.LanguageIntegrationTests.test_compact_prompt_retains_critical_instructions_and_full_fallback) ... ok
+2026-12-12T21:18:46.4419464Z test_context_fit_matches_previous_serialization_across_budgets (test_language_model.LanguageIntegrationTests.test_context_fit_matches_previous_serialization_across_budgets) ... ok
+2026-12-12T21:18:46.6747954Z test_correction_clears_stale_session_and_preserves_memory (test_language_model.LanguageIntegrationTests.test_correction_clears_stale_session_and_preserves_memory) ... ok
+2026-12-12T21:18:46.6764614Z test_empty_response_rejected (test_language_model.LanguageIntegrationTests.test_empty_response_rejected) ... ok
+2026-12-12T21:18:46.6777839Z test_experimental_runner_options_match_chat_and_repair (test_language_model.LanguageIntegrationTests.test_experimental_runner_options_match_chat_and_repair) ... ok
+2026-12-12T21:18:46.6788510Z test_explicit_brief_answer_uses_smaller_budget_and_reports_calls (test_language_model.LanguageIntegrationTests.test_explicit_brief_answer_uses_smaller_budget_and_reports_calls) ... ok
+2026-12-12T21:18:46.6789650Z test_handheld_benchmark_summary_keeps_quality_and_latency_separate (test_language_model.LanguageIntegrationTests.test_handheld_benchmark_summary_keeps_quality_and_latency_separate) ... ok
+2026-12-12T21:18:46.6790780Z test_handheld_reply_budget_preserves_detailed_requests (test_language_model.LanguageIntegrationTests.test_handheld_reply_budget_preserves_detailed_requests) ... ok
+2026-12-12T21:18:46.8883411Z test_inline_translation_passes_no_private_context_or_misleading_evidence_counts (test_language_model.LanguageIntegrationTests.test_inline_translation_passes_no_private_context_or_misleading_evidence_counts) ... ok
+2026-12-12T21:18:46.8902935Z test_lean_native_translation_omits_unrelated_private_context (test_language_model.LanguageIntegrationTests.test_lean_native_translation_omits_unrelated_private_context) ... ok
+2026-12-12T21:18:46.8921004Z test_lean_prompt_reduces_bytes_without_dropping_evidence (test_language_model.LanguageIntegrationTests.test_lean_prompt_reduces_bytes_without_dropping_evidence) ... ok
+2026-12-12T21:18:46.8947015Z test_lean_static_prefix_survives_subject_changes_and_fresh_memory (test_language_model.LanguageIntegrationTests.test_lean_static_prefix_survives_subject_changes_and_fresh_memory) ... ok
+2026-12-12T21:18:46.8960287Z test_lean_translation_glosses_keep_static_prefix (test_language_model.LanguageIntegrationTests.test_lean_translation_glosses_keep_static_prefix) ... ok
+2026-12-12T21:18:46.8974615Z test_legacy_model_payload_remains_available_for_comparison (test_language_model.LanguageIntegrationTests.test_legacy_model_payload_remains_available_for_comparison) ... ok
+2026-12-12T21:18:46.8990105Z test_native_requests_keep_context_for_followups_and_selected_files (test_language_model.LanguageIntegrationTests.test_native_requests_keep_context_for_followups_and_selected_files) ... ok
+2026-12-12T21:18:46.9026899Z test_neural_memory_subject_guidance_in_both_payload_layouts (test_language_model.LanguageIntegrationTests.test_neural_memory_subject_guidance_in_both_payload_layouts) ... ok
+2026-12-12T21:18:46.9028245Z test_prefix_benchmark_reports_observations_not_cache_hits (test_language_model.LanguageIntegrationTests.test_prefix_benchmark_reports_observations_not_cache_hits) ... ok
+2026-12-12T21:18:46.9037954Z test_regional_glosses_are_bounded_and_ambiguous (test_language_model.LanguageIntegrationTests.test_regional_glosses_are_bounded_and_ambiguous) ... ok
+2026-12-12T21:18:46.9039085Z test_regional_language_selection_and_explicit_switch (test_language_model.LanguageIntegrationTests.test_regional_language_selection_and_explicit_switch) ... ok
+2026-12-12T21:18:46.9048183Z test_repair_dialect_hints_do_not_replace_original (test_language_model.LanguageIntegrationTests.test_repair_dialect_hints_do_not_replace_original) ... ok
+2026-12-12T21:18:46.9058491Z test_request_is_local_bounded_and_bilingual (test_language_model.LanguageIntegrationTests.test_request_is_local_bounded_and_bilingual) ... ok
+2026-12-12T21:18:47.2388715Z test_session_context_bounded_and_not_persisted (test_language_model.LanguageIntegrationTests.test_session_context_bounded_and_not_persisted) ... ok
+2026-12-12T21:18:47.2389629Z test_parse_engine_event (test_lipsync.LipSyncTests.test_parse_engine_event) ... ok
+2026-12-12T21:18:47.2391576Z test_portrait_asset (test_lipsync.LipSyncTests.test_portrait_asset) ... ok
+2026-12-12T21:18:47.2393037Z test_sound_categories_and_silence (test_lipsync.LipSyncTests.test_sound_categories_and_silence) ... ok
+2026-12-12T21:18:47.2417782Z test_application_lock_prevents_update_while_open (test_maintenance.MaintenanceTests.test_application_lock_prevents_update_while_open) ... ok
+2026-12-12T21:18:47.2755777Z test_archive_traversal_and_private_data_rejected (test_maintenance.MaintenanceTests.test_archive_traversal_and_private_data_rejected) ... ok
+2026-12-12T21:18:47.2757742Z test_commit_validation (test_maintenance.MaintenanceTests.test_commit_validation) ... ok
+2026-12-12T21:18:47.2778767Z test_corrupt_db_fails_without_valid_snapshot (test_maintenance.MaintenanceTests.test_corrupt_db_fails_without_valid_snapshot) ... ok
+2026-12-12T21:18:47.3008877Z test_extracted_animation_atlases_are_adopted_only_with_the_shipped_hashes (test_maintenance.MaintenanceTests.test_extracted_animation_atlases_are_adopted_only_with_the_shipped_hashes) ... ok
+2026-12-12T21:18:47.3710869Z test_extracted_desktop_archive_can_update_and_roll_back (test_maintenance.MaintenanceTests.test_extracted_desktop_archive_can_update_and_roll_back) ... ok
+2026-12-12T21:18:47.4260141Z test_failed_update_restores_changed_files (test_maintenance.MaintenanceTests.test_failed_update_restores_changed_files) ... ok
+2026-12-12T21:18:47.4386418Z test_interrupted_or_unapproved_download_never_reaches_memory_backup (test_maintenance.MaintenanceTests.test_interrupted_or_unapproved_download_never_reaches_memory_backup) ... ok
+2026-12-12T21:18:48.0371578Z test_memory_backup_preserves_cognitive_state (test_maintenance.MaintenanceTests.test_memory_backup_preserves_cognitive_state) ... ok
+2026-12-12T21:18:48.0377315Z test_missing_db_not_created (test_maintenance.MaintenanceTests.test_missing_db_not_created) ... ok
+2026-12-12T21:18:48.1499451Z test_multiple_updates_keep_single_delta_and_remove_obsolete (test_maintenance.MaintenanceTests.test_multiple_updates_keep_single_delta_and_remove_obsolete) ... ok
+2026-12-12T21:18:48.1607093Z test_recovery_of_interrupted_transaction (test_maintenance.MaintenanceTests.test_recovery_of_interrupted_transaction) ... ok
+2026-12-12T21:18:48.1630279Z test_release_git_tree_requires_exact_bytes_and_mode (test_maintenance.MaintenanceTests.test_release_git_tree_requires_exact_bytes_and_mode) ... ok
+2026-12-12T21:18:48.1692465Z test_symlink_and_missing_required_files_rejected (test_maintenance.MaintenanceTests.test_symlink_and_missing_required_files_rejected) ... ok
+2026-12-12T21:18:48.1802531Z test_unmanaged_collision_refused (test_maintenance.MaintenanceTests.test_unmanaged_collision_refused) ... ok
+2026-12-12T21:18:48.3568755Z test_unpackaged_runtime_tool_adoption_preserves_private_collisions (test_maintenance.MaintenanceTests.test_unpackaged_runtime_tool_adoption_preserves_private_collisions) ... ok
+2026-12-12T21:18:48.5163700Z test_update_reuses_folder_and_preserves_memory (test_maintenance.MaintenanceTests.test_update_reuses_folder_and_preserves_memory) ... ok
+2026-12-12T21:18:48.7346222Z test_version_jump_with_real_archive_and_family_backups (test_maintenance.MaintenanceTests.test_version_jump_with_real_archive_and_family_backups) ... ok
+2026-12-12T21:18:48.7442789Z test_wrong_release_version_never_replaces_files (test_maintenance.MaintenanceTests.test_wrong_release_version_never_replaces_files) ... ok
+2026-12-12T21:18:48.7492570Z test_existing_runtime_is_never_replaced (test_managed_ollama_package.ManagedOllamaPackageTests.test_existing_runtime_is_never_replaced) ... ok
+2026-12-12T21:18:48.7685601Z test_partial_extraction_cleans_up_and_can_be_retried (test_managed_ollama_package.ManagedOllamaPackageTests.test_partial_extraction_cleans_up_and_can_be_retried) ... ok
+2026-12-12T21:18:48.7865423Z test_stages_only_pinned_files_and_preserves_models_and_profiles (test_managed_ollama_package.ManagedOllamaPackageTests.test_stages_only_pinned_files_and_preserves_models_and_profiles) ... ok
+2026-12-12T21:18:48.7950376Z test_wrong_digest_or_missing_member_never_publishes_a_runtime (test_managed_ollama_package.ManagedOllamaPackageTests.test_wrong_digest_or_missing_member_never_publishes_a_runtime) ... ok
+2026-12-12T21:18:49.0209816Z test_bare_request_and_character (test_memory_scope_083.ScopedMemoryTests.test_bare_request_and_character) ... ok
+2026-12-12T21:18:49.5083370Z test_bilingual_preference_paraphrases_use_verified_memory (test_memory_scope_083.ScopedMemoryTests.test_bilingual_preference_paraphrases_use_verified_memory) ... ok
+2026-12-12T21:18:50.1782121Z test_profile_and_general_scope_restart_and_model_switch (test_memory_scope_083.ScopedMemoryTests.test_profile_and_general_scope_restart_and_model_switch) ... ok
+2026-12-12T21:18:51.8561931Z test_explicit_save_and_forgotten_fact_context (test_memory_stress.MemoryStressTests.test_explicit_save_and_forgotten_fact_context) ... ok
+2026-12-12T21:19:27.2503165Z test_full_store_and_restart_cycles (test_memory_stress.MemoryStressTests.test_full_store_and_restart_cycles) ... ok
+2026-12-12T21:19:28.8367482Z test_profile_switch_and_confirmed_voice (test_memory_stress.MemoryStressTests.test_profile_switch_and_confirmed_voice) ... ok
+2026-12-12T21:19:29.0308537Z test_delete_memory (test_mind.MindTests.test_delete_memory) ... ok
+2026-12-12T21:19:29.2784039Z test_failure_preserves_memory (test_mind.MindTests.test_failure_preserves_memory) ... ok
+2026-12-12T21:19:29.4501634Z test_feedback_lifecycle (test_mind.MindTests.test_feedback_lifecycle) ... ok
+2026-12-12T21:19:29.7271418Z test_goal_lifecycle (test_mind.MindTests.test_goal_lifecycle) ... ok
+2026-12-12T21:19:29.9342718Z test_model_context_and_no_implicit_writes (test_mind.MindTests.test_model_context_and_no_implicit_writes) ... ok
+2026-12-12T21:19:30.1020511Z test_no_model_and_reflection (test_mind.MindTests.test_no_model_and_reflection) ... ok
+2026-12-12T21:19:30.2658234Z test_restart_and_recall (test_mind.MindTests.test_restart_and_recall) ... ok
+2026-12-12T21:19:30.3867759Z test_validation (test_mind.MindTests.test_validation) ... ok
+2026-12-12T21:19:30.3869741Z test_exact_format_does_not_credit_the_answer_inside_explanatory_prose (test_model_benchmark.ModelBenchmarkTests.test_exact_format_does_not_credit_the_answer_inside_explanatory_prose) ... ok
+2026-12-12T21:19:30.3891777Z test_phase_summary_excludes_first_turn_from_subsequent_medians (test_model_benchmark.ModelBenchmarkTests.test_phase_summary_excludes_first_turn_from_subsequent_medians) ... ok
+2026-12-12T21:19:30.3893627Z test_recall_rejects_ignorance_negation_and_stale_values (test_model_benchmark.ModelBenchmarkTests.test_recall_rejects_ignorance_negation_and_stale_values) ... ok
+2026-12-12T21:19:30.3895183Z test_recall_scores_the_operator_as_the_subject (test_model_benchmark.ModelBenchmarkTests.test_recall_scores_the_operator_as_the_subject) ... ok
+2026-12-12T21:19:30.3896874Z test_stream_reports_first_visible_text_and_final_metrics (test_model_benchmark.ModelBenchmarkTests.test_stream_reports_first_visible_text_and_final_metrics) ... ok
+2026-12-12T21:19:30.3899602Z test_translation_gate_rejects_an_optional_action_or_changed_quantity (test_model_benchmark.ModelBenchmarkTests.test_translation_gate_rejects_an_optional_action_or_changed_quantity) ... ok
+2026-12-12T21:19:30.3909444Z test_unfinished_stream_cannot_count_as_a_generation (test_model_benchmark.ModelBenchmarkTests.test_unfinished_stream_cannot_count_as_a_generation) ... ok
+2026-12-12T21:19:30.3913064Z test_venezuelan_translation_accepts_regional_enthusiasm_and_preserves_polarity (test_model_benchmark.ModelBenchmarkTests.test_venezuelan_translation_accepts_regional_enthusiasm_and_preserves_polarity) ... ok
+2026-12-12T21:19:30.8609428Z test_compound_correction_preserves_other_fact (test_natural_recall_1d.NaturalRecall1DTests.test_compound_correction_preserves_other_fact) ... ok
+2026-12-12T21:19:31.1821458Z test_compound_identity_natural_paraphrase_and_restart (test_natural_recall_1d.NaturalRecall1DTests.test_compound_identity_natural_paraphrase_and_restart) ... ok
+2026-12-12T21:19:35.1133349Z test_extended_adversarial_natural_recall (test_natural_recall_1d.NaturalRecall1DTests.test_extended_adversarial_natural_recall) ... ok
+2026-12-12T21:19:35.3379767Z test_forced_chat_not_intercepted (test_natural_recall_1d.NaturalRecall1DTests.test_forced_chat_not_intercepted) ... ok
+2026-12-12T21:19:35.5739193Z test_forced_session_color_uses_only_operator_evidence (test_natural_recall_1d.NaturalRecall1DTests.test_forced_session_color_uses_only_operator_evidence) ... ok
+2026-12-12T21:19:35.9432847Z test_gendered_relationships_do_not_alias_distinct_people (test_natural_recall_1d.NaturalRecall1DTests.test_gendered_relationships_do_not_alias_distinct_people) ... ok
+2026-12-12T21:19:36.1356950Z test_no_unsafe_identity_or_relation_inference (test_natural_recall_1d.NaturalRecall1DTests.test_no_unsafe_identity_or_relation_inference) ... ok
+2026-12-12T21:19:36.3682078Z test_persona_reads_actual_character_and_capability (test_natural_recall_1d.NaturalRecall1DTests.test_persona_reads_actual_character_and_capability) ... ok
+2026-12-12T21:19:36.9558038Z test_relationship_recall_conflict_correction_and_isolation (test_natural_recall_1d.NaturalRecall1DTests.test_relationship_recall_conflict_correction_and_isolation) ... ok
+2026-12-12T21:19:37.2446661Z test_session_corrections_and_distinct_locations (test_natural_recall_1d.NaturalRecall1DTests.test_session_corrections_and_distinct_locations) ... ok
+2026-12-12T21:19:37.4190659Z test_session_user_attribution_and_reset (test_natural_recall_1d.NaturalRecall1DTests.test_session_user_attribution_and_reset) ... ok
+2026-12-12T21:19:37.4220222Z test_both_engines_project_strong_english_and_keep_identity (test_neural_voice.NeuralVoiceTests.test_both_engines_project_strong_english_and_keep_identity) ... ok
+2026-12-12T21:19:37.4221849Z test_both_voice_engines_use_supported_caracas_phones (test_neural_voice.NeuralVoiceTests.test_both_voice_engines_use_supported_caracas_phones) ... ok
+2026-12-12T21:19:37.6468758Z test_cached_fallback_replay_does_not_retry_dora (test_neural_voice.NeuralVoiceTests.test_cached_fallback_replay_does_not_retry_dora) ... ok
+2026-12-12T21:19:37.7947154Z test_cancelled_warm_preparation_releases_child_and_can_render_again (test_neural_voice.NeuralVoiceTests.test_cancelled_warm_preparation_releases_child_and_can_render_again) ... ok
+2026-12-12T21:19:37.7948116Z test_caracas_contextual_pronunciation_preserves_boundaries (test_neural_voice.NeuralVoiceTests.test_caracas_contextual_pronunciation_preserves_boundaries) ... ok
+2026-12-12T21:19:37.7949491Z test_claude_mixed_previews_keep_curated_stress_on_the_short_switch (test_neural_voice.NeuralVoiceTests.test_claude_mixed_previews_keep_curated_stress_on_the_short_switch) ... ok
+2026-12-12T21:19:38.1976994Z test_default_and_saved_backup (test_neural_voice.NeuralVoiceTests.test_default_and_saved_backup) ... ok
+2026-12-12T21:19:38.1978905Z test_english_accent_profiles_preserve_independent_articulation (test_neural_voice.NeuralVoiceTests.test_english_accent_profiles_preserve_independent_articulation) ... ok
+2026-12-12T21:19:38.4126656Z test_failed_setup_preserves_voice_selection (test_neural_voice.NeuralVoiceTests.test_failed_setup_preserves_voice_selection) ... ok
+2026-12-12T21:19:38.4139391Z test_fallback_only_before_playback (test_neural_voice.NeuralVoiceTests.test_fallback_only_before_playback) ... ok
+2026-12-12T21:19:38.4191651Z test_install_reuses_verified_asset_and_rejects_bad_replacement (test_neural_voice.NeuralVoiceTests.test_install_reuses_verified_asset_and_rejects_bad_replacement) ... ok
+2026-12-12T21:19:38.6284278Z test_installed_claude_backup_is_used_for_spanish_conversation_only (test_neural_voice.NeuralVoiceTests.test_installed_claude_backup_is_used_for_spanish_conversation_only) ... ok
+2026-12-12T21:19:38.6311860Z test_integrity_rechecks_same_metadata_and_size (test_neural_voice.NeuralVoiceTests.test_integrity_rechecks_same_metadata_and_size) ... ok
+2026-12-12T21:19:38.6312688Z test_language_routing (test_neural_voice.NeuralVoiceTests.test_language_routing) ... ok
+2026-12-12T21:19:38.6319241Z test_linux_playback_feeds_raw_pcm_to_pipewire_and_wav_to_alsa (test_neural_voice.NeuralVoiceTests.test_linux_playback_feeds_raw_pcm_to_pipewire_and_wav_to_alsa) ... ok
+2026-12-12T21:19:38.6321758Z test_mixed_phonemization_uses_same_voice_for_each_annotated_phrase (test_neural_voice.NeuralVoiceTests.test_mixed_phonemization_uses_same_voice_for_each_annotated_phrase) ... ok
+2026-12-12T21:19:38.6330958Z test_named_claude_preview_bypasses_dora_only_for_the_fixed_audition (test_neural_voice.NeuralVoiceTests.test_named_claude_preview_bypasses_dora_only_for_the_fixed_audition) ... ok
+2026-12-12T21:19:38.6332789Z test_named_preview_projects_approved_phoneme_groups_and_restores_spanish (test_neural_voice.NeuralVoiceTests.test_named_preview_projects_approved_phoneme_groups_and_restores_spanish) ... ok
+2026-12-12T21:19:38.6341428Z test_named_preview_rejects_other_text_routes_and_preview_names_before_startup (test_neural_voice.NeuralVoiceTests.test_named_preview_rejects_other_text_routes_and_preview_names_before_startup) ... ok
+2026-12-12T21:19:38.8375510Z test_named_voice_previews_use_the_requested_engine_without_changing_conversation (test_neural_voice.NeuralVoiceTests.test_named_voice_previews_use_the_requested_engine_without_changing_conversation) ... ok
+2026-12-12T21:19:38.8379901Z test_no_download_during_normal_speech (test_neural_voice.NeuralVoiceTests.test_no_download_during_normal_speech) ... ok
+2026-12-12T21:19:39.0546057Z test_no_repetition_after_partial_playback (test_neural_voice.NeuralVoiceTests.test_no_repetition_after_partial_playback) ... ok
+2026-12-12T21:19:39.0548479Z test_python312_playback_without_snd_sync (test_neural_voice.NeuralVoiceTests.test_python312_playback_without_snd_sync) ... ok
+2026-12-12T21:19:39.0556663Z test_regional_cache_never_replays_the_installed_pronunciation (test_neural_voice.NeuralVoiceTests.test_regional_cache_never_replays_the_installed_pronunciation) ... ok
+2026-12-12T21:19:39.0564003Z test_reply_ready_before_playback_and_replay_uses_cached_wave (test_neural_voice.NeuralVoiceTests.test_reply_ready_before_playback_and_replay_uses_cached_wave) ... ok
+2026-12-12T21:19:39.0567007Z test_stop_at_playback_ready_does_not_emit_visemes_or_start_audio (test_neural_voice.NeuralVoiceTests.test_stop_at_playback_ready_does_not_emit_visemes_or_start_audio) ... ok
+2026-12-12T21:19:39.0573373Z test_stop_before_synthesis_or_during_playback_never_falls_back (test_neural_voice.NeuralVoiceTests.test_stop_before_synthesis_or_during_playback_never_falls_back) ... ok
+2026-12-12T21:19:40.1855741Z test_stop_during_conventional_synthesis_cancels_cold_and_warm_children (test_neural_voice.NeuralVoiceTests.test_stop_during_conventional_synthesis_cancels_cold_and_warm_children) ... ok
+2026-12-12T21:19:40.7173498Z test_stop_during_voice_asset_check_skips_synthesis_and_fallback (test_neural_voice.NeuralVoiceTests.test_stop_during_voice_asset_check_skips_synthesis_and_fallback) ... ok
+2026-12-12T21:19:40.7178133Z test_stop_during_wave_analysis_abandons_pending_visemes (test_neural_voice.NeuralVoiceTests.test_stop_during_wave_analysis_abandons_pending_visemes) ... ok
+2026-12-12T21:19:40.7179935Z test_strong_venezuelan_english_preserves_critical_boundaries (test_neural_voice.NeuralVoiceTests.test_strong_venezuelan_english_preserves_critical_boundaries) ... ok
+2026-12-12T21:19:40.7180694Z test_venezuelan_coda_candidate_is_bounded (test_neural_voice.NeuralVoiceTests.test_venezuelan_coda_candidate_is_bounded) ... ok
+2026-12-12T21:19:40.7940043Z test_warm_renderer_reuses_real_child_and_switches_engine (test_neural_voice.NeuralVoiceTests.test_warm_renderer_reuses_real_child_and_switches_engine) ... ok
+2026-12-12T21:19:40.7942569Z test_wave_visemes_follow_the_pcm_and_silence (test_neural_voice.NeuralVoiceTests.test_wave_visemes_follow_the_pcm_and_silence) ... ok
+2026-12-12T21:19:41.0207860Z test_common_words_do_not_retrieve_unrelated_facts (test_neurocontext.NeurocontextTests.test_common_words_do_not_retrieve_unrelated_facts) ... ok
+2026-12-12T21:19:41.5089484Z test_context_payload_budget (test_neurocontext.NeurocontextTests.test_context_payload_budget) ... ok
+2026-12-12T21:19:41.7649099Z test_correction_keeps_id_and_clears_old_context (test_neurocontext.NeurocontextTests.test_correction_keeps_id_and_clears_old_context) ... ok
+2026-12-12T21:19:41.9464574Z test_cross_language_knowledge_retrieval (test_neurocontext.NeurocontextTests.test_cross_language_knowledge_retrieval) ... ok
+2026-12-12T21:19:42.1568190Z test_cross_language_memory_retrieval (test_neurocontext.NeurocontextTests.test_cross_language_memory_retrieval) ... ok
+2026-12-12T21:19:42.3603890Z test_diagnostics_do_not_include_private_content (test_neurocontext.NeurocontextTests.test_diagnostics_do_not_include_private_content) ... ok
+2026-12-12T21:19:42.8323714Z test_model_evidence_excludes_wrong_subject_and_unrelated_preferences (test_neurocontext.NeurocontextTests.test_model_evidence_excludes_wrong_subject_and_unrelated_preferences) ... ok
+2026-12-12T21:19:43.3431962Z test_old_session_detail_retrieved_without_old_assistant_guess (test_neurocontext.NeurocontextTests.test_old_session_detail_retrieved_without_old_assistant_guess) ... ok
+2026-12-12T21:19:43.4935133Z test_retrieval_prefers_topic_matches (test_neurocontext.NeurocontextTests.test_retrieval_prefers_topic_matches) ... ok
+2026-12-12T21:19:44.1809908Z test_session_limit_and_reset (test_neurocontext.NeurocontextTests.test_session_limit_and_reset) ... ok
+2026-12-12T21:19:44.4063464Z test_verified_result_available_for_followup (test_neurocontext.NeurocontextTests.test_verified_result_available_for_followup) ... ok
+2026-12-12T21:19:44.4083259Z test_full_legacy_numeric_source_only (test_numeric_fidelity_61.NumericTransformTests.test_full_legacy_numeric_source_only) ... ok
+2026-12-12T21:19:44.4109413Z test_other_layouts_and_non_numeric_legacy_unchanged (test_numeric_fidelity_61.NumericTransformTests.test_other_layouts_and_non_numeric_legacy_unchanged) ... ok
+2026-12-12T21:19:44.4115830Z test_selected_file_not_routed (test_numeric_fidelity_61.NumericTransformTests.test_selected_file_not_routed) ... ok
+2026-12-12T21:19:44.4126627Z test_target_register_constraints_in_instruction_role (test_numeric_fidelity_61.NumericTransformTests.test_target_register_constraints_in_instruction_role) ... ok
+2026-12-12T21:19:44.4128229Z test_origin_alias_retrieval (test_origin_recall.OriginRecallTests.test_origin_alias_retrieval) ... ok
+2026-12-12T21:19:44.5734839Z test_question_does_not_create_memory (test_origin_recall.OriginRecallTests.test_question_does_not_create_memory) ... ok
+2026-12-12T21:19:45.2176033Z test_saved_origin_after_restart_and_new_chat (test_origin_recall.OriginRecallTests.test_saved_origin_after_restart_and_new_chat) ... ok
+2026-12-12T21:19:45.2183538Z test_request_and_validation_timing_preserves_raw_response (test_pipeline_timings_1ea.TimingTests.test_request_and_validation_timing_preserves_raw_response) ... ok
+2026-12-12T21:19:46.0017401Z test_retry_counts_and_review_and_no_stale_voice_fields (test_pipeline_timings_1ea.TimingTests.test_retry_counts_and_review_and_no_stale_voice_fields) ... ok
+2026-12-12T21:19:47.2406517Z test_assistant_conflict_missing_and_profile_isolation (test_plan_testimony.PlanTestimonyTests.test_assistant_conflict_missing_and_profile_isolation) ... ok
+2026-12-12T21:19:47.6957248Z test_assistant_focused_payload_and_user_clarification (test_plan_testimony.PlanTestimonyTests.test_assistant_focused_payload_and_user_clarification) ... ok
+2026-12-12T21:19:47.8627461Z test_assistant_quotation_and_user_only_never_admitted_as_own (test_plan_testimony.PlanTestimonyTests.test_assistant_quotation_and_user_only_never_admitted_as_own) ... ok
+2026-12-12T21:19:48.1122490Z test_both_speakers_same_scope_english (test_plan_testimony.PlanTestimonyTests.test_both_speakers_same_scope_english) ... ok
+2026-12-12T21:19:48.3325573Z test_both_speakers_spanish_corrections_separate (test_plan_testimony.PlanTestimonyTests.test_both_speakers_spanish_corrections_separate) ... ok
+2026-12-12T21:19:48.5167399Z test_conflict_and_unresolved_correction (test_plan_testimony.PlanTestimonyTests.test_conflict_and_unresolved_correction) ... ok
+2026-12-12T21:19:48.7293631Z test_english_repeat_and_assistant_distractor (test_plan_testimony.PlanTestimonyTests.test_english_repeat_and_assistant_distractor) ... ok
+2026-12-12T21:19:48.9267535Z test_explicit_ack_and_focused_neural_payload (test_plan_testimony.PlanTestimonyTests.test_explicit_ack_and_focused_neural_payload) ... ok
+2026-12-12T21:19:49.2563273Z test_literal_output_request_not_operator_testimony (test_plan_testimony.PlanTestimonyTests.test_literal_output_request_not_operator_testimony) ... ok
+2026-12-12T21:19:49.5871376Z test_profile_isolation_and_clear (test_plan_testimony.PlanTestimonyTests.test_profile_isolation_and_clear) ... ok
+2026-12-12T21:19:49.7588845Z test_spanish_correction (test_plan_testimony.PlanTestimonyTests.test_spanish_correction) ... ok
+2026-12-12T21:19:49.9115112Z test_untrusted_quotes_and_negative_not_admitted (test_plan_testimony.PlanTestimonyTests.test_untrusted_quotes_and_negative_not_admitted) ... ok
+2026-12-12T21:19:49.9119794Z test_generalized_bilingual_arithmetic_and_safe_fallback (test_reasoning_4b.ReasoningTests.test_generalized_bilingual_arithmetic_and_safe_fallback) ... ok
+2026-12-12T21:19:50.2916562Z test_legacy_language_envelope_and_private_context_omission (test_reasoning_4b.ReasoningTests.test_legacy_language_envelope_and_private_context_omission) ... ok
+2026-12-12T21:19:51.1704398Z test_neural_diagnostic_uses_real_call_and_does_not_replace_wrong_output (test_reasoning_4b.ReasoningTests.test_neural_diagnostic_uses_real_call_and_does_not_replace_wrong_output) ... ok
+2026-12-12T21:19:51.4459697Z test_session_and_verified_result_evidence_uses_original_statement (test_reasoning_4b.ReasoningTests.test_session_and_verified_result_evidence_uses_original_statement) ... ok
+2026-12-12T21:19:51.4461021Z test_cancellation_before_capture_never_starts_device (test_recording_cue.RecordingTests.test_cancellation_before_capture_never_starts_device) ... ok
+2026-12-12T21:19:51.4461943Z test_done_stops_without_waiting_for_maximum (test_recording_cue.RecordingTests.test_done_stops_without_waiting_for_maximum) ... ok
+2026-12-12T21:19:51.4462525Z test_overflow_closes_stream (test_recording_cue.RecordingTests.test_overflow_closes_stream) ... ok
+2026-12-12T21:19:51.4500668Z test_sign_off_is_a_distinct_short_waveform (test_recording_cue.RecordingTests.test_sign_off_is_a_distinct_short_waveform) ... ok
+2026-12-12T21:19:51.4501665Z test_tone_before_capture_and_countdown_matches_samples (test_recording_cue.RecordingTests.test_tone_before_capture_and_countdown_matches_samples) ... ok
+2026-12-12T21:19:51.4502918Z test_clock_last_and_all_data_preserved (test_refined_prefix.RefinedPrefixTests.test_clock_last_and_all_data_preserved) ... ok
+2026-12-12T21:19:51.4505213Z test_recognition_retry_identical_text_is_still_a_retry (test_refined_prefix.RefinedPrefixTests.test_recognition_retry_identical_text_is_still_a_retry) ... ok
+2026-12-12T21:19:51.4525508Z test_refinement_is_opt_in_and_keeps_settings (test_refined_prefix.RefinedPrefixTests.test_refinement_is_opt_in_and_keeps_settings) ... ok
+2026-12-12T21:19:51.4532877Z test_spanish_question_and_sensitive_exclusions (test_refined_prefix.RefinedPrefixTests.test_spanish_question_and_sensitive_exclusions) ... ok
+2026-12-12T21:19:51.4543163Z test_development_to_stable (test_release.ReleaseTests.test_development_to_stable) ... ok
+2026-12-12T21:19:51.4555437Z test_every_check_reads_fresh_release_metadata (test_release.ReleaseTests.test_every_check_reads_fresh_release_metadata) ... ok
+2026-12-12T21:19:51.4569083Z test_ignore_older_same_or_nonstable (test_release.ReleaseTests.test_ignore_older_same_or_nonstable) ... ok
+2026-12-12T21:19:51.4580263Z test_incomplete_approval_never_installs (test_release.ReleaseTests.test_incomplete_approval_never_installs) ... ok
+2026-12-12T21:19:51.4591276Z test_invalid_tag_and_sha_rejected (test_release.ReleaseTests.test_invalid_tag_and_sha_rejected) ... ok
+2026-12-12T21:19:51.4603959Z test_jump_directly_from_seven_to_nine (test_release.ReleaseTests.test_jump_directly_from_seven_to_nine) ... ok
+2026-12-12T21:19:51.4613925Z test_no_published_release (test_release.ReleaseTests.test_no_published_release) ... ok
+2026-12-12T21:19:51.4624424Z test_offline_does_not_change_version (test_release.ReleaseTests.test_offline_does_not_change_version) ... ok
+2026-12-12T21:19:51.4641386Z test_preview_channel_selects_highest_published_compatible_version (test_release.ReleaseTests.test_preview_channel_selects_highest_published_compatible_version) ... ok
+2026-12-12T21:19:51.4651325Z test_release_api_not_found_is_not_up_to_date (test_release.ReleaseTests.test_release_api_not_found_is_not_up_to_date) ... ok
+2026-12-12T21:19:51.4667117Z test_stable_channel_compares_versions_across_pages (test_release.ReleaseTests.test_stable_channel_compares_versions_across_pages) ... ok
+2026-12-12T21:19:51.4678721Z test_stable_installation_cannot_silently_install_preview (test_release.ReleaseTests.test_stable_installation_cannot_silently_install_preview) ... ok
+2026-12-12T21:19:51.4689685Z test_stale_approval_never_downgrades (test_release.ReleaseTests.test_stale_approval_never_downgrades) ... ok
+2026-12-12T21:19:52.2267039Z test_correction_restart_and_guest (test_response_language_1d2.ResponseLanguage1D2Tests.test_correction_restart_and_guest) ... ok
+2026-12-12T21:19:52.5377412Z test_forced_session_ignores_unrelated_color_preference (test_response_language_1d2.ResponseLanguage1D2Tests.test_forced_session_ignores_unrelated_color_preference) ... ok
+2026-12-12T21:19:52.8502396Z test_forced_session_preserves_competing_named_evidence (test_response_language_1d2.ResponseLanguage1D2Tests.test_forced_session_preserves_competing_named_evidence) ... ok
+2026-12-12T21:19:53.4251525Z test_identity_language_is_not_previous_turn_or_punctuation (test_response_language_1d2.ResponseLanguage1D2Tests.test_identity_language_is_not_previous_turn_or_punctuation) ... ok
+2026-12-12T21:19:54.2847036Z test_relationship_and_preferences_language_and_ambiguity (test_response_language_1d2.ResponseLanguage1D2Tests.test_relationship_and_preferences_language_and_ambiguity) ... ok
+2026-12-12T21:19:54.6457556Z test_unknown_topic_and_forced_neural (test_response_language_1d2.ResponseLanguage1D2Tests.test_unknown_topic_and_forced_neural) ... ok
+2026-12-12T21:19:54.6485933Z test_opt_in_keeps_generation_options_and_evidence (test_reusable_prefix.ReusablePrefixTests.test_opt_in_keeps_generation_options_and_evidence) ... ok
+2026-12-12T21:19:54.6487439Z test_reference_is_lossless_and_current_question_last (test_reusable_prefix.ReusablePrefixTests.test_reference_is_lossless_and_current_question_last) ... ok
+2026-12-12T21:19:54.6498190Z test_specialized_translation_remains_outside_candidate (test_reusable_prefix.ReusablePrefixTests.test_specialized_translation_remains_outside_candidate) ... ok
+2026-12-12T21:19:54.9056622Z test_default_keeps_legacy_repair (test_review_first.ReviewFirstTests.test_default_keeps_legacy_repair) ... ok
+2026-12-12T21:19:55.3396712Z test_profile_switch_discards_review (test_review_first.ReviewFirstTests.test_profile_switch_discards_review) ... ok
+2026-12-12T21:19:55.6984007Z test_review_first_defers_neural_and_preserves_confirmation (test_review_first.ReviewFirstTests.test_review_first_defers_neural_and_preserves_confirmation) ... ok
+2026-12-12T21:19:55.9868963Z test_sensitive_transcript_not_auto_submitted (test_review_first.ReviewFirstTests.test_sensitive_transcript_not_auto_submitted) ... ok
+2026-12-12T21:19:56.4882363Z test_battery_probe_has_bounded_wait_and_single_flight (test_runtime.CorrectiveResourceTests.test_battery_probe_has_bounded_wait_and_single_flight) ... ok
+2026-12-12T21:19:56.4886989Z test_comparison_skips_preload_and_interactive_gate_contention (test_runtime.CorrectiveResourceTests.test_comparison_skips_preload_and_interactive_gate_contention) ... ok
+2026-12-12T21:19:56.4906370Z test_preload_and_comparison_share_admission_even_across_adapters (test_runtime.CorrectiveResourceTests.test_preload_and_comparison_share_admission_even_across_adapters) ... ok
+2026-12-12T21:19:56.4914028Z test_probe_rejects_runner_generation_change_during_read (test_runtime.CorrectiveResourceTests.test_probe_rejects_runner_generation_change_during_read) ... ok
+2026-12-12T21:19:56.4926556Z test_unknown_ram_stops_comparison_before_next_trial (test_runtime.CorrectiveResourceTests.test_unknown_ram_stops_comparison_before_next_trial) ... ok
+2026-12-12T21:19:56.4929609Z test_benchmark_uses_requested_layers_and_stops_for_ram_pressure (test_runtime.HardwareResourceTests.test_benchmark_uses_requested_layers_and_stops_for_ram_pressure) ... ok
+2026-12-12T21:19:56.4938761Z test_comparison_reports_prompt_and_decode_phases_with_same_requested_options (test_runtime.HardwareResourceTests.test_comparison_reports_prompt_and_decode_phases_with_same_requested_options) ... ok
+2026-12-12T21:19:56.4939783Z test_hardware_candidate_is_evidence_gated (test_runtime.HardwareResourceTests.test_hardware_candidate_is_evidence_gated) ... ok
+2026-12-12T21:19:56.4947170Z test_owned_probe_and_retention_expiry_are_observed (test_runtime.HardwareResourceTests.test_owned_probe_and_retention_expiry_are_observed) ... ok
+2026-12-12T21:19:56.4955126Z test_preload_rechecks_headroom_after_acquiring_gate (test_runtime.HardwareResourceTests.test_preload_rechecks_headroom_after_acquiring_gate) ... ok
+2026-12-12T21:19:56.4983937Z test_foreground_arriving_during_ram_check_prevents_dispatch (test_runtime.IntegratedPriorityTests.test_foreground_arriving_during_ram_check_prevents_dispatch) ... ok
+2026-12-12T21:19:56.5012805Z test_foreground_request_cancels_startup_preload_before_dispatch (test_runtime.IntegratedPriorityTests.test_foreground_request_cancels_startup_preload_before_dispatch) ... ok
+2026-12-12T21:19:56.6228074Z test_gate_wait_metric_includes_real_lock_wait_not_model_time (test_runtime.IntegratedPriorityTests.test_gate_wait_metric_includes_real_lock_wait_not_model_time) ... ok
+2026-12-12T21:19:56.6228957Z
+2026-12-12T21:19:56.6229092Z You: What is 18 + 6 * 4?
+2026-12-12T21:19:56.6229361Z MIA: The result is 42.
+2026-12-12T21:19:56.6229526Z
+2026-12-12T21:19:56.6230122Z You: ¿Cuánto es (12 + 8) / 4?
+2026-12-12T21:19:56.6230425Z MIA: El resultado es 5.
+2026-12-12T21:19:56.6230756Z
+2026-12-12T21:19:56.6231014Z You: Calcula 9 × 7
+2026-12-12T21:19:56.6231298Z MIA: El resultado es 63.
+2026-12-12T21:19:56.6231473Z
+2026-12-12T21:19:56.6231587Z You: Calculate -5 + 8
+2026-12-12T21:19:56.6231831Z MIA: The result is 3.
+2026-12-12T21:19:56.6231997Z
+2026-12-12T21:19:56.6232191Z You: /order publish <- edit; draft; edit <- draft
+2026-12-12T21:19:56.6233123Z MIA: A valid order is: draft → edit → publish
+2026-12-12T21:19:56.6233370Z
+2026-12-12T21:19:56.6233562Z You: /ordenar publicar <- editar; escribir; editar <- escribir
+2026-12-12T21:19:56.6234346Z MIA: Un orden válido es: escribir → editar → publicar
+2026-12-12T21:19:56.6234633Z
+2026-12-12T21:19:56.6234731Z You: Hello
+2026-12-12T21:19:56.6235278Z MIA: Hello! I'm Mia. What could we explore or learn together?
+2026-12-12T21:19:56.6235617Z
+2026-12-12T21:19:56.6235726Z You: Who are you?
+2026-12-12T21:19:56.6236560Z MIA: I'm Mia, Metacognitive Intelligent Architecture. I'm designed to be curious, learn from feedback and recognize my limits. My memory and reasoning are part of my architecture.
+2026-12-12T21:19:56.6237712Z
+2026-12-12T21:19:56.6237806Z You: Hola
+2026-12-12T21:19:56.6238263Z MIA: ¡Hola! Soy Mia. ¿Qué podemos explorar o aprender juntos?
+2026-12-12T21:19:56.6238596Z
+2026-12-12T21:19:56.6238727Z You: ¿Quién eres?
+2026-12-12T21:19:56.6239764Z MIA: Soy Mia, una arquitectura inteligente metacognitiva. Estoy diseñada para aprender, explorar y reconocer mis límites. Mi memoria y mi razonamiento forman parte de mi arquitectura.
+2026-12-12T21:19:56.6240627Z
+2026-12-12T21:19:56.6240784Z You: ¿Qué quieres aprender?
+2026-12-12T21:19:56.6241560Z test_adaptive_retention_is_bounded_by_ram_power_and_ownership (test_runtime.RuntimeTests.test_adaptive_retention_is_bounded_by_ram_power_and_ownership) ... ok
+2026-12-12T21:19:56.6242810Z test_bounded_startup_preserves_owned_process_for_later_retry (test_runtime.RuntimeTests.test_bounded_startup_preserves_owned_process_for_later_retry) ... ok
+2026-12-12T21:19:56.6244083Z MIA: Mi objetivo es mejorar mi conocimiento y razonamiento. Tengo 0 categorías de dudas. Podemos aprender un tema o usar /study.
+2026-12-12T21:19:56.6244671Z
+2026-12-12T21:19:56.6244787Z You: What do you want to learn?
+2026-12-12T21:19:56.6245437Z MIA: My learning objective is to improve my knowledge and reasoning. I have 0 tracked gap categories. We can study a new topic or run /study.
+2026-12-12T21:19:56.6246087Z
+2026-12-12T21:19:56.6246501Z After restart: Me enseñaste: un cubo rojo (sin verificar de forma independiente)
+2026-12-12T21:19:56.6247124Z Actual GBA edge fragment pixels removed: {53: 20, 56: 20, 62: 26, 63: 26}
+2026-12-12T21:19:56.6247685Z Changed source files: 4. Unchanged files were not rewritten.
+2026-12-12T21:19:56.6248180Z Changed source files: 6. Unchanged files were not rewritten.
+2026-12-12T21:19:56.6252792Z 3F synthetic contention: {"conflict_policy": null, "conflict_policy_pass": null, "context_bytes": 40, "context_scope": "unchanged", "done_reason": "unreported", "engine_gate_wait_seconds": 0.120034, "explanation_guidance_applied": true, "grounded_user_bytes": null, "grounding_route": "general", "grounding_status": null, "instruction_route": "general", "language_task": false, "legacy_language_task": false, "literal_ack_match": null, "ordinary_output_contract": true, "output_rejection": null, "prefix_clock_last_applied": false, "prompt_layout": "native", "prompt_mode": "compact", "reasoning_evidence_status": null, "reasoning_guard_applied": false, "reasoning_numeric_match": null, "reasoning_route": "general", "refined_prefix_applied": false, "reply_token_budget": 512, "request_build_ms": 0.536, "request_bytes": 5934, "request_to_response_complete_ms": 120.143, "requested_keep_alive": "5m", "response_validation_ms": 0.032, "reusable_prefix_layout": false, "same_static_prefix_as_previous_answer": false, "scoped_prompt_requested": false, "system_prompt_bytes": 5540, "wall_seconds": 0.121}
+2026-12-12T21:19:56.7254526Z test_desktop_lock_coordinates_installations_and_survives_owner_exit (test_runtime.RuntimeTests.test_desktop_lock_coordinates_installations_and_survives_owner_exit) ... ok
+2026-12-12T21:19:56.7258129Z test_existing_model_never_starts_new_server (test_runtime.RuntimeTests.test_existing_model_never_starts_new_server) ... ok
+2026-12-12T21:19:56.7266844Z test_login_race_recovers_after_owned_child_exits (test_runtime.RuntimeTests.test_login_race_recovers_after_owned_child_exits) ... ok
+2026-12-12T21:19:56.7272231Z test_managed_runtime_precedes_path_and_falls_back (test_runtime.RuntimeTests.test_managed_runtime_precedes_path_and_falls_back) ... ok
+2026-12-12T21:19:56.7274300Z test_missing_model_never_downloads (test_runtime.RuntimeTests.test_missing_model_never_downloads) ... ok
+2026-12-12T21:19:56.7283226Z test_model_inventory_rejects_invalid_payload_without_crashing (test_runtime.RuntimeTests.test_model_inventory_rejects_invalid_payload_without_crashing) ... ok
+2026-12-12T21:19:56.7284986Z test_no_installed_runtime (test_runtime.RuntimeTests.test_no_installed_runtime) ... ok
+2026-12-12T21:19:56.7340609Z test_opt_in_performance_options_and_owned_server_only (test_runtime.RuntimeTests.test_opt_in_performance_options_and_owned_server_only) ... ok
+2026-12-12T21:19:56.7344579Z test_owned_vulkan_failure_restores_previous_launch_setting (test_runtime.RuntimeTests.test_owned_vulkan_failure_restores_previous_launch_setting) ... ok
+2026-12-12T21:19:56.7351407Z test_preload_never_queues_behind_active_inference (test_runtime.RuntimeTests.test_preload_never_queues_behind_active_inference) ... ok
+2026-12-12T21:19:56.7359167Z test_preload_uses_matching_options_and_never_external_engine (test_runtime.RuntimeTests.test_preload_uses_matching_options_and_never_external_engine) ... ok
+2026-12-12T21:19:56.7367651Z test_quick_benchmark_is_synthetic_and_does_not_promote_preset (test_runtime.RuntimeTests.test_quick_benchmark_is_synthetic_and_does_not_promote_preset) ... ok
+2026-12-12T21:19:56.7379793Z test_refused_connection_retries_once_but_timeout_does_not (test_runtime.RuntimeTests.test_refused_connection_retries_once_but_timeout_does_not) ... ok
+2026-12-12T21:19:57.9133150Z test_repeated_real_child_startup_and_cleanup (test_runtime.RuntimeTests.test_repeated_real_child_startup_and_cleanup) ... ok
+2026-12-12T21:19:57.9135859Z test_reported_allocation_is_not_requested_offload (test_runtime.RuntimeTests.test_reported_allocation_is_not_requested_offload) ... ok
+2026-12-12T21:19:57.9140083Z test_slow_owned_server_does_not_launch_duplicate (test_runtime.RuntimeTests.test_slow_owned_server_does_not_launch_duplicate) ... ok
+2026-12-12T21:19:57.9177186Z test_starts_and_closes_only_owned_server (test_runtime.RuntimeTests.test_starts_and_closes_only_owned_server) ... ok
+2026-12-12T21:19:57.9404941Z test_unhealthy_endpoint_never_triggers_competing_ollama_launch (test_runtime.RuntimeTests.test_unhealthy_endpoint_never_triggers_competing_ollama_launch) ... ok
+2026-12-12T21:19:57.9420568Z test_unready_engine_is_rechecked_before_neural_request (test_runtime.RuntimeTests.test_unready_engine_is_rechecked_before_neural_request) ... ok
+2026-12-12T21:19:57.9424765Z test_vulkan_cannot_restart_external_engine (test_runtime.RuntimeTests.test_vulkan_cannot_restart_external_engine) ... ok
+2026-12-12T21:19:57.9464116Z test_windows_boost_restores_exact_priority (test_runtime.RuntimeTests.test_windows_boost_restores_exact_priority) ... ok
+2026-12-12T21:19:57.9471553Z test_all_responses_received_but_semantically_invalid (test_runtime_probe.BaselineProbeTests.test_all_responses_received_but_semantically_invalid) ... ok
+2026-12-12T21:19:57.9490085Z test_changed_and_ambiguous_residency_never_attributed (test_runtime_probe.BaselineProbeTests.test_changed_and_ambiguous_residency_never_attributed) ... ok
+2026-12-12T21:19:57.9493366Z test_digest_mismatch_and_changed_residency_are_partial (test_runtime_probe.BaselineProbeTests.test_digest_mismatch_and_changed_residency_are_partial) ... ok
+2026-12-12T21:19:57.9495097Z test_external_allocation_not_backend (test_runtime_probe.BaselineProbeTests.test_external_allocation_not_backend) ... ok
+2026-12-12T21:19:57.9498986Z test_generation_change_invalidates_backend (test_runtime_probe.BaselineProbeTests.test_generation_change_invalidates_backend) ... ok
+2026-12-12T21:19:57.9501943Z test_mismatch_installed_digest_does_not_admit_runner (test_runtime_probe.BaselineProbeTests.test_mismatch_installed_digest_does_not_admit_runner) ... ok
+2026-12-12T21:19:57.9505412Z test_multiple_residents_do_not_attach_runner (test_runtime_probe.BaselineProbeTests.test_multiple_residents_do_not_attach_runner) ... ok
+2026-12-12T21:19:57.9509326Z test_owned_vulkan_discovery_does_not_prove_model_backend (test_runtime_probe.BaselineProbeTests.test_owned_vulkan_discovery_does_not_prove_model_backend) ... ok
+2026-12-12T21:19:57.9513664Z test_real_engine_evidence_latest_runner_not_pinned_model (test_runtime_probe.BaselineProbeTests.test_real_engine_evidence_latest_runner_not_pinned_model) ... ok
+2026-12-12T21:19:57.9515113Z test_reported_cpu_placement_not_utilization (test_runtime_probe.BaselineProbeTests.test_reported_cpu_placement_not_utilization) ... ok
+2026-12-12T21:19:57.9519610Z test_sha_prefix_and_unknown_fields_are_sanitized (test_runtime_probe.BaselineProbeTests.test_sha_prefix_and_unknown_fields_are_sanitized) ... ok
+2026-12-12T21:19:57.9770157Z test_timeout_single_flight_and_recovery (test_runtime_probe.BaselineProbeTests.test_timeout_single_flight_and_recovery) ... ok
+2026-12-12T21:19:57.9771684Z test_unavailable_and_malformed_endpoints (test_runtime_probe.BaselineProbeTests.test_unavailable_and_malformed_endpoints) ... ok
+2026-12-12T21:19:57.9772492Z test_unsupported_model_does_not_read (test_runtime_probe.BaselineProbeTests.test_unsupported_model_does_not_read) ... ok
+2026-12-12T21:19:57.9774312Z test_valid_nonresident_is_not_invalid (test_runtime_probe.BaselineProbeTests.test_valid_nonresident_is_not_invalid) ... ok
+2026-12-12T21:19:58.5247360Z test_actual_profile_context_and_correction_do_not_reuse_private_data (test_scoped_prompt_1c.ScopedPromptTests.test_actual_profile_context_and_correction_do_not_reuse_private_data) ... ok
+2026-12-12T21:19:58.7588751Z test_existing_deterministic_routes_no_inference (test_scoped_prompt_1c.ScopedPromptTests.test_existing_deterministic_routes_no_inference) ... ok
+2026-12-12T21:19:58.7590559Z test_explicit_scope_variants_and_nonempty_evidence (test_scoped_prompt_1c.ScopedPromptTests.test_explicit_scope_variants_and_nonempty_evidence) ... ok
+2026-12-12T21:19:58.7591750Z test_fresh_public_explanation_omits_private_and_dynamic_data (test_scoped_prompt_1c.ScopedPromptTests.test_fresh_public_explanation_omits_private_and_dynamic_data) ... ok
+2026-12-12T21:19:58.7680538Z test_implicit_context_dependencies_and_unqualified_public_prompts (test_scoped_prompt_1c.ScopedPromptTests.test_implicit_context_dependencies_and_unqualified_public_prompts) ... ok
+2026-12-12T21:19:58.7683335Z test_relevant_evidence_or_ambiguity_retains_personal_context (test_scoped_prompt_1c.ScopedPromptTests.test_relevant_evidence_or_ambiguity_retains_personal_context) ... ok
+2026-12-12T21:19:58.7695751Z test_scoped_prompt_smaller_and_options_unchanged (test_scoped_prompt_1c.ScopedPromptTests.test_scoped_prompt_smaller_and_options_unchanged) ... ok
+2026-12-12T21:19:58.7701521Z test_spanish_explanation_and_unknown_configuration (test_scoped_prompt_1c.ScopedPromptTests.test_spanish_explanation_and_unknown_configuration) ... ok
+2026-12-12T21:19:58.7758594Z test_specialized_routes_and_selected_file_unchanged (test_scoped_prompt_1c.ScopedPromptTests.test_specialized_routes_and_selected_file_unchanged) ... ok
+2026-12-12T21:19:58.7775709Z test_stable_prefix_and_no_stale_private_evidence (test_scoped_prompt_1c.ScopedPromptTests.test_stable_prefix_and_no_stale_private_evidence) ... ok
+2026-12-12T21:19:58.7777227Z test_conservative_abstention (test_speech_policy_and_segments.AutoSegmentTests.test_conservative_abstention) ... ok
+2026-12-12T21:19:58.7778621Z test_exact_coverage_and_names_numbers (test_speech_policy_and_segments.AutoSegmentTests.test_exact_coverage_and_names_numbers) ... ok
+2026-12-12T21:19:58.7779613Z test_monolingual_unchanged (test_speech_policy_and_segments.AutoSegmentTests.test_monolingual_unchanged) ... ok
+2026-12-12T21:19:58.7780872Z test_adaptive_admission_and_no_second_pass (test_speech_policy_and_segments.SpeechPolicyTests.test_adaptive_admission_and_no_second_pass) ... ok
+2026-12-12T21:19:58.7781755Z test_protect_sensitive_and_uncertain_inputs (test_speech_policy_and_segments.SpeechPolicyTests.test_protect_sensitive_and_uncertain_inputs) ... ok
+2026-12-12T21:19:58.7782995Z test_selective_ordinary_question (test_speech_policy_and_segments.SpeechPolicyTests.test_selective_ordinary_question) ... ok
+2026-12-12T21:19:58.7790458Z test_activity_committed_until_reply (test_sprite.SpriteTests.test_activity_committed_until_reply) ... ok
+2026-12-12T21:19:58.7794876Z test_all_rejected_exercises_are_quarantined (test_sprite.SpriteTests.test_all_rejected_exercises_are_quarantined) ... ok
+2026-12-12T21:19:58.7799885Z test_anime_curl_asset_and_cadence (test_sprite.SpriteTests.test_anime_curl_asset_and_cadence) ... ok
+2026-12-12T21:19:58.7804259Z test_anime_cycling_asset_and_cadence (test_sprite.SpriteTests.test_anime_cycling_asset_and_cadence) ... ok
+2026-12-12T21:19:58.7807555Z test_anime_lateral_asset_and_cadence (test_sprite.SpriteTests.test_anime_lateral_asset_and_cadence) ... ok
+2026-12-12T21:19:58.7810617Z test_anime_squat_asset_and_cadence (test_sprite.SpriteTests.test_anime_squat_asset_and_cadence) ... ok
+2026-12-12T21:19:58.7813912Z test_anime_triceps_asset_and_cadence (test_sprite.SpriteTests.test_anime_triceps_asset_and_cadence) ... ok
+2026-12-12T21:19:58.7825311Z test_approved_arm_pack_integrity_and_selection (test_sprite.SpriteTests.test_approved_arm_pack_integrity_and_selection) ... ok
+2026-12-12T21:19:58.7826590Z test_explicit_cycle_does_not_consume_normal_random_choice (test_sprite.SpriteTests.test_explicit_cycle_does_not_consume_normal_random_choice) ... ok
+2026-12-12T21:19:58.7832039Z test_gba_pack_integrity_and_routing (test_sprite.SpriteTests.test_gba_pack_integrity_and_routing) ... ok
+2026-12-12T21:19:58.7833575Z test_manual_exercise_rotation_excludes_walks_and_repeats (test_sprite.SpriteTests.test_manual_exercise_rotation_excludes_walks_and_repeats) ... ok
+2026-12-12T21:19:58.7834426Z test_original_front_cadence (test_sprite.SpriteTests.test_original_front_cadence) ... ok
+2026-12-12T21:19:58.7835062Z test_original_front_completion_metadata (test_sprite.SpriteTests.test_original_front_completion_metadata) ... ok
+2026-12-12T21:19:58.7835919Z test_registered_walks_wrap_and_alternate_after_interruption (test_sprite.SpriteTests.test_registered_walks_wrap_and_alternate_after_interruption) ... ok
+2026-12-12T21:19:58.7888252Z test_reviewed_atlas_integrity_and_gym_exercise_routing (test_sprite.SpriteTests.test_reviewed_atlas_integrity_and_gym_exercise_routing) ... ok
+2026-12-12T21:19:58.7904168Z test_sprite_sheet_dimensions (test_sprite.SpriteTests.test_sprite_sheet_dimensions) ... ok
+2026-12-12T21:19:58.7933897Z test_cached_dependencies_missing_model_does_not_reinstall_packages (test_startup.StartupTests.test_cached_dependencies_missing_model_does_not_reinstall_packages) ... ok
+2026-12-12T21:19:58.7942434Z test_declining_first_run_keeps_typed_mode (test_startup.StartupTests.test_declining_first_run_keeps_typed_mode) ... ok
+2026-12-12T21:19:58.7967990Z test_existing_unmarked_environment_reused (test_startup.StartupTests.test_existing_unmarked_environment_reused) ... ok
+2026-12-12T21:19:58.7992112Z test_failure_keeps_typed_mode (test_startup.StartupTests.test_failure_keeps_typed_mode) ... ok
+2026-12-12T21:19:58.8018152Z test_first_run_creates_environment_installs_and_checks (test_startup.StartupTests.test_first_run_creates_environment_installs_and_checks) ... ok
+2026-12-12T21:19:58.8045130Z test_ready_environment_no_download_or_prompt (test_startup.StartupTests.test_ready_environment_no_download_or_prompt) ... ok
+2026-12-12T21:19:58.8056692Z test_start_with_installed_model_and_voice (test_startup.StartupTests.test_start_with_installed_model_and_voice) ... ok
+2026-12-12T21:19:58.8067019Z test_start_without_ollama_uses_local_fallback (test_startup.StartupTests.test_start_without_ollama_uses_local_fallback) ... ok
+2026-12-12T21:19:58.8068434Z test_battery_trial_requires_verified_owned_vulkan_and_threads (test_stream_speech.BatteryOverlapTests.test_battery_trial_requires_verified_owned_vulkan_and_threads) ... ok
+2026-12-12T21:19:58.8070773Z test_early_speech_uses_one_suitable_boundary (test_stream_speech.SpeechPreparationTests.test_early_speech_uses_one_suitable_boundary) ... ok
+2026-12-12T21:19:58.8086901Z test_failed_or_cancelled_preparation_cannot_produce_playable_audio (test_stream_speech.SpeechPreparationTests.test_failed_or_cancelled_preparation_cannot_produce_playable_audio) ... ok
+2026-12-12T21:19:58.8089812Z test_only_a_complete_matching_final_prefix_can_be_used (test_stream_speech.SpeechPreparationTests.test_only_a_complete_matching_final_prefix_can_be_used) ... ok
+2026-12-12T21:19:58.8090939Z test_overlap_requires_known_power_and_memory_headroom (test_stream_speech.SpeechPreparationTests.test_overlap_requires_known_power_and_memory_headroom) ... ok
+2026-12-12T21:19:59.4967591Z test_attribution_clarification_correction_and_restart (test_structured_memory.StructuredMemoryTests.test_attribution_clarification_correction_and_restart) ... ok
+2026-12-12T21:19:59.5992670Z test_bad_profile_blocks_activation_and_leaves_sources (test_structured_memory.StructuredMemoryTests.test_bad_profile_blocks_activation_and_leaves_sources) ... ok
+2026-12-12T21:20:00.2790953Z test_correction_replaces_conflicting_values_only_in_selected_profile (test_structured_memory.StructuredMemoryTests.test_correction_replaces_conflicting_values_only_in_selected_profile) ... ok
+2026-12-12T21:20:00.7588491Z test_correction_requires_existing_unambiguous_field_and_preserves_canonical_origin (test_structured_memory.StructuredMemoryTests.test_correction_requires_existing_unambiguous_field_and_preserves_canonical_origin) ... ok
+2026-12-12T21:20:01.0047662Z test_correction_rolls_back_if_superseded_rows_cannot_be_removed (test_structured_memory.StructuredMemoryTests.test_correction_rolls_back_if_superseded_rows_cannot_be_removed) ... ok
+2026-12-12T21:20:01.5698355Z test_migration_snapshots_every_profile_and_is_idempotent (test_structured_memory.StructuredMemoryTests.test_migration_snapshots_every_profile_and_is_idempotent) ... ok
+2026-12-12T21:20:02.5319717Z test_shared_origin_and_profile_links_never_merge_private_records (test_structured_memory.StructuredMemoryTests.test_shared_origin_and_profile_links_never_merge_private_records) ... ok
+2026-12-12T21:20:02.5321163Z test_contextual_sound_alike_correction_is_narrow (test_voice.FullSpeechTests.test_contextual_sound_alike_correction_is_narrow) ... ok
+2026-12-12T21:20:02.5427652Z test_long_reply_is_not_truncated (test_voice.FullSpeechTests.test_long_reply_is_not_truncated) ... ok
+2026-12-12T21:20:02.5428565Z test_skip_repair_for_only_protected_or_missing_words (test_voice.FullSpeechTests.test_skip_repair_for_only_protected_or_missing_words) ... ok
+2026-12-12T21:20:02.5431915Z test_transcript_repair_keeps_certain_names_negations_and_quantities (test_voice.FullSpeechTests.test_transcript_repair_keeps_certain_names_negations_and_quantities) ... ok
+2026-12-12T21:20:02.5434525Z test_whisper_comparison_loads_the_named_cached_model (test_voice.FullSpeechTests.test_whisper_comparison_loads_the_named_cached_model) ... ok
+2026-12-12T21:20:02.5436209Z test_whisper_never_presupplies_unspoken_brand_names (test_voice.FullSpeechTests.test_whisper_never_presupplies_unspoken_brand_names) ... ok
+2026-12-12T21:20:02.7993894Z test_confirmed_bilingual_input_reaches_mind_only_after_review (test_voice.VoiceTests.test_confirmed_bilingual_input_reaches_mind_only_after_review) ... ok
+2026-12-12T21:20:02.9950904Z test_correction_removal (test_voice.VoiceTests.test_correction_removal) ... ok
+2026-12-12T21:20:03.2071505Z test_corrections_persist_and_are_not_automatic (test_voice.VoiceTests.test_corrections_persist_and_are_not_automatic) ... ok
+2026-12-12T21:20:03.3690808Z test_invalid_length_and_unsupported_speech (test_voice.VoiceTests.test_invalid_length_and_unsupported_speech) ... ok
+2026-12-12T21:20:03.8047737Z test_literal_word_boundaries_and_longest_match (test_voice.VoiceTests.test_literal_word_boundaries_and_longest_match) ... ok
+2026-12-12T21:20:03.9610939Z test_raw_audio_and_unconfirmed_transcript_not_persisted (test_voice.VoiceTests.test_raw_audio_and_unconfirmed_transcript_not_persisted) ... ok
+2026-12-12T21:20:04.1407290Z test_reject_commands_and_cancel (test_voice.VoiceTests.test_reject_commands_and_cancel) ... ok
+2026-12-12T21:20:04.3136156Z test_uncertain_voice_correction_and_discard (test_voice.VoiceTests.test_uncertain_voice_correction_and_discard) ... ok
+2026-12-12T21:20:04.4863734Z test_uncertainty_and_silence_filter (test_voice.VoiceTests.test_uncertainty_and_silence_filter) ... ok
+2026-12-12T21:20:04.6513064Z test_voice_never_records_unless_requested (test_voice.VoiceTests.test_voice_never_records_unless_requested) ... ok
+2026-12-12T21:20:04.6521211Z test_claude_preview_synthesizes_only_intended_phoneme_groups (test_voice_identity.VoiceIdentityTests.test_claude_preview_synthesizes_only_intended_phoneme_groups) ... ok
+2026-12-12T21:20:04.6524422Z test_original_claude_english_uses_the_dora_voice_route (test_voice_identity.VoiceIdentityTests.test_original_claude_english_uses_the_dora_voice_route) ... ok
+2026-12-12T21:20:04.6526409Z test_piper_experimental_segments_preserve_language_and_restore_config (test_voice_identity.VoiceIdentityTests.test_piper_experimental_segments_preserve_language_and_restore_config) ... ok
+2026-12-12T21:20:04.6577309Z test_opt_in_and_source_mapping (test_walk_1ef2.WalkingCandidateTests.test_opt_in_and_source_mapping) ... ok
+2026-12-12T21:20:04.6589304Z test_category_random_selection_filters_current_and_missing_art (test_wardrobe.WardrobeTests.test_category_random_selection_filters_current_and_missing_art) ... ok
+2026-12-12T21:20:04.6590567Z test_complete_and_cancel (test_wardrobe.WardrobeTests.test_complete_and_cancel) ... ok
+2026-12-12T21:20:04.6591149Z test_covered_transitions (test_wardrobe.WardrobeTests.test_covered_transitions) ... ok
+2026-12-12T21:20:04.6595368Z test_explicit_bilingual_commands (test_wardrobe.WardrobeTests.test_explicit_bilingual_commands) ... ok
+2026-12-12T21:20:04.6595890Z
+2026-12-12T21:20:04.6596055Z ----------------------------------------------------------------------
+2026-12-12T21:20:04.6596370Z Ran 524 tests in 119.930s
+2026-12-12T21:20:04.6596494Z
+2026-12-12T21:20:04.6596565Z OK
+2026-12-12T21:20:04.6604894Z MIA can install her local speech recognition and supporting packages.
+2026-12-12T21:20:04.6605369Z Voice installed and ready. No microphone recording has occurred.
+2026-12-12T21:20:04.6605733Z MIA can install her local speech recognition and supporting packages.
+2026-12-12T21:20:04.6606073Z MIA can install her local speech recognition and supporting packages.
+2026-12-12T21:20:04.6606418Z Voice dependency installation failed. Typed mode remains available.
+2026-12-12T21:20:04.6606747Z MIA can install her local speech recognition and supporting packages.
+2026-12-12T21:20:04.6607069Z Voice installed and ready. No microphone recording has occurred.
+2026-12-12T21:20:04.6607323Z Voice ready (offline).
+2026-12-12T21:20:04.6607504Z Starting MIA: neural language + voice
+2026-12-12T21:20:04.6607778Z Ollama not found. Install Ollama and reopen MIA for neural conversation.
+2026-12-12T21:20:04.6608099Z Starting MIA: limited rule-based + typed input
+2026-12-12T21:20:04.7924028Z ##[group]Run python evaluate_desktop.py
+2026-12-12T21:20:04.7924352Z python evaluate_desktop.py
+2026-12-12T21:20:04.7982533Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T21:20:04.7982819Z env:
+2026-12-12T21:20:04.7982967Z   PYTHONUTF8: 1
+2026-12-12T21:20:04.7983193Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:20:04.7983546Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-12T21:20:04.7983890Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:20:04.7984190Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:20:04.7984489Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:20:04.7984733Z ##[endgroup]
+2026-12-12T21:20:12.5981222Z Scoped context native menu, restore, and unchanged inference settings passed.
+2026-12-12T21:20:12.7980113Z Runtime baseline native menu/worker: success, timeout, busy, no late report, privacy, typed/reviewed voice and cancel passed.
+2026-12-12T21:20:16.8260896Z Offline engine import menu and worker passed with a synthetic importer.
+2026-12-12T21:20:16.8261464Z Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.
+2026-12-12T21:22:30.8712663Z {
+2026-12-12T21:22:30.8713453Z   "note": "Synthetic streamed text, WAV preparation and playback delays. First text is worker-queued, before Tk rendering.",
+2026-12-12T21:22:30.8714204Z   "trials_per_mode": 5,
+2026-12-12T21:22:30.8714505Z   "median_ms": {
+2026-12-12T21:22:30.8714808Z     "sequential": {
+2026-12-12T21:22:30.8715140Z       "first_text_queued_ms": 2.533,
+2026-12-12T21:22:30.8715503Z       "first_audio_ready_ms": 219.536,
+2026-12-12T21:22:30.8715909Z       "first_playback_ready_ms": 219.536,
+2026-12-12T21:22:30.8716338Z       "total_response_ms": 334.965
+2026-12-12T21:22:30.8716735Z     },
+2026-12-12T21:22:30.8716984Z     "concurrent": {
+2026-12-12T21:22:30.8717216Z       "first_text_queued_ms": 2.541,
+2026-12-12T21:22:30.8717483Z       "first_audio_ready_ms": 83.496,
+2026-12-12T21:22:30.8717749Z       "first_playback_ready_ms": 140.485,
+2026-12-12T21:22:30.8718022Z       "total_response_ms": 255.584
+2026-12-12T21:22:30.8718258Z     }
+2026-12-12T21:22:30.8718446Z   }
+2026-12-12T21:22:30.8718635Z }
+2026-12-12T21:22:30.8718924Z 0.8.4 live atlas: every clip, all audio mouth groups and four scales rendered.
+2026-12-12T21:22:34.5264788Z All five approved gym exercises use their verified anime atlases. The new stationary-bike art occupies the cycling slot; the old road bike remains a fallback. Other review-only clips remain quarantined.
+2026-12-12T21:22:37.6790559Z Historical six front slots contain 4 unique rendered poses.
+2026-12-12T21:22:37.6791096Z Restored six original front-walk slots match at all four rendering scales; other directions preserved.
+2026-12-12T21:22:37.8945021Z Progressive text updated one native chat reply and discarded abandoned text.
+2026-12-12T21:22:40.7951913Z Idle Exercise/Next/Stop cycles all verified exercises, completes real loops, and yields to chat without inference.
+2026-12-12T21:22:42.1385507Z Native timer played and wrapped 10 frames for down in both views.
+2026-12-12T21:22:43.6010328Z Native timer played and wrapped 10 frames for left in both views.
+2026-12-12T21:22:45.0827698Z Native timer played and wrapped 10 frames for right in both views.
+2026-12-12T21:22:46.5729930Z Native timer played and wrapped 10 frames for up in both views.
+2026-12-12T21:22:48.1108748Z Native timer played and wrapped 8 frames for curls in both views.
+2026-12-12T21:22:49.6514199Z Native timer played and wrapped 8 frames for triceps in both views.
+2026-12-12T21:22:51.2203692Z Native timer played and wrapped 8 frames for lateral_raises in both views.
+2026-12-12T21:22:52.7581015Z Native timer played and wrapped 8 frames for squats in both views.
+2026-12-12T21:22:54.2504623Z Native timer played and wrapped 12 frames for cycling in both views.
+2026-12-12T21:22:58.1165372Z Simulated monitor transitions preserved keyboard, conversation and draft.
+2026-12-12T21:22:59.2317947Z Update button: discovery, decline, approved close dispatch and offline error passed.
+2026-12-12T21:22:59.2318496Z Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.
+2026-12-12T21:22:59.2318970Z Windowed rollback reopened the restored launcher with memory intact.
+2026-12-12T21:23:02.6115193Z Native layout passed at 125% Tk scaling.
+2026-12-12T21:23:06.1838221Z Native layout passed at 150% Tk scaling.
+2026-12-12T21:23:06.4017096Z ##[group]Run python tools/build_application_archive.py HEAD evidence-application-package
+2026-12-12T21:23:06.4017767Z python tools/build_application_archive.py HEAD evidence-application-package
+2026-12-12T21:23:06.4073589Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T21:23:06.4184478Z env:
+2026-12-12T21:23:06.4184731Z   PYTHONUTF8: 1
+2026-12-12T21:23:06.4185037Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:06.4185509Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-12T21:23:06.4185924Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:06.4186301Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:06.4186662Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:06.4186947Z ##[endgroup]
+2026-12-12T21:23:10.9936197Z {"source": "09b646ebc4dc9337cc58e08dacc8f4f93a848388", "projection_commit": "63504983cca7024b4a71d6335e4c59c245c0457c", "projection_tree": "485159573de8b9cc87a311a34c33927c4e67743c", "archive_sha256": "4658328422a49902995ca69859d5dab3d32d9d8df74ed397dee7d3359df4b992", "archive_bytes": 19115985, "expanded_bytes": 21462962, "legacy_download_limit": 41943040, "legacy_expanded_limit": 104857600, "full_source_archive_bytes": 50522436, "full_source_groups": {"development_tests_ci": {"files": 163, "compressed": 275508, "expanded": 900359}, "other_source_tools": {"files": 107, "compressed": 886800, "expanded": 1810813}, "runtime_assets": {"files": 36, "compressed": 11460822, "expanded": 12140819}, "historical_development_documents": {"files": 164, "compressed": 7260966, "expanded": 9030414}, "engineering_evidence": {"files": 266, "compressed": 30421802, "expanded": 38966434}}, "package_groups": {"other_source_tools": {"files": 107, "compressed": 884746, "expanded": 1787868}, "runtime_assets": {"files": 36, "compressed": 11458686, "expanded": 12119986}, "historical_development_documents": {"files": 80, "compressed": 6720553, "expanded": 7555108}}, "kept_files": 223, "excluded_files": 513, "ordinary_git_export_bytes": 19128230, "ordinary_git_export_mismatch_count": 143, "canonical_blob_mode_verification": true, "policy": "No ref update, release, publication or evidence deletion; local projection commit only."}
+2026-12-12T21:23:10.9958091Z {"git_export_mismatch_examples": [{"path": ".gitignore", "expected_blob": "28780e39b8756a32b9d0b8e428a7509926f8b0ac", "actual_blob": "ce93c7e56b4f4157d835304c5d660b548193b896", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 97, "actual_bytes": 108, "crlf_to_lf_matches": true}, {"path": "AGENTS.md", "expected_blob": "7f7629d887febb1f86571af0550478b6a802a5a5", "actual_blob": "8518198290263f3dfad6b524f4c054b35a08bfb2", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 15902, "actual_bytes": 15984, "crlf_to_lf_matches": true}, {"path": "MIA-VERSION.txt", "expected_blob": "ac39a106c48515b621e90c028ed94c6f71bc03fa", "actual_blob": "6b4eb6f6afc8dbcc73f82818a54e377eb960ce6a", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 6, "actual_bytes": 7, "crlf_to_lf_matches": true}, {"path": "README.md", "expected_blob": "99bfcdee6d126cbb65099e6b15bd225b725042b7", "actual_blob": "20bb78032601b85451439d842b8cd786f6687b03", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 34710, "actual_bytes": 35031, "crlf_to_lf_matches": true}, {"path": "START-HERE-ALLY.md", "expected_blob": "8f2cb2ecd97301da95ec8d7217f14f82201c8482", "actual_blob": "d6392faffde5e70ac4548fd925a573323bc0c372", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 2952, "actual_bytes": 2978, "crlf_to_lf_matches": true}, {"path": "assets/keyboard/ATTRIBUTION.md", "expected_blob": "8fc92f1e06097cc6120ce8f4430b51ee875bff40", "actual_blob": "fd37d92d38a071e21fdbcd1b80460696a745eaa4", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 1599, "actual_bytes": 1612, "crlf_to_lf_matches": true}, {"path": "assets/keyboard/en_10000.txt", "expected_blob": "36cec7d29823052583e00dccc32739d44738f842", "actual_blob": "b9f1a1e1bc24fbec85f957884eff01032b18dba7", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 127244, "actual_bytes": 137244, "crlf_to_lf_matches": true}, {"path": "assets/keyboard/es_10000.txt", "expected_blob": "daece208c5fb8b787d890fe354136f374742a4d6", "actual_blob": "a04ad5be8c1a159b263c2b538475b8cc034d2ff6", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 133537, "actual_bytes": 143537, "crlf_to_lf_matches": true}, {"path": "assets/sprites/character/gym-walk-1ef2.json", "expected_blob": "1ab65f78db1658ac1584dd15e43748a0d7902aab", "actual_blob": "8f4ac8360956ab2032e996aa77454fe7b17596eb", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 19299, "actual_bytes": 20117, "crlf_to_lf_matches": true}, {"path": "assets/sprites/mia-portrait.png.b64", "expected_blob": "871323cf2c6fc8e2c98321a5010cfa60e5f23deb", "actual_blob": "fe299e5b82b8961f7089964574b73f96f7272010", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 4765, "actual_bytes": 4766, "crlf_to_lf_matches": true}, {"path": "assets/sprites/mia-walk.png.b64", "expected_blob": "05e9ae5214226b09601cf1622fc7d68459aa32cc", "actual_blob": "e15dedd80e9f4552a2f68d3db9f027124d749474", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 4585, "actual_bytes": 4586, "crlf_to_lf_matches": true}, {"path": "build_voice_pack.py", "expected_blob": "bfe272b03f7c6fe45bee14a55068e0898c25b25d", "actual_blob": "6cf8a51268f10ae403ceb99f1f0c1bd3b396a5ca", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 1568, "actual_bytes": 1605, "crlf_to_lf_matches": true}]}
+2026-12-12T21:23:11.1317590Z ##[group]Run python evaluate_installed_update.py
+2026-12-12T21:23:11.1317992Z python evaluate_installed_update.py
+2026-12-12T21:23:11.1370974Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T21:23:11.1371279Z env:
+2026-12-12T21:23:11.1371483Z   PYTHONUTF8: 1
+2026-12-12T21:23:11.1371741Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:11.1372113Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-12T21:23:11.1372555Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:11.1373109Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:11.1373453Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:11.1373790Z   MIA_PROJECTED_PACKAGE: evidence-application-package
+2026-12-12T21:23:11.1374211Z ##[endgroup]
+2026-12-12T21:23:12.3775051Z Isolated application projection matched its exact Git tree, including file bytes and executable modes.
+2026-12-12T21:23:12.4152881Z Modified package blob rejected.
+2026-12-12T21:23:16.4331647Z Changed source files: 214. Unchanged files were not rewritten.
+2026-12-12T21:23:16.4332165Z Exact 0.7.2 archive migrated using original updater logic; transport is isolated in projection mode.
+2026-12-12T21:23:17.3423504Z New candidate reopened both original databases and rolled back.
+2026-12-12T21:23:19.5896126Z Changed source files: 214. Unchanged files were not rewritten.
+2026-12-12T21:23:19.5897074Z Stable release discovery, consent/install backend, no downgrade/reinstall and offline refusal passed with simulated publication.
+2026-12-12T21:23:20.2301739Z Stable-fixture rollback preserved all profile memories.
+2026-12-12T21:23:20.4083978Z Installed-release migration regression passed; simulated publication is not a real stable release.
+2026-12-12T21:23:20.4084767Z Projection mode: real original installed source, actual candidate tree/bytes, bounded simulated delivery, no published candidate.
+2026-12-12T21:23:20.5156646Z ##[group]Run python evaluate_legacy_update.py
+2026-12-12T21:23:20.5157056Z python evaluate_legacy_update.py
+2026-12-12T21:23:20.5215463Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T21:23:20.5215800Z env:
+2026-12-12T21:23:20.5215995Z   PYTHONUTF8: 1
+2026-12-12T21:23:20.5216280Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:20.5216688Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-12T21:23:20.5217069Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:20.5217581Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:20.5217919Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:20.5218274Z   MIA_PROJECTED_PACKAGE: evidence-application-package
+2026-12-12T21:23:20.5218543Z ##[endgroup]
+2026-12-12T21:23:23.8133298Z Verified compatibility bridge for two omitted 0.7.0 files.
+2026-12-12T21:23:23.8133849Z Changed source files: 230. Unchanged files were not rewritten.
+2026-12-12T21:23:24.4838337Z Original archive migration, memory retention and rollback passed.
+2026-12-12T21:23:24.5907912Z ##[group]Run python qa/1ec2d_package/modern.py evidence-application-package
+2026-12-12T21:23:24.5908397Z python qa/1ec2d_package/modern.py evidence-application-package
+2026-12-12T21:23:24.5963915Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T21:23:24.5964188Z env:
+2026-12-12T21:23:24.5964354Z   PYTHONUTF8: 1
+2026-12-12T21:23:24.5964574Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:24.5964919Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-12T21:23:24.5965258Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:24.5965561Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:24.5965864Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:24.5966146Z   MIA_PROJECTED_PACKAGE: evidence-application-package
+2026-12-12T21:23:24.5966376Z ##[endgroup]
+2026-12-12T21:23:26.9139923Z All six integrated keyboard assets exactly match accepted Git blobs.
+2026-12-12T21:23:29.4242849Z Changed source files: 2. Unchanged files were not rewritten.
+2026-12-12T21:23:29.4243392Z Clean verified extraction, profile initialization, wrong-tree refusal, real modern update, no reinstall and rollback passed.
+2026-12-12T21:23:29.6248240Z ##[group]Run actions/upload-artifact@v4
+2026-12-12T21:23:29.6248578Z with:
+2026-12-12T21:23:29.6248796Z   name: mia-application-package-report
+2026-12-12T21:23:29.6249317Z   path: evidence-application-package/package-report.json
+evidence-application-package/modern-update.json
+
+2026-12-12T21:23:29.6249775Z   if-no-files-found: warn
+2026-12-12T21:23:29.6250005Z   compression-level: 6
+2026-12-12T21:23:29.6250210Z   overwrite: false
+2026-12-12T21:23:29.6250426Z   include-hidden-files: false
+2026-12-12T21:23:29.6250652Z env:
+2026-12-12T21:23:29.6250838Z   PYTHONUTF8: 1
+2026-12-12T21:23:29.6251097Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:29.6251497Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-12T21:23:29.6251890Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:29.6252293Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:29.6252696Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:29.6253043Z ##[endgroup]
+2026-12-12T21:23:29.7802107Z (node:8196) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T21:23:29.7802699Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T21:23:29.7848485Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-12T21:23:29.7850752Z The least common ancestor is D:\a\Mia\Mia\evidence-application-package. This will be the root directory of the artifact
+2026-12-12T21:23:29.7851750Z With the provided path, there will be 2 files uploaded
+2026-12-12T21:23:29.7855399Z Artifact name is valid!
+2026-12-12T21:23:29.7856338Z Root directory input is valid!
+2026-12-12T21:23:30.1404268Z Beginning upload of artifact content to blob storage
+2026-12-12T21:23:30.1609279Z (node:8196) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-12T21:23:30.5101217Z Uploaded bytes 31922
+2026-12-12T21:23:30.5900795Z Finished uploading artifact content to blob storage!
+2026-12-12T21:23:30.5901784Z SHA256 digest of uploaded artifact zip is 92a7b765cdd0945e996bd17ae28b98723c60c5d3113e08c1d8920434d2292969
+2026-12-12T21:23:30.5903232Z Finalizing artifact upload
+2026-12-12T21:23:30.9526594Z Artifact mia-application-package-report.zip successfully finalized. Artifact ID 16639916026
+2026-12-12T21:23:30.9527435Z Artifact mia-application-package-report has been successfully uploaded! Final size is 31922 bytes. Artifact ID is 16639916026
+2026-12-12T21:23:30.9535844Z Artifact download URL: https://github.com/BitsTested/Mia/actions/runs/49027385073/artifacts/16639916026
+2026-12-12T21:23:30.9800951Z ##[group]Run python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
+2026-12-12T21:23:30.9802288Z python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
+2026-12-12T21:23:30.9802939Z python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
+2026-12-12T21:23:30.9876041Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T21:23:30.9876573Z env:
+2026-12-12T21:23:30.9876725Z   PYTHONUTF8: 1
+2026-12-12T21:23:30.9876967Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:30.9877426Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-12T21:23:30.9877884Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:30.9878234Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:30.9878547Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:30.9878796Z ##[endgroup]
+2026-12-12T21:23:34.5021283Z Ready: C:\Users\runneradmin\Desktop\Project Mia.lnk
+2026-12-12T21:23:34.9160885Z Ready: C:\Users\runneradmin\Desktop\Project Mia.lnk
+2026-12-12T21:23:35.0208549Z ##[group]Run $shortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Project Mia.lnk'
+2026-12-12T21:23:35.0209175Z $shortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Project Mia.lnk'
+2026-12-12T21:23:35.0209626Z $version = (Get-Content -Raw -LiteralPath 'MIA-VERSION.txt').Trim()
+2026-12-12T21:23:35.0210173Z $app = Start-Process -FilePath $shortcut -PassThru
+2026-12-12T21:23:35.0210501Z if (-not $app) { throw "The shortcut did not start a process." }
+2026-12-12T21:23:35.0210770Z try {
+2026-12-12T21:23:35.0210948Z   $deadline = (Get-Date).AddSeconds(35)
+2026-12-12T21:23:35.0211165Z   do {
+2026-12-12T21:23:35.0211334Z     Start-Sleep -Milliseconds 250
+2026-12-12T21:23:35.0211549Z     $app.Refresh()
+2026-12-12T21:23:35.0211850Z     if ($app.HasExited) { throw "Project Mia exited before showing a window." }
+2026-12-12T21:23:35.0212260Z     if ($app.MainWindowTitle -like "Project Mia *$version") { break }
+2026-12-12T21:23:35.0212564Z   } while ((Get-Date) -lt $deadline)
+2026-12-12T21:23:35.0212840Z   if ($app.MainWindowTitle -notlike "Project Mia *$version") {
+2026-12-12T21:23:35.0213252Z     throw "Expected the versioned Project Mia window. Observed: $($app.MainWindowTitle)"
+2026-12-12T21:23:35.0213592Z   }
+2026-12-12T21:23:35.0213806Z   Write-Output "Shortcut opened $($app.MainWindowTitle)"
+2026-12-12T21:23:35.0214065Z } finally {
+2026-12-12T21:23:35.0214244Z   if (-not $app.HasExited) {
+2026-12-12T21:23:35.0214468Z     $null = $app.CloseMainWindow()
+2026-12-12T21:23:35.0214752Z     if (-not $app.WaitForExit(10000)) { Stop-Process -Id $app.Id }
+2026-12-12T21:23:35.0215194Z   }
+2026-12-12T21:23:35.0215344Z }
+2026-12-12T21:23:35.0271007Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T21:23:35.0271304Z env:
+2026-12-12T21:23:35.0271456Z   PYTHONUTF8: 1
+2026-12-12T21:23:35.0271707Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:35.0272071Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-12T21:23:35.0272425Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:35.0272738Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:35.0273051Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-12T21:23:35.0273295Z ##[endgroup]
+2026-12-12T21:23:38.1832581Z Shortcut opened Project Mia — 0.9.0
+2026-12-12T21:23:38.3224636Z Post job cleanup.
+2026-12-12T21:23:38.4385881Z (node:8228) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T21:23:38.4386461Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T21:23:38.4627387Z Post job cleanup.
+2026-12-12T21:23:38.6014022Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-12T21:23:38.6279098Z git version 2.56.1.windows.2
+2026-12-12T21:23:38.6327684Z Temporarily overriding HOME='D:\a\_temp\667e2f41-dc39-4e56-9d81-60f104a02d32' before making global git config changes
+2026-12-12T21:23:38.6328252Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T21:23:38.6337069Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Mia\Mia
+2026-12-12T21:23:38.6623751Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T21:23:38.6904800Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-12T21:23:39.1659012Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T21:23:39.1906373Z http.https://github.com/.extraheader
+2026-12-12T21:23:39.1939114Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-12T21:23:39.2216904Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-12T21:23:39.6680239Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T21:23:39.6958743Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-12T21:23:40.1467262Z Cleaning up orphan processes
+2026-12-12T21:23:40.1897317Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

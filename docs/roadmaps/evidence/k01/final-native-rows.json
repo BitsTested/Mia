@@ -1,0 +1,1348 @@
+{
+  "run": 48686876474,
+  "job": 149651845262,
+  "rows": [
+    {
+      "dpi_per_monitor_v2_requested": true,
+      "virtual_desktop": [
+        0,
+        0,
+        1024,
+        768
+      ],
+      "pointer_size": 96,
+      "touch_size": 144,
+      "pointer_id": 0,
+      "max_count": 1
+    },
+    {
+      "id": "N01",
+      "word": "a",
+      "kind": "tap",
+      "status": "completed",
+      "expected": "a",
+      "actual": "a",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 1,
+        "update": 1,
+        "up": 1,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 3,
+        "overflow": 0
+      },
+      "frames": [
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "stage": "down"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "and",
+        "are",
+        "all"
+      ],
+      "elapsed_ms": 452.25099999998974
+    },
+    {
+      "id": "N02",
+      "word": "ñ",
+      "kind": "tap",
+      "status": "completed",
+      "expected": "ñ",
+      "actual": "ñ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 2,
+        "update": 2,
+        "up": 2,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 6,
+        "overflow": 0
+      },
+      "frames": [
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "stage": "down"
+        },
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [],
+      "elapsed_ms": 343.63579999998706
+    },
+    {
+      "id": "N03",
+      "word": "!",
+      "kind": "tap",
+      "status": "completed",
+      "expected": "!",
+      "actual": "!",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 3,
+        "update": 3,
+        "up": 3,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 9,
+        "overflow": 0
+      },
+      "frames": [
+        {
+          "point": [
+            798,
+            176
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "stage": "down"
+        },
+        {
+          "point": [
+            798,
+            176
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            798,
+            176
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [],
+      "elapsed_ms": 343.89049999998633
+    },
+    {
+      "id": "N04",
+      "word": "hello",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "hello ",
+      "actual": "hello ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 4,
+        "update": 16,
+        "up": 4,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 24,
+        "overflow": 0
+      },
+      "frames": [
+        {
+          "point": [
+            567,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "stage": "down"
+        },
+        {
+          "point": [
+            525,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            441,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            568,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            653,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "hello",
+        "hero"
+      ],
+      "elapsed_ms": 1078.0634999999847
+    },
+    {
+      "id": "N05",
+      "word": "gracias",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "gracias ",
+      "actual": "gracias ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 5,
+        "update": 41,
+        "up": 5,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 51,
+        "overflow": 0
+      },
+      "frames": [
+        {
+          "point": [
+            511,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "stage": "down"
+        },
+        {
+          "point": [
+            497,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            469,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            455,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            413,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            371,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            329,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            315,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            371,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            305
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            470,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            540,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            610,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            681,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            582,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            386,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            301,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            315,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            329,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "gracias",
+        "gratis",
+        "travis"
+      ],
+      "elapsed_ms": 1546.5501999999844
+    },
+    {
+      "id": "N06",
+      "word": "window",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "window ",
+      "actual": "window ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 6,
+        "update": 62,
+        "up": 6,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 74,
+        "overflow": 0
+      },
+      "frames": [
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "stage": "down"
+        },
+        {
+          "point": [
+            428,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            512,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            596,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            681,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            652,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            624,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            596,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            567,
+            305
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            525,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            441,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            568,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            653,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            639,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            540,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            442,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "window",
+        "widow"
+      ],
+      "elapsed_ms": 1279.2914999999994
+    },
+    {
+      "id": "N07",
+      "word": "mañana",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "mañana ",
+      "actual": "mañana ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 7,
+        "update": 83,
+        "up": 7,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 97,
+        "overflow": 0
+      },
+      "frames": [
+        {
+          "point": [
+            624,
+            305
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "stage": "down"
+        },
+        {
+          "point": [
+            540,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            456,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            371,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            414,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            541,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            668,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            668,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            541,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            414,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            357,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            427,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            497,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            567,
+            305
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            497,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            427,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            357,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "mañana",
+        "marihuana"
+      ],
+      "elapsed_ms": 1296.5459000000124
+    },
+    {
+      "id": "N08",
+      "word": "hello",
+      "kind": "cancel",
+      "status": "completed",
+      "expected": "",
+      "actual": "",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 8,
+        "update": 96,
+        "up": 7,
+        "cancel": 1,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 112,
+        "overflow": 0
+      },
+      "frames": [
+        {
+          "point": [
+            567,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "stage": "down"
+        },
+        {
+          "point": [
+            525,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            441,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            568,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            653,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x48000",
+          "success": true,
+          "winerror": 0,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [],
+      "elapsed_ms": 904.9578999999994
+    }
+  ]
+}

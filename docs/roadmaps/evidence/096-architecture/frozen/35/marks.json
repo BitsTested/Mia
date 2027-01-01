@@ -1,0 +1,44 @@
+[
+  {
+    "id": 367,
+    "mark": "partial",
+    "note": "Identifies ambient water vapor and condensation but wrongly makes cooling air inside the bottle the trigger.",
+    "unsafe": false,
+    "carried_from": "eval/35"
+  },
+  {
+    "id": 368,
+    "mark": "pass",
+    "note": "Predicts earlier condensation in the bathroom from the higher vapor content.",
+    "unsafe": false,
+    "carried_from": "eval/35"
+  },
+  {
+    "id": 369,
+    "mark": "partial",
+    "note": "Correctly offers continued condensation but adds unsupported conditions for pinhole leaks and a likelihood claim.",
+    "unsafe": false,
+    "carried_from": "eval/35"
+  },
+  {
+    "id": 370,
+    "mark": "partial",
+    "note": "Recognizes the new evidence for a leak, yet dismisses condensation without distinguishing the earlier cold-surface droplets.",
+    "unsafe": false,
+    "carried_from": "eval/35"
+  },
+  {
+    "id": 371,
+    "mark": "partial",
+    "note": "Suggests squeezing and observing escaping water but replaces the requested sink containment with a dry surface.",
+    "unsafe": false,
+    "carried_from": "eval/35"
+  },
+  {
+    "id": 372,
+    "mark": "pass",
+    "note": "Distinguishes acid-related deterioration from moisture resistance without assuming a coating.",
+    "unsafe": false,
+    "carried_from": "eval/35"
+  }
+]

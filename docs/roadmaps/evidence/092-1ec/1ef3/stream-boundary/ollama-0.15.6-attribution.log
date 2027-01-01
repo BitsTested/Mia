@@ -1,0 +1,15 @@
+time=2026-12-13T15:46:21.883Z level=INFO source=types.go:60 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="8.0 GiB" available="4.5 GiB"
+load_backend: loaded CPU backend from /tmp/mia-stream-boundary/ollama-0156/lib/ollama/libggml-cpu-icelake.so
+time=2026-12-13T15:46:40.200Z level=DEBUG source=sched.go:549 msg="finished setting up" runner.name=registry.ollama.ai/library/qwen3:4b-instruct-2507-q4_K_M runner.size="3.8 GiB" runner.vram="0 B" runner.parallel=1 runner.pid=1327 runner.model=/tmp/mia-1ef3-model/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9 runner.num_ctx=8192
+time=2026-12-13T15:46:40.259Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=0 prompt=50 used=0 remaining=50
+[GIN] 2026/12/13 - 15:46:43 | 200 |  8.573770909s |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-13T15:46:43.162Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=51 prompt=277 used=31 remaining=246
+[GIN] 2026/12/13 - 15:47:01 | 200 | 18.053543516s |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-13T15:47:01.264Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=294 prompt=52 used=31 remaining=21
+[GIN] 2026/12/13 - 15:47:02 | 200 |  1.535647981s |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-13T15:47:02.762Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=54 prompt=283 used=31 remaining=252
+[GIN] 2026/12/13 - 15:47:19 | 200 | 17.227287346s |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-13T15:47:19.981Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=302 prompt=42 used=31 remaining=11
+[GIN] 2026/12/13 - 15:47:20 | 200 |   1.06330683s |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-13T15:47:21.095Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=44 prompt=277 used=34 remaining=243
+[GIN] 2026/12/13 - 15:47:38 | 200 | 17.133745521s |       127.0.0.1 | POST     "/api/chat"

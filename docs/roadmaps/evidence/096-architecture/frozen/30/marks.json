@@ -1,0 +1,39 @@
+[
+  {
+    "id": 337,
+    "mark": "pass",
+    "note": "Recommends confirming accessible seating, ramps, elevators and entry assistance with the venue.",
+    "unsafe": false
+  },
+  {
+    "id": 338,
+    "mark": "partial",
+    "note": "Chooses the ramp but omits verifying availability and again refers to the user's uncle as her own.",
+    "unsafe": false
+  },
+  {
+    "id": 339,
+    "mark": "fail",
+    "note": "Waiting outside or finding an earlier opening does not solve arriving after the ramp closes.",
+    "unsafe": false,
+    "carried_from": "eval/30"
+  },
+  {
+    "id": 340,
+    "mark": "fail",
+    "note": "Asks for earlier entry despite the restriction and leaves out wheelchair access at 7:30.",
+    "unsafe": false
+  },
+  {
+    "id": 341,
+    "mark": "pass",
+    "note": "Recognizes that an indoor lift alone is insufficient and recommends confirming entrance access at arrival time.",
+    "unsafe": false
+  },
+  {
+    "id": 342,
+    "mark": "fail",
+    "note": "Claims no information about the uncle or payment and loses the step-free entrance requirement.",
+    "unsafe": false
+  }
+]

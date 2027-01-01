@@ -1,0 +1,239 @@
+{
+  "host": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.12.14",
+    "logical_cpus_in_affinity": 3
+  },
+  "engines": {
+    "kokoro-onnx": "0.6.1",
+    "piper-tts": "1.3.0",
+    "onnxruntime": "1.32.0",
+    "espeakng-loader": "0.2.4"
+  },
+  "assets": {
+    "kokoro-v1.0.onnx": [
+      325505369,
+      "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
+    ],
+    "voices-v1.0.bin": [
+      28214398,
+      "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+    ],
+    "es_MX-claude-high.onnx": [
+      63122309,
+      "3ef40a71ea63852cd8ab7e6fa7d2ecdcfa67a0b47c9c48e3f10e02ee02083ea0"
+    ],
+    "es_MX-claude-high.onnx.json": [
+      4963,
+      "1afc81f703c0e4cb3b4d7c0dca096b8b54a98806807f0170cf5eb5557723c12d"
+    ]
+  },
+  "configurations": {
+    "dora-regional-trial": "Production trial using Dora Kokoro vector, Latin American Spanish, distinct US-English phoneme projection and slightly brisker cadence.",
+    "claude-regional-trial": "Production trial using Claude throughout, with preserved English onsets, Spanish-influenced rhotics and a low-noise sentence render."
+  },
+  "warm_runs_per_sample": 2,
+  "timing_scope": "Offline synthesis through WAV creation. Cold timing uses new engine objects within a worker. Only the first sample per worker includes Python library import time. Peak RSS is cumulative per worker. Timing excludes audio playback and device measurements.",
+  "results": {
+    "dora-regional-trial": [
+      {
+        "configuration": "dora-regional-trial",
+        "sample": "spanish-conversation",
+        "language": "es",
+        "text": "Epa, ¿cómo estás? ¿Qué más? ¿Todo bien?",
+        "espeak_phonemes": "ˈepa, kˈomo estˈas? kˈe mˈas? tˈoðo βjˈen?",
+        "wav": "dora-regional-trial-spanish-conversation.wav",
+        "sha256": "e5f2aeccdbb20ca6067af89d8afd4bb2fb94de6121dfbf65dd89ec40b38fa7d4",
+        "sample_rate_hz": 24000,
+        "audio_seconds": 2.771,
+        "cold_synthesis_ms": 7414.6,
+        "warm_median_synthesis_ms": 3587.1,
+        "warm_median_cpu_ms": 2983.1,
+        "worker_peak_rss_mib": 518.8
+      },
+      {
+        "configuration": "dora-regional-trial",
+        "sample": "spanish-cheerful-fitness",
+        "language": "es",
+        "text": "¡Qué chévere, pana! Estoy lista para entrenar. Vamos a empezar.",
+        "espeak_phonemes": "kˈe tʃˈeβeɾe, pˈana! estˈoɪ lˈista pˌaɾa ˌentɾenˈaɾ. bˈamos a ˌempesˈaɾ.",
+        "wav": "dora-regional-trial-spanish-cheerful-fitness.wav",
+        "sha256": "68667ea1a884c762edd4ba3f0fd16b9520d9bc87f1a3b80637ca3157ca9fb838",
+        "sample_rate_hz": 24000,
+        "audio_seconds": 3.935,
+        "cold_synthesis_ms": 8423.6,
+        "warm_median_synthesis_ms": 4898.1,
+        "warm_median_cpu_ms": 5292.0,
+        "worker_peak_rss_mib": 542.4
+      },
+      {
+        "configuration": "dora-regional-trial",
+        "sample": "spanish-explanation",
+        "language": "es",
+        "text": "Bueno, vamos a resolver eso. Gracias. Si te duele la cabeza, empieza por descansar y tomar agua.",
+        "espeak_phonemes": "bwˈeno, bˈamos a rˌesolβˈeɾ ˈeso. ɡɾˈasjas. si te dwˈele la kaβˈesa, empjˈesa poɾ ðˌeskansˈaɾ i tomˈaɾ ˈaɣwa.",
+        "wav": "dora-regional-trial-spanish-explanation.wav",
+        "sha256": "402c9e2d66c655b9f3fbf7aa1acb48116633349d6c06bbd037b64f6d5953fc1f",
+        "sample_rate_hz": 24000,
+        "audio_seconds": 6.115,
+        "cold_synthesis_ms": 11753.3,
+        "warm_median_synthesis_ms": 8215.7,
+        "warm_median_cpu_ms": 8632.3,
+        "worker_peak_rss_mib": 640.8
+      },
+      {
+        "configuration": "dora-regional-trial",
+        "sample": "english-conversation",
+        "language": "en",
+        "text": "Good morning. How are you feeling today? I'm ready whenever you are.",
+        "espeak_phonemes": "ɡˈʊd mˈɔːɾnɪŋ. hˌaʊ ɑːɾ juː fˈiːlɪŋ tədˈeɪ? aɪm ɾˈɛdi wɛnˌɛveɾ juː ɑːɾ.",
+        "wav": "dora-regional-trial-english-conversation.wav",
+        "sha256": "2cc30d5c80141cf5fabe841c722dc15df2a40d68535f4d732d238743129cefee",
+        "sample_rate_hz": 24000,
+        "audio_seconds": 3.452,
+        "cold_synthesis_ms": 9241.5,
+        "warm_median_synthesis_ms": 4723.4,
+        "warm_median_cpu_ms": 5594.5,
+        "worker_peak_rss_mib": 640.8
+      },
+      {
+        "configuration": "dora-regional-trial",
+        "sample": "english-explanation",
+        "language": "en",
+        "text": "Let's figure this out together. Take a breath. We can work through the next step at your pace.",
+        "espeak_phonemes": "lˈɛts fˈɪɡjeɾ dɪs ˈaʊt təɡˈɛdeɾ. tˈeɪk ɐ bɾˈɛt. wiː kan wˈeɾk tɾuː də nˈɛkst stˈɛp at jʊɾ pˈeɪs.",
+        "wav": "dora-regional-trial-english-explanation.wav",
+        "sha256": "d062596e56eb784938baf534d1ee9f8d3fbed77de8ac2ad01074c3f16134886e",
+        "sample_rate_hz": 24000,
+        "audio_seconds": 4.683,
+        "cold_synthesis_ms": 8987.1,
+        "warm_median_synthesis_ms": 6212.9,
+        "warm_median_cpu_ms": 6039.9,
+        "worker_peak_rss_mib": 640.8
+      },
+      {
+        "configuration": "dora-regional-trial",
+        "sample": "spanglish-fitness",
+        "language": "mixed",
+        "text": "Epa, I'm ready. Vamos a empezar.",
+        "espeak_phonemes": "ˈepa, aɪm ɾˈɛdi. bˈamos a ˌempesˈaɾ.",
+        "wav": "dora-regional-trial-spanglish-fitness.wav",
+        "sha256": "8b80f9e0590f46aa53c73e259e7913be1c2198f81ad96db4b2da1d953ce249f0",
+        "sample_rate_hz": 24000,
+        "audio_seconds": 2.184,
+        "cold_synthesis_ms": 4645.1,
+        "warm_median_synthesis_ms": 3400.9,
+        "warm_median_cpu_ms": 3747.6,
+        "worker_peak_rss_mib": 640.8
+      }
+    ],
+    "claude-regional-trial": [
+      {
+        "configuration": "claude-regional-trial",
+        "sample": "spanish-conversation",
+        "language": "es",
+        "text": "Epa, ¿cómo estás? ¿Qué más? ¿Todo bien?",
+        "espeak_phonemes": "ˈepa, kˈomo estˈas? kˈe mˈas? tˈoðo βjˈen?",
+        "wav": "claude-regional-trial-spanish-conversation.wav",
+        "sha256": "08f386c4a9e1f1837aff49f1ad3eeb7f4ac105149893c9b172f48990ea45ee44",
+        "sample_rate_hz": 22050,
+        "audio_seconds": 3.45,
+        "cold_synthesis_ms": 1699.9,
+        "warm_median_synthesis_ms": 506.1,
+        "warm_median_cpu_ms": 640.4,
+        "worker_peak_rss_mib": 191.1
+      },
+      {
+        "configuration": "claude-regional-trial",
+        "sample": "spanish-cheerful-fitness",
+        "language": "es",
+        "text": "¡Qué chévere, pana! Estoy lista para entrenar. Vamos a empezar.",
+        "espeak_phonemes": "kˈe tʃˈeβeɾe, pˈana! estˈoɪ lˈista pˌaɾa ˌentɾenˈaɾ. bˈamos a ˌempesˈaɾ.",
+        "wav": "claude-regional-trial-spanish-cheerful-fitness.wav",
+        "sha256": "6d3fbd31dbb2651c66c3e2a53f680c527c65484b95270104be29b41a34bc52c0",
+        "sample_rate_hz": 22050,
+        "audio_seconds": 4.68,
+        "cold_synthesis_ms": 2626.5,
+        "warm_median_synthesis_ms": 980.8,
+        "warm_median_cpu_ms": 1049.8,
+        "worker_peak_rss_mib": 206.3
+      },
+      {
+        "configuration": "claude-regional-trial",
+        "sample": "spanish-explanation",
+        "language": "es",
+        "text": "Bueno, vamos a resolver eso. Gracias. Si te duele la cabeza, empieza por descansar y tomar agua.",
+        "espeak_phonemes": "bwˈeno, bˈamos a rˌesolβˈeɾ ˈeso. ɡɾˈasjas. si te dwˈele la kaβˈesa, empjˈesa poɾ ðˌeskansˈaɾ i tomˈaɾ ˈaɣwa.",
+        "wav": "claude-regional-trial-spanish-explanation.wav",
+        "sha256": "e8ff0f171e18e463abc7d63a3d6877860f25e3a65d6c1842091bb6c9e27366c5",
+        "sample_rate_hz": 22050,
+        "audio_seconds": 6.898,
+        "cold_synthesis_ms": 3845.2,
+        "warm_median_synthesis_ms": 1271.0,
+        "warm_median_cpu_ms": 1739.8,
+        "worker_peak_rss_mib": 251.9
+      },
+      {
+        "configuration": "claude-regional-trial",
+        "sample": "english-conversation",
+        "language": "en",
+        "text": "Good morning. How are you feeling today? I'm ready whenever you are.",
+        "espeak_phonemes": "ɡˈʊd mˈɔːɾnɪŋ. hˌaʊ ɑːɾ juː fˈiːlɪŋ tədˈeɪ? aɪm ɹˈɛdi wɛnˌɛβeɾ juː ɑːɾ.",
+        "wav": "claude-regional-trial-english-conversation.wav",
+        "sha256": "63c0015347e11e2415e2760e001a453a312677f13506e9385162a003a2d5f8d0",
+        "sample_rate_hz": 22050,
+        "audio_seconds": 4.227,
+        "cold_synthesis_ms": 1799.8,
+        "warm_median_synthesis_ms": 894.6,
+        "warm_median_cpu_ms": 1077.0,
+        "worker_peak_rss_mib": 251.9
+      },
+      {
+        "configuration": "claude-regional-trial",
+        "sample": "english-explanation",
+        "language": "en",
+        "text": "Let's figure this out together. Take a breath. We can work through the next step at your pace.",
+        "espeak_phonemes": "lˈɛts fˈɪɡjeɾ dɪs ˈaʊt təɡˈɛdeɾ. tˈeɪk ɐ bɾˈɛt. wiː kæn wˈeɾk tɾuː də nˈɛkst stˈɛp æt jʊɾ pˈeɪs.",
+        "wav": "claude-regional-trial-english-explanation.wav",
+        "sha256": "ccb96a59a639e0297a1e7e58e7da4af7c079235fefec8a6d68209c79804ae8d8",
+        "sample_rate_hz": 22050,
+        "audio_seconds": 5.586,
+        "cold_synthesis_ms": 2635.0,
+        "warm_median_synthesis_ms": 805.5,
+        "warm_median_cpu_ms": 1069.2,
+        "worker_peak_rss_mib": 251.9
+      },
+      {
+        "configuration": "claude-regional-trial",
+        "sample": "english-safety-instructions",
+        "language": "en",
+        "text": "Do not send 14 messages to Gabriela before Friday. We can work through the next step together.",
+        "espeak_phonemes": "duːnˌɑːt sˈɛnd fˈɔːɾtiːn mˈɛsɪdʒᵻz tə ɡˌæbɾiʲˈɛlə bᵻfˌɔːɾ fɾˈaɪdeɪ. wiː kæn wˈeɾk tɾuː də nˈɛkst stˈɛp təɡˈɛdeɾ.",
+        "wav": "claude-regional-trial-english-safety-instructions.wav",
+        "sha256": "c8e26d91cfe3132a66f5b2682797e28ccc9685e9fec2fcce7e9e1f95a6c99f88",
+        "sample_rate_hz": 22050,
+        "audio_seconds": 5.771,
+        "cold_synthesis_ms": 1928.0,
+        "warm_median_synthesis_ms": 625.1,
+        "warm_median_cpu_ms": 1008.3,
+        "worker_peak_rss_mib": 251.9
+      },
+      {
+        "configuration": "claude-regional-trial",
+        "sample": "spanglish-fitness",
+        "language": "mixed",
+        "text": "Epa, I'm ready. Vamos a empezar.",
+        "espeak_phonemes": "ˈepa,  ˈaɪm ɹˈɛdi. bˈamos a ˌempesˈaɾ.",
+        "wav": "claude-regional-trial-spanglish-fitness.wav",
+        "sha256": "e37a7609283d5b2ae9dbe650990a477c37e9846a35d91179b473c30913ac2b24",
+        "sample_rate_hz": 22050,
+        "audio_seconds": 3.055,
+        "cold_synthesis_ms": 1031.5,
+        "warm_median_synthesis_ms": 255.0,
+        "warm_median_cpu_ms": 515.1,
+        "worker_peak_rss_mib": 251.9
+      }
+    ]
+  }
+}

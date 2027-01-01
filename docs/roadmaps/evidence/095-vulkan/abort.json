@@ -1,0 +1,46 @@
+{
+  "test": "Linux, LocalModel direct API. Simulated Ally identity, software Vulkan, two-CPU quota, four inference threads. Language only, no DesktopSession or cancellation event. Socket read timeout is not an overall deadline here.",
+  "startup": {
+    "runtime_verified_owned": true,
+    "runtime_trial": true,
+    "available_ram_bytes": 6301020160,
+    "os_visible_ram_bytes": 10452434944,
+    "logical_cpus": 3,
+    "resident_models_count": 0,
+    "requested_vulkan": true,
+    "cpu_fallback_observed": false,
+    "radeon_vulkan_discovered": false,
+    "devices_before_filtering": 1,
+    "software_vulkan": true,
+    "version": "0.15.6",
+    "backend": null,
+    "backend_evidence": null,
+    "placement": "not_loaded",
+    "model_identity": null,
+    "kv_cache_type": null,
+    "runner_kv_cache_type": null,
+    "scope": "Runner and placement sample for the recorded instant."
+  },
+  "source": "d348d2252ded4711c2700eaa118f32933609cea8",
+  "process_s_at_interrupt": 242,
+  "sample": {
+    "name": "qwen3:4b-instruct-2507-q4_K_M",
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "size": 4105380864,
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "4.0B",
+      "quantization_level": "Q4_K_M"
+    },
+    "size_vram": 0,
+    "context_length": 8192
+  },
+  "interrupted_while_reading": true,
+  "result": "Manual interruption after the first prompt exceeded the budget, no completed answer, second prompt not run. Timings include startup. Synthetic prompt and admission estimate in payload.json, English desktop_context=false."
+}

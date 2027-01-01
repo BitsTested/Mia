@@ -1,0 +1,38 @@
+{
+  "checkpoint": "1b081fb9bda60cf280ef337768743fef70889f52",
+  "phase": "lab-default",
+  "step": "reply",
+  "app_construct_s": 2.103420999999969,
+  "source_sha256": "420dd6d616934369ad229e6367032b80fbbd520c6a9f3963278a957401aca8ce",
+  "before_preload": {
+    "rss": 82313216,
+    "peak_rss": 86073344,
+    "private_bytes": 62234624
+  },
+  "timer_ms": 20,
+  "trials": [
+    {
+      "prompt": "Why do stars twinkle at night?",
+      "frames": [],
+      "stream_ticks": 0,
+      "sheet_cached": false,
+      "draft_ms": 25.65559999999323
+    }
+  ],
+  "clips": [],
+  "audible_s": null,
+  "loaded_at_start": true,
+  "evicted_for_control": true,
+  "after_preload": {
+    "rss": 75862016,
+    "peak_rss": 86073344,
+    "private_bytes": 55504896
+  },
+  "chooser_s": 3.1886759999999867,
+  "chooser_memory": {
+    "rss": 79241216,
+    "peak_rss": 86073344,
+    "private_bytes": 54231040
+  },
+  "owner_ready_s": 3.270732099999975
+}

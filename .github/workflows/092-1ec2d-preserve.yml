@@ -1,0 +1,36 @@
+name: MIA 1E-C.2D permanent archive and Word preservation
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec2d-preserve.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Preserve exact prior artifact and append permanent records
+        run: |
+          python qa/1ec2d_docs/preserve.py
+          python qa/1ec2d_docs/append_word.py | tee docs/roadmaps/evidence/092-1ec/1ec2d-word-provenance.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/roadmaps/START_HERE.md docs/roadmaps/092_RECOVERY_ROADMAP.md docs/roadmaps/CURRENT.md docs/DEVELOPMENT_HANDOFF.md docs/MIA_Development_Handoff_0.8.5.docx docs/roadmaps/evidence/092-1ec
+          git commit -m "Preserve 1E-C.2D prior terminal archive and append permanent development records"
+          git push origin HEAD:refs/heads/research/mia-092-1ec-speech
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mia-1ec2d-word
+          path: |
+            docs/MIA_Development_Handoff_0.8.5.docx
+            docs/roadmaps/evidence/092-1ec/1ec2d-word-provenance.json
+            docs/roadmaps/evidence/092-1ec/1ec2d-prior-artifact-provenance.json
+          if-no-files-found: error

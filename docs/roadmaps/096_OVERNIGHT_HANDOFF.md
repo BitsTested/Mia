@@ -1,0 +1,41 @@
+# MIA 0.9.6 · Overnight recovery management handoff
+
+**NOT READY FOR CONVERSATIONAL PLAYTEST — SEPARATE HARDWARE DIAGNOSTIC PROPOSED.** Stable v0.9.5 stays live. No public update, production merge, personal installation or physical testing took place. No download has been authorized.
+
+The clearest improvement is in short reports about two items. MIA now keeps a failed check with the correct item in a narrow set of updates. She still loses restrictions when the wording changes and still reverses loans. Do not ask the Director to install this candidate.
+
+[BitsTested/Mia](https://github.com/BitsTested/Mia/tree/mia/096-overnight-recovery) · branch `mia/096-overnight-recovery` · [frozen application 5e81243bf9a697a7c3e0e8f2573789fb031f4c99](https://github.com/BitsTested/Mia/commit/5e81243bf9a697a7c3e0e8f2573789fb031f4c99) · [evidence f34b0b1](https://github.com/BitsTested/Mia/commit/f34b0b1fa11a40890cdc6ea33d19235c4ec8682f). The [previous handoff](096_EXPERIENCE_HANDOFF.md) and its [4d8aaa9 control](https://github.com/BitsTested/Mia/commit/4d8aaa94226628d249ae29a1da7a623b6a5fb76d) remain recoverable.
+
+## What changed for the user
+
+| Matched hosted Windows exercise | Strictly correct before → after | Critical issues before → after | Median checked text time before → after |
+|---|---:|---:|---:|
+| 41 development turns, including known failures | 20 → 25 | 4 → 0 | 3.08 → 3.32 s |
+| 33 neighboring controls | 20 → 21 | 0 → 0 | 3.29 → 3.26 s |
+| 24 reserved bilingual turns | 15 → 15 | 2 → 2 | 3.38 → 3.44 s |
+| 16 additional paraphrase and continuity turns | 9 → 10 | 1–2 → 1–2 | 3.94 → 3.94 s |
+
+The two blinded readers agree on these strict totals. One judged a contradictory harness inspection report critical and the other graded it a failure. The four exercises use different questions. None is the independent 48-question acceptance screen. Every turn involved one genuine model call. No timeouts or rejected replies occurred in these panels.
+
+* **Reporting improved on familiar structures.** Previously, MIA reported “Van 8 lift hasn’t been worked on yet — no status update.” Now she wrote “Van 8 wheelchair lift failed its load test. No work has been done on van 8 yet.” She correctly separated van 6's pass, but left out who reported it. The six directly changed bulletins took about one extra second at the median. Five gained full credit. Broader wording still lost a crane's failed inspection.
+* **Some topics survived a detour.** A correction to a count used to suppress all earlier questions. When a user explicitly returns to a distinct project, the candidate can retrieve one short earlier question. In the installed run MIA named a miniature village, wrote “Welcome to Pueblo de los Trenes – where every track leads to joy!” and translated the invitation. In another session she answered two English requests in Spanish. A new Spanish story title recovered the squirrel and missing recipe. An English octopus story still lost its subject.
+* **Factual reliability failed.** MIA reversed who owed a tent and a stove. She also gave nine remaining square patches where five was correct. All 24 reserved replies were unchanged. On one Spanish request she said she could write a note instead of including the school pickup restriction. On another she implied a stairwell would reopen soon without the required approval. Both facts were present. All 228 captured model inputs matched Qwen's embedded chat template. More history or a new template alone would not explain or repair these failures.
+* **No general speech improvement.** In the [matched speech trial](096_OVERNIGHT_SPEECH.md) the malformed greeting received a relevant English answer. Six of twelve automatic drafts were exact in each version. Capture end to first prepared audio rose from 8.45 to 8.69 seconds median on one Linux VM. Candidate maximum was 17.97 seconds. Confirmation was simulated immediately. Speaker onset is unknown. The new guard rejected a recorded 149-word hallucinated loop when replayed after decoding. A fresh decode of the same audio produced a shorter incorrect draft in both versions. Keep editable confirmation.
+* **The fast path remains intact.** One resident native llama.cpp b13171 runner, Qwen3 4B Instruct 2507 Q4_K_M, four CPU threads, 2,048 context and F16 cache. The Windows installation completed all 30 consecutive turns, with one runner, 2.72 s median, 4.91 s p95 and 5.03 s maximum. Only 22 replies were fully correct. Peak runner working set was 2,796 MiB. Cancellation took 46 ms. One separate UI probe showed a visible reply at 3.91 s. These results do not establish an improvement over the earlier 2.82 s median on another host. Older Ollama proxy configurations still exceeded one minute on 18 of 65 turns. Keep Ollama recoverable.
+* **Update recovery passed in the lab.** The real 0.9.5 updater, using controlled release data, reopened 0.9.6 and restored 0.9.5 with synthetic profiles, memories, preferences and all 50 checked sprite files preserved. Windows passed 1,114 regression tests with four skips, Linux 1,117 with one skip. No application changes to approved art, voices, personality, persistent memory, runtime policy or updater. No additional model activity.
+
+## Physical diagnostic for a separate decision
+
+A fixed-input CPU check was built twice with identical bytes and rehearsed on Windows. It pins the previous control for repeatable hardware measurements, independent of the new conversational tests. The launcher uses a separate folder and synthetic profiles. No generated dialogue is shown or spoken. There is a local report export without transcripts, recordings, personal files or account details. Existing Windows x64 Python 3.12 and 7 GiB free space are needed. First provisioning requires consent and a network connection. Subsequent startup reuses the isolated dependencies.
+
+The [diagnostic record](096_OVERNIGHT_DEVICE.md) covers the private archive identity, launch checks and limits. The second rehearsal verified 12 CPU calls across two openings, with 3.93 and 3.97 s warm medians and roughly 13 GiB free initially. The standard white Z2 A Ally had 3.77 GiB available historically, then 1.75 GiB. A fresh runner needs at least 3.6 GiB of free RAM and commit headroom. The lower historical reading would block startup. No override was added.
+
+**Diagnostic scope if separately approved.** Check a cold start and offline reopen, run fixed questions on battery at the existing 15 W setting and again on external power, observe the walk and controls, try the two editable microphone prompts, mark the first heard word of a fixed speaker phrase, stop and restart, then repeat after waking. Export the local measurements and remove only the isolated folder. The speaker marker includes reaction time. The CPU check records Vulkan discovery and preliminary memory conditions. Its CPU-only binary cannot exercise GPU offloading or directly report layer counts. Radeon placement, GPU activity, acoustic latency, sleep behavior and handheld stability are all unverified. No changes to drivers, firmware, memory reservation or power settings.
+
+## Engineering decision
+
+Preserve the branch as a research checkpoint. Reject general loan tables, debt paraphrases, repeated count cues, broader history rewriting, the decoder and earlier audio split experiments. Do not add more phrasing-specific exceptions to chase these exposed questions. For the next small comparison, independently define the facts that must survive each handoff, especially the affected person, the restriction and who may lift it. Test unseen role reversals and changes of authority. Establish whether a candidate preserves those facts without unnecessary withholding. No training or larger model is justified by this run alone.
+
+The 39/48 screening and 240/300 final gates remain unopened because the smaller checks still demonstrated critical failures. Require both thresholds, zero observed critical delivered failures, zero unexplained inference timeouts and acceptable platform behavior before proposing a conversational playtest. A diagnostic authorization would cover only the fixed tasks above.
+
+[Detailed validation and measurements](096_OVERNIGHT_VALIDATION.md) · [Evidence including actual answers and grades](evidence/096-overnight/) · [Replay instructions](../../qa/overnight/README.md)

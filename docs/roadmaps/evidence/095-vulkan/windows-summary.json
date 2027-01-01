@@ -1,0 +1,87 @@
+{
+  "n": 19,
+  "generated": 19,
+  "cold_s": [
+    4.941
+  ],
+  "warm_s": {
+    "count": 18,
+    "median": 5.5705,
+    "p95": 10.652,
+    "maximum": 10.652,
+    "below10": 16,
+    "below15": 18,
+    "below30": 18,
+    "below60": 18
+  },
+  "warm_first_http_s": {
+    "count": 18,
+    "median": 3.144,
+    "p95": 10.275,
+    "maximum": 10.275
+  },
+  "warm_complete_under_60": 18,
+  "transport_outcomes": {
+    "generated_unverified": 19
+  },
+  "calls": null,
+  "matched_timing_rows": 19,
+  "tokens_in": 2315,
+  "uncached": 1428,
+  "tokens_out": 834,
+  "prefill_seconds": 51.904056,
+  "decode_seconds": 57.769263,
+  "uncached_prefill_per_second": 27.51,
+  "decode_per_second": 14.44,
+  "median_warm_load_ms": 64.158,
+  "owned": 19,
+  "min_available_ram_bytes": 10685550592,
+  "options": {
+    "backend": [
+      "cpu"
+    ],
+    "requested_vulkan": [
+      true
+    ],
+    "radeon_vulkan_discovered": [
+      false
+    ],
+    "cpu_fallback_observed": [
+      true
+    ],
+    "runner_generation": [
+      11
+    ],
+    "offloaded_layers": [
+      0
+    ],
+    "total_layers": [
+      37
+    ],
+    "runner_threads": [
+      4
+    ],
+    "context_length": [
+      4096
+    ],
+    "runner_batch": [
+      512
+    ],
+    "gpu_bytes": [
+      0
+    ],
+    "model_bytes": [
+      3497206784
+    ]
+  },
+  "initially_unloaded": true,
+  "warm_resident": 18,
+  "admission_and_observation_ms": {
+    "count": 19,
+    "median": 58.129,
+    "p95": 105.623,
+    "maximum": 105.623
+  },
+  "scope": "Windows CPU runner with synthetic RC73YA identity, real discovery and memory",
+  "source": "d53717296b456734664fc4b4b40e536d349d085f"
+}

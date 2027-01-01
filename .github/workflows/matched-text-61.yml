@@ -1,0 +1,27 @@
+name: MIA 6.1 matched text and latency diagnosis
+on:
+  push:
+    branches: [mia/6-integrated-regression]
+    paths: ['evaluate_matched_text_61.py','.github/workflows/matched-text-61.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matched:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start pinned four-core local model
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=8g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Compare actual recognized and verified text with stage timing
+        run: python3 evaluate_matched_text_61.py
+      - name: Cleanup
+        if: always()
+        run: docker rm -f mia-ollama || true

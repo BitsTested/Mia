@@ -1,0 +1,47 @@
+{
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "setup_neural_calls": 0,
+  "results": [
+    {
+      "name": "identity",
+      "repeats": 25,
+      "correct": true,
+      "neural_calls": 0,
+      "median_ms": 23.25,
+      "p95_ms": 26.573,
+      "max_ms": 26.964,
+      "under_500ms_all": true
+    },
+    {
+      "name": "birthday",
+      "repeats": 25,
+      "correct": true,
+      "neural_calls": 0,
+      "median_ms": 22.64,
+      "p95_ms": 26.356,
+      "max_ms": 27.955,
+      "under_500ms_all": true
+    },
+    {
+      "name": "identity_spanish",
+      "repeats": 25,
+      "correct": true,
+      "neural_calls": 0,
+      "median_ms": 23.392,
+      "p95_ms": 40.277,
+      "max_ms": 43.708,
+      "under_500ms_all": true
+    },
+    {
+      "name": "memory",
+      "repeats": 25,
+      "correct": true,
+      "neural_calls": 0,
+      "median_ms": 23.088,
+      "p95_ms": 26.87,
+      "max_ms": 30.803,
+      "under_500ms_all": true
+    }
+  ],
+  "note": "Integrated text routing including SQLite, excluding startup, ASR, UI and TTS. Synthetic OS proxy is not Ally hardware."
+}

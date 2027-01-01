@@ -1,0 +1,63 @@
+name: MIA 0.9.6 foundation native models
+on:
+  push:
+    branches: [mia/096-foundation-rebuild]
+    paths: ['.github/workflows/096-foundation-models.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pair:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-foundation-rebuild'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Indices in qa/architecture/models.json. No Gemma 3 (requires Ollama 0.30).
+        candidate: [1, 2, 4, 5, 9]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify official CPU archives
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 2 https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz -o native.tgz
+          echo '9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b  native.tgz' | sha256sum -c -
+          tar -xzf native.tgz
+          curl -fsSL --retry 2 https://github.com/ollama/ollama/releases/download/v0.15.6/ollama-linux-amd64.tar.zst -o engine.tar.zst
+          echo '273a4ee80c7837c586922b0814350acbd893014e1be8f139503b5178f0111453  engine.tar.zst' | sha256sum -c -
+          mkdir engine
+          tar --zstd -xf engine.tar.zst -C engine --wildcards --no-anchored 'bin/ollama' 'lib/ollama/libggml-cpu*' 'lib/ollama/libggml-base*'
+      - name: Pull only the two selected tags and retire the acquisition server
+        run: |
+          set -euo pipefail
+          export OLLAMA_HOST=127.0.0.1:19365 OLLAMA_MODELS="$RUNNER_TEMP/models"
+          export OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1 OLLAMA_VULKAN=0
+          tool="$RUNNER_TEMP/engine/bin/ollama"
+          "$tool" serve > "$RUNNER_TEMP/acquire.log" 2>&1 &
+          owned=$!
+          trap 'kill "$owned" 2>/dev/null || true' EXIT
+          bash qa/096/wait_cpu.sh
+          for i in 0 ${{ matrix.candidate }}; do
+            kill -0 "$owned"
+            tag=$(jq -er "keys_unsorted[$i]" qa/architecture/models.json)
+            "$tool" pull "$tag" > "$RUNNER_TEMP/pull-$i.log" 2>&1
+          done
+          curl -fsS "http://$OLLAMA_HOST/api/ps" | jq -e '.models == []'
+          kill "$owned"
+          wait "$owned" || true
+          trap - EXIT
+      - name: Verify both stores and run the two arms sequentially
+        run: python qa/foundation/models.py ${{ matrix.candidate }} "$RUNNER_TEMP/llama-b13171/llama-server" "$RUNNER_TEMP/models" results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-models-${{ matrix.candidate }}
+          path: results/models.json
+          if-no-files-found: error

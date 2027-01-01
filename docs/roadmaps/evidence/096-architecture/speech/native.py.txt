@@ -1,0 +1,40 @@
+"""Six OpenSLR SLR75 male controls. CC BY-SA 4.0, Google Inc. (2018–2019)."""
+import os,sys,io,wave,zipfile,hashlib,json
+from pathlib import Path
+from urllib.request import urlopen
+import numpy as np
+from scipy.signal import resample_poly
+sys.path.insert(0,'qa/1ef7')
+from asr import RangedArchive
+
+d=Path(os.environ['TMPDIR'])
+mirror='https://openslr.elda.org/resources/75/'
+tsv='line_index_male.tsv'
+if not (d/tsv).exists():
+    with urlopen(mirror+tsv,timeout=20) as f:
+        (d/tsv).write_bytes(f.read(1024**2))
+index=dict(line.split('\t',1) for line in (d/tsv).read_text().splitlines() if '\t' in line)
+ids=['vem_07508_00047525202','vem_03397_00717307407','vem_08421_01601731132',
+     'vem_06136_01748103096','vem_09697_01576025820','vem_09334_00556270870']
+rows=[]
+with zipfile.ZipFile(RangedArchive(mirror+'es_ve_male.zip',526316727)) as archive:
+    refs={Path(f).stem:f for f in archive.namelist()}
+    for i,id in enumerate(ids):
+        file=archive.getinfo(refs[id])
+        assert file.file_size<2*1024**2 and file.compress_size<2*1024**2
+        audio=archive.read(file)
+        digest=hashlib.sha256(audio).hexdigest()
+        with wave.open(io.BytesIO(audio)) as wav:
+            assert wav.getsampwidth()==2 and wav.getnchannels()==1
+            signal=resample_poly(np.frombuffer(wav.readframes(wav.getnframes()),dtype='<i2').astype('f')/32768,16000,wav.getframerate()).astype('f')
+        for noisy in [False,True]:
+            ident=len(rows)+100
+            pcm=signal
+            if noisy:
+                # Add stationary noise at 15 dB global RMS SNR.
+                level=float(np.sqrt(np.mean(pcm**2)))*10**(-15/20)
+                pcm=pcm+np.random.default_rng(950+i).normal(0,level,len(pcm)).astype('f')
+            rows.append(dict(id=ident,group='male-noise' if noisy else 'male-clean',lang='es',reference=index[id].strip(),source=id,source_sha256=digest))
+            np.save(d/f'{ident}.npy',pcm)
+        print(id,len(signal),flush=True)
+(d/'male.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')

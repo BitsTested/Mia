@@ -1,0 +1,329 @@
+{
+  "initial_code": "db6e6807c4ac4b07c6a91ff1bdd8bea940ad5f63",
+  "final_correction_code": "29d8837e09d68ea62c36599a20fae3b2bf307de8",
+  "matched_text_QA_code": "c78d8db42c7b5a1c8d85133ec8c152893e1ff55f",
+  "first_held_out": "7/7",
+  "first_expanded_full": "8/10",
+  "last_cognitive": "389/390 existing Windows-only skip; 11 browser",
+  "ci": [
+    {
+      "run_id": 47734851892,
+      "jobs": [
+        {
+          "id": 146352397104,
+          "name": "Ally Z2 A OS proxy / Python 3.12",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146352397145,
+          "name": "Four-core CPU proxy — lean-native",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146352397237,
+          "name": "Four-core CPU proxy — full-baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Live quality and latency"
+          ]
+        },
+        {
+          "id": 146352397300,
+          "name": "Four-core CPU proxy — compact-baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Live quality and latency"
+          ]
+        },
+        {
+          "id": 146352397399,
+          "name": "Steam Deck OS proxy / Python 3.12",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146352397425,
+          "name": "Four-core CPU proxy — compact-context",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146352397477,
+          "name": "Four-core CPU proxy — lean-legacy",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        }
+      ]
+    },
+    {
+      "run_id": 47735025825,
+      "jobs": [
+        {
+          "id": 146352939587,
+          "name": "matched",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Compare actual recognized and verified text with stage timing"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47734851851,
+      "jobs": [
+        {
+          "id": 146352396862,
+          "name": "Live recall — lean",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146352397133,
+          "name": "stress",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146352397148,
+          "name": "Live recall — compact",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Independent held-out live reasoning"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47734851964,
+      "jobs": [
+        {
+          "id": 146352397267,
+          "name": "baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Run actual neural conversation benchmark"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47735681569,
+      "jobs": [
+        {
+          "id": 146355056886,
+          "name": "Steam Deck OS proxy / Python 3.12",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146355057192,
+          "name": "Four-core CPU proxy — full-baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Live quality and latency"
+          ]
+        },
+        {
+          "id": 146355057206,
+          "name": "Four-core CPU proxy — lean-native",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Live quality and latency"
+          ]
+        },
+        {
+          "id": 146355057214,
+          "name": "Four-core CPU proxy — compact-context",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Live quality and latency"
+          ]
+        },
+        {
+          "id": 146355057297,
+          "name": "Four-core CPU proxy — compact-baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Start pinned local Ollama with a four-CPU quota"
+          ]
+        },
+        {
+          "id": 146355057369,
+          "name": "Ally Z2 A OS proxy / Python 3.12",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Full offline Python regression"
+          ]
+        },
+        {
+          "id": 146355057583,
+          "name": "Four-core CPU proxy — lean-legacy",
+          "status": "queued",
+          "conclusion": null,
+          "active": []
+        }
+      ]
+    },
+    {
+      "run_id": 47735681504,
+      "jobs": [
+        {
+          "id": 146355056616,
+          "name": "full / legacy",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Independent actual language and provenance"
+          ]
+        },
+        {
+          "id": 146355056816,
+          "name": "compact / native",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Independent actual language and provenance"
+          ]
+        },
+        {
+          "id": 146355056947,
+          "name": "lean / legacy",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Independent actual language and provenance"
+          ]
+        },
+        {
+          "id": 146355056965,
+          "name": "lean / native",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Independent actual language and provenance"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47735681489,
+      "jobs": [
+        {
+          "id": 146355056728,
+          "name": "numeric",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Held-out raw neural numeric fidelity"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47735681620,
+      "jobs": [
+        {
+          "id": 146355057175,
+          "name": "windows",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Exercise real Windows filesystem and cognition"
+          ]
+        },
+        {
+          "id": 146355057560,
+          "name": "desktop",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146355058803,
+          "name": "managed-runtime",
+          "status": "completed",
+          "conclusion": "skipped",
+          "active": []
+        }
+      ]
+    },
+    {
+      "run_id": 47735681508,
+      "jobs": [
+        {
+          "id": 146355056644,
+          "name": "Live recall — compact",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Real model memory regression"
+          ]
+        },
+        {
+          "id": 146355057016,
+          "name": "stress",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146355057116,
+          "name": "Live recall — lean",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Real model memory regression"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47735681679,
+      "jobs": [
+        {
+          "id": 146355057178,
+          "name": "baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Run actual neural conversation benchmark"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47735681492,
+      "jobs": [
+        {
+          "id": 146355056674,
+          "name": "cognitive-tests",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        }
+      ]
+    }
+  ],
+  "release_authorized": false,
+  "physical_acceptance": false
+}

@@ -1,0 +1,263 @@
+{
+  "source": "d05aa15d4cbf3f4807903f4dc90f202e589e6df0",
+  "projection_commit": "706f065242d0b6b0df25dc893f1983d2511f331a",
+  "archive_sha256": "30c308db162b39b479f90b847327bc31cd74798f8fe12440c5e691c18a01c684",
+  "scope": "Linux Xvfb, typed inputs, no physical display, speech or production profiles.",
+  "first": {
+    "turns": [
+      {
+        "prompt": "Hi, how are you?",
+        "answer": "I'm good, thanks for asking. How about you?",
+        "requests": 1,
+        "idle_s": 18.363925232000383,
+        "language": "en",
+        "visible_s": 18.322230543999922,
+        "internal_s": 10.544
+      },
+      {
+        "prompt": "Who are you?",
+        "answer": "I'm MIA, Metacognitive Intelligent Architecture. My fictional character is a muscular, athletic Latina of Venezuelan descent, passionate about fitness and strength training and permanently 35 years old. My character age never increases. My avatar animates workouts when the artwork supports them.",
+        "requests": 0,
+        "idle_s": 0.03924224200000026,
+        "language": "en",
+        "visible_s": 0.0305755039998985,
+        "internal_s": null
+      },
+      {
+        "prompt": "How old is your character?",
+        "answer": "My fictional character is always 35 years old.",
+        "requests": 0,
+        "idle_s": 0.02771699200002331,
+        "language": "en",
+        "visible_s": 0.02229900899965287,
+        "internal_s": null
+      },
+      {
+        "prompt": "Where was Project MIA created?",
+        "answer": "Project MIA began in the Jeanes Hospital parking lot on December 2, 2026, around 3:30 AM.",
+        "requests": 0,
+        "idle_s": 0.02829139200002828,
+        "language": "en",
+        "visible_s": 0.023687357000198972,
+        "internal_s": null
+      },
+      {
+        "prompt": "Who created you?",
+        "answer": "Christopher Heinberg and ChatGPT created Project MIA, with engineering by ChatGPT Codex. Qwen is the separate language model I use.",
+        "requests": 0,
+        "idle_s": 0.03162666600019293,
+        "language": "en",
+        "visible_s": 0.027899371999865252,
+        "internal_s": null
+      },
+      {
+        "prompt": "¿Cómo te llamas?",
+        "answer": "Soy MIA — Metacognitive Intelligent Architecture.",
+        "requests": 0,
+        "idle_s": 0.030577898000046844,
+        "language": "es",
+        "visible_s": 0.02619541299964112,
+        "internal_s": null
+      },
+      {
+        "prompt": "¿De dónde eres?",
+        "answer": "Mi personaje es de ascendencia venezolana.",
+        "requests": 0,
+        "idle_s": 0.02877712800000154,
+        "language": "es",
+        "visible_s": 0.025287095999829035,
+        "internal_s": null
+      },
+      {
+        "prompt": "Remember that my name is Vera León.",
+        "answer": "Saved to my long-term memory in the active profile (#1).",
+        "requests": 0,
+        "idle_s": 0.06956276699975206,
+        "language": "en",
+        "visible_s": 0.038875254999766184,
+        "internal_s": null
+      },
+      {
+        "prompt": "Recuerda que mi color favorito es azul.",
+        "answer": "Guardado en mi memoria a largo plazo del perfil activo (#2).",
+        "requests": 0,
+        "idle_s": 0.057009126000139076,
+        "language": "es",
+        "visible_s": 0.028766081999947346,
+        "internal_s": null
+      },
+      {
+        "prompt": "/location Maracaibo",
+        "answer": "Guardé la ubicación indicada del dispositivo: Maracaibo. No puedo verificarla con GPS en vivo.",
+        "requests": 0,
+        "idle_s": 0.06859702400015522,
+        "language": null,
+        "visible_s": null,
+        "internal_s": null
+      },
+      {
+        "prompt": "What is my name?",
+        "answer": "You told me your name is Vera León.",
+        "requests": 0,
+        "idle_s": 0.05374377000043751,
+        "language": "en",
+        "visible_s": 0.029075940999973682,
+        "internal_s": null
+      }
+    ],
+    "title": "Project Mia · 0.9.7",
+    "profile_picker_s": 7.33302105499979,
+    "asr": "auto",
+    "initial_auto_speak": true,
+    "voice": "Dora",
+    "regional_voice": true,
+    "runtime": {
+      "starts": 1,
+      "requests": 1,
+      "startup_s": 5.1797,
+      "failure": null,
+      "headroom_bytes": 7804481536,
+      "engine": "llama.cpp b13171",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "owned": true,
+      "verification_failed": false,
+      "pid": 9502,
+      "options": {
+        "num_ctx": 2048,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "kv": "f16",
+      "slots": 1,
+      "repack": false,
+      "mmap": true,
+      "gpu_layers_requested": 0
+    },
+    "closed": true
+  },
+  "reopen": {
+    "turns": [
+      {
+        "prompt": "¿Cómo me llamo?",
+        "answer": "Me dijiste que tu nombre es Vera León.",
+        "requests": 0,
+        "idle_s": 0.10746403999974063,
+        "language": "es",
+        "visible_s": 0.058617649999632704,
+        "internal_s": null
+      },
+      {
+        "prompt": "What is my favorite color?",
+        "answer": "The saved preference is: blue.",
+        "requests": 0,
+        "idle_s": 0.05552668900008939,
+        "language": "en",
+        "visible_s": 0.04986496800029272,
+        "internal_s": null
+      },
+      {
+        "prompt": "What do you remember about me?",
+        "answer": "Saved in this profile — “mi color favorito es azul.” / “my name is Vera León.”",
+        "requests": 0,
+        "idle_s": 0.0631830259999333,
+        "language": "en",
+        "visible_s": 0.05966926799965222,
+        "internal_s": null
+      },
+      {
+        "prompt": "¿Qué recuerdas de mí?",
+        "answer": "Guardado en este perfil — “mi color favorito es azul.” / “my name is Vera León.”",
+        "requests": 0,
+        "idle_s": 0.03375319099995977,
+        "language": "es",
+        "visible_s": 0.02888498999982403,
+        "internal_s": null
+      },
+      {
+        "prompt": "What did we discuss previously?",
+        "answer": "I don't have an earlier chat transcript here. Saved in this profile — “mi color favorito es azul.” / “my name is Vera León.”",
+        "requests": 0,
+        "idle_s": 0.028024880999964807,
+        "language": "en",
+        "visible_s": 0.02581957099982901,
+        "internal_s": null
+      },
+      {
+        "prompt": "What day is it today?",
+        "answer": "My device clock: Wednesday, 2026-12-30",
+        "requests": 0,
+        "idle_s": 0.04167776699978276,
+        "language": "en",
+        "visible_s": 0.010666877999938151,
+        "internal_s": null
+      },
+      {
+        "prompt": "What time is it?",
+        "answer": "My device clock: 7:26 PM UTC (UTC+00:00)",
+        "requests": 0,
+        "idle_s": 0.04915285200013386,
+        "language": "en",
+        "visible_s": 0.026180239000041183,
+        "internal_s": null
+      },
+      {
+        "prompt": "What is the next holiday?",
+        "answer": "Next in my US calendar is New Year's Eve (2026-12-31).",
+        "requests": 0,
+        "idle_s": 0.05305831399982708,
+        "language": "en",
+        "visible_s": 0.025529569999889645,
+        "internal_s": null
+      },
+      {
+        "prompt": "What city did I configure?",
+        "answer": "Configured operator-reported location: Maracaibo (2026-12-30T19:26:09+00:00). Not live GPS.",
+        "requests": 0,
+        "idle_s": 0.048439769000196975,
+        "language": "en",
+        "visible_s": 0.024987459999920247,
+        "internal_s": null
+      },
+      {
+        "prompt": "¿Qué fecha es hoy?",
+        "answer": "El reloj de mi dispositivo: miércoles, 2026-12-30",
+        "requests": 0,
+        "idle_s": 0.05553544200029137,
+        "language": "es",
+        "visible_s": 0.02933278800037442,
+        "internal_s": null
+      }
+    ],
+    "title": "Project Mia · 0.9.7",
+    "profile_picker_s": 3.745341022000048,
+    "asr": "auto",
+    "initial_auto_speak": false,
+    "voice": "Dora",
+    "regional_voice": true,
+    "runtime": {
+      "starts": 1,
+      "requests": 0,
+      "startup_s": 2.8958,
+      "failure": null,
+      "headroom_bytes": 8197918720,
+      "engine": "llama.cpp b13171",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "owned": true,
+      "verification_failed": false,
+      "pid": 9597,
+      "options": {
+        "num_ctx": 2048,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "kv": "f16",
+      "slots": 1,
+      "repack": false,
+      "mmap": true,
+      "gpu_layers_requested": 0
+    },
+    "closed": true
+  }
+}

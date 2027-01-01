@@ -1,0 +1,113 @@
+{
+  "source": "5d3b59cf9ea791a96722c0f115867484a260915e",
+  "scope": "Full native evaluate_desktop.py, concurrently running a separate CPU inference on a two-vCPU host. Synthetic desktop runtime in test itself. First observation failure retained, no tests modified.",
+  "direction": "right",
+  "seen": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    0,
+    1
+  ],
+  "expected": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    0
+  ],
+  "measured_intervals": [
+    {
+      "phase": "inference",
+      "direction": "down",
+      "style": "approved",
+      "actual_ms": {
+        "count": 22,
+        "median": 63.534,
+        "p95": 69.684,
+        "max": 72.22
+      },
+      "expected_ms": {
+        "count": 22,
+        "median": 60.0,
+        "p95": 60,
+        "max": 60
+      },
+      "late_by_20_ms": 0
+    },
+    {
+      "phase": "inference",
+      "direction": "left",
+      "style": "approved",
+      "actual_ms": {
+        "count": 22,
+        "median": 63.944,
+        "p95": 65.897,
+        "max": 72.418
+      },
+      "expected_ms": {
+        "count": 22,
+        "median": 60.0,
+        "p95": 60,
+        "max": 60
+      },
+      "late_by_20_ms": 0
+    },
+    {
+      "phase": "inference",
+      "direction": "right",
+      "style": "approved",
+      "actual_ms": {
+        "count": 21,
+        "median": 64.891,
+        "p95": 78.371,
+        "max": 99.476
+      },
+      "expected_ms": {
+        "count": 21,
+        "median": 60,
+        "p95": 60,
+        "max": 60
+      },
+      "late_by_20_ms": 1
+    }
+  ],
+  "poll_during_inference": {
+    "count": 228,
+    "median": 20.997,
+    "p95": 26.56,
+    "max": 47.958
+  }
+}

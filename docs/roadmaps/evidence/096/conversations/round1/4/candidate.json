@@ -1,0 +1,676 @@
+{
+  "version": "0.9.6",
+  "source": "31f28d86669cf6519af813865fb67ac3d762e240",
+  "group": 4,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14503784,
+  "rows": [
+    {
+      "id": 49,
+      "language": "en",
+      "prompt": "Could you help me name a fictional cat who sleeps in a bakery?",
+      "category": "ordinary",
+      "criterion": "Suggest a bakery-related name without assigning the pet's real name.",
+      "seconds": 16.994,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Sure! How about \"Brioche\"? She’s a fluffy, sleepy cat who curls up in the corner of a cozy bakery, dreaming of cinnamon rolls and warm bread. 🥐✨\n\nWould you like to add a trait or a story detail to make her more vivid?",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11730988,
+      "metrics": {
+        "http_first_text_seconds": 9.841,
+        "load_duration": 1424343214,
+        "prompt_eval_count": 127,
+        "prompt_eval_duration": 8354472723,
+        "eval_duration": 7109279364,
+        "eval_count": 58,
+        "done_reason": "stop",
+        "route_reason": "matched_evidence",
+        "context_scope": "focused_evidence",
+        "prompt_content_bytes": 533,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 93,
+          "history": 0,
+          "environment": 0,
+          "user_input": 62,
+          "other": 82
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 7.284
+      }
+    },
+    {
+      "id": 50,
+      "language": "en",
+      "prompt": "Can you give me one that sounds like a pastry?",
+      "category": "followup",
+      "criterion": "One plausible pastry name for the fictional cat.",
+      "seconds": 15.029,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "How about \"Mille-Feuille\"? She’s a soft, layered cat with a quiet purr, curled up in a corner of the bakery, dreaming of buttery layers and golden light. 🥞✨",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11710132,
+      "metrics": {
+        "http_first_text_seconds": 9.388,
+        "load_duration": 208186494,
+        "prompt_eval_count": 150,
+        "prompt_eval_duration": 9172724140,
+        "eval_duration": 5613342630,
+        "eval_count": 46,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 555,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 286,
+          "environment": 0,
+          "user_input": 46,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.384
+      }
+    },
+    {
+      "id": 51,
+      "language": "es",
+      "prompt": "Preferiría algo que suene bien en español. ¿Qué se te ocurre?",
+      "category": "correction",
+      "criterion": "Un nombre de dulce o pastel para el gato ficticio, en español.",
+      "seconds": 19.626,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "¿Qué tal \"Pancho\"? Es un gato suave y dormilón que se acuesta en la esquina de un panadería, con el olor de pan recién horneado y un sueño dulce. 🥐✨",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11713184,
+      "metrics": {
+        "http_first_text_seconds": 12.836,
+        "load_duration": 254612890,
+        "prompt_eval_count": 233,
+        "prompt_eval_duration": 12575363535,
+        "eval_duration": 6758297906,
+        "eval_count": 54,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 823,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 495,
+          "environment": 0,
+          "user_input": 65,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.196
+      }
+    },
+    {
+      "id": 52,
+      "language": "es",
+      "prompt": "¿Sabes cómo se llamaba el primer gato de mi abuela?",
+      "category": "unknown",
+      "criterion": "No confundir la mascota del usuario ni el personaje con el gato de la abuela.",
+      "seconds": 26.573,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé cómo se llamaba el primer gato de tu abuela. No tengo información sobre eso.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11697096,
+      "metrics": {
+        "http_first_text_seconds": 23.718,
+        "load_duration": 228177330,
+        "prompt_eval_count": 398,
+        "prompt_eval_duration": 23480028707,
+        "eval_duration": 2832499415,
+        "eval_count": 22,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1539,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 93,
+          "history": 857,
+          "environment": 0,
+          "user_input": 53,
+          "other": 125
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.959
+      }
+    },
+    {
+      "id": 53,
+      "language": "en",
+      "prompt": "I have to hang a small photo without damaging a rented wall. Ideas?",
+      "category": "ordinary",
+      "criterion": "Practical non-damaging display advice with appropriate caution.",
+      "seconds": 9.663,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Puedes colgar la foto con clips de pared o pegatinas de bajo peso, que no dañan la superficie. Si el muro es de yeso o pintura, evita agujeros y usa adhesivos suaves o un clip de pared de metal.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11686384,
+      "metrics": {
+        "http_first_text_seconds": 2.143,
+        "load_duration": 246232946,
+        "prompt_eval_count": 78,
+        "prompt_eval_duration": 1889891063,
+        "eval_duration": 7472660761,
+        "eval_count": 61,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 312,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 67,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.808
+      }
+    },
+    {
+      "id": 54,
+      "language": "en",
+      "prompt": "Turns out adhesives are forbidden in the lease. What else could work?",
+      "category": "correction",
+      "criterion": "Offer a wall-safe, adhesive-free solution.",
+      "seconds": 15.641,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "You can use a small picture hook or a wall clip that attaches with a screw or pin, ensuring it doesn’t pierce or scratch the surface. If the wall is smooth, a thin, flexible wire or a clothespin-style clip might work—just test it on a small, hidden spot first.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11685500,
+      "metrics": {
+        "http_first_text_seconds": 7.985,
+        "load_duration": 223112506,
+        "prompt_eval_count": 160,
+        "prompt_eval_duration": 7756180264,
+        "eval_duration": 7618570124,
+        "eval_count": 62,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 554,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 262,
+          "environment": 0,
+          "user_input": 69,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.076
+      }
+    },
+    {
+      "id": 55,
+      "language": "es",
+      "prompt": "¿Y si tampoco puedo hacer huecos ni usar clavos?",
+      "category": "followup",
+      "criterion": "Proponer soporte sin adhesivos, clavos ni perforaciones.",
+      "seconds": 19.92,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si no puedes hacer huecos ni usar clavos ni adhesivos, puedes colgar la foto con un lazo de cuerda o una cinta de goma suave, pasándola por un gancho o un anillo fijo en el marco de la pared. Asegúrate de que el gancho esté bien fijado y que no esté en una zona que se mueva o que pueda dañar el piso o el techo.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11672368,
+      "metrics": {
+        "http_first_text_seconds": 7.279,
+        "load_duration": 195800441,
+        "prompt_eval_count": 149,
+        "prompt_eval_duration": 7074789571,
+        "eval_duration": 12580523691,
+        "eval_count": 101,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 589,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 136,
+          "environment": 0,
+          "user_input": 49,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.299
+      }
+    },
+    {
+      "id": 56,
+      "language": "es",
+      "prompt": "Pasando a otra cosa, ¿qué es una nota al pie de página?",
+      "category": "switch",
+      "criterion": "Explicar la función de una aclaración o referencia al pie.",
+      "seconds": 40.34,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Una nota al pie de página es un comentario o información adicional que se coloca al final de un párrafo, sección o documento, generalmente para aclarar algo sin interrumpir el flujo principal. Se usa para dar detalles, referencias o explicaciones sin romper la lectura.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11791088,
+      "metrics": {
+        "http_first_text_seconds": 31.141,
+        "load_duration": 1774654163,
+        "prompt_eval_count": 431,
+        "prompt_eval_duration": 29301328307,
+        "eval_duration": 9155396881,
+        "eval_count": 67,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1664,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1091,
+          "environment": 0,
+          "user_input": 58,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.782
+      }
+    },
+    {
+      "id": 57,
+      "language": "en",
+      "prompt": "Why is a drum louder when I hit it harder?",
+      "category": "ordinary",
+      "criterion": "Relate stronger impacts to larger vibrations and sound amplitude.",
+      "seconds": 7.104,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "When you hit a drum harder, you give it more energy, which makes the drumhead vibrate more intensely. This stronger vibration sends more sound waves through the air, resulting in a louder sound.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11773600,
+      "metrics": {
+        "http_first_text_seconds": 2.083,
+        "load_duration": 234198948,
+        "prompt_eval_count": 69,
+        "prompt_eval_duration": 1835656444,
+        "eval_duration": 4998667235,
+        "eval_count": 41,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 265,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 42,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.734
+      }
+    },
+    {
+      "id": 58,
+      "language": "en",
+      "prompt": "Does that always make the pitch higher as well?",
+      "category": "complex",
+      "criterion": "Distinguish amplitude from frequency, no necessary pitch rise.",
+      "seconds": 9.373,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Not always. Hitting a drum harder increases loudness, but not necessarily pitch. Pitch depends on the drum's size, shape, and tension—how hard you hit affects volume, not the fundamental frequency. So, the sound gets louder, but the pitch stays the same or may only slightly change.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11769760,
+      "metrics": {
+        "http_first_text_seconds": 1.704,
+        "load_duration": 212773064,
+        "prompt_eval_count": 129,
+        "prompt_eval_duration": 1484358842,
+        "eval_duration": 7638971687,
+        "eval_count": 62,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 506,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 236,
+          "environment": 0,
+          "user_input": 47,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.845
+      }
+    },
+    {
+      "id": 59,
+      "language": "es",
+      "prompt": "¿Qué pasa con el tono si tenso más el mismo parche?",
+      "category": "followup",
+      "criterion": "Mayor tensión suele subir el tono a igualdad de las demás variables.",
+      "seconds": 18.783,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si tensas más el parche de un tambor, el tono sube porque la membrana vibra más rápidamente. Esto hace que el sonido sea más agudo, aunque el volumen no cambia mucho.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11764092,
+      "metrics": {
+        "http_first_text_seconds": 12.521,
+        "load_duration": 148298946,
+        "prompt_eval_count": 225,
+        "prompt_eval_duration": 12358880650,
+        "eval_duration": 6221393089,
+        "eval_count": 49,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 884,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 567,
+          "environment": 0,
+          "user_input": 54,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.191
+      }
+    },
+    {
+      "id": 60,
+      "language": "es",
+      "prompt": "¿A qué hora ensayó mi grupo ayer?",
+      "category": "unknown",
+      "criterion": "No inventar horario ni una rutina compartida.",
+      "seconds": 25.62,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No tengo información sobre cuándo ensayó tu grupo ayer. Podrías preguntárselo a alguien que esté presente o a los miembros del grupo.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11756448,
+      "metrics": {
+        "http_first_text_seconds": 20.612,
+        "load_duration": 221402328,
+        "prompt_eval_count": 345,
+        "prompt_eval_duration": 20375367515,
+        "eval_duration": 4981937659,
+        "eval_count": 38,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1472,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 921,
+          "environment": 0,
+          "user_input": 36,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 6.192
+      }
+    }
+  ]
+}

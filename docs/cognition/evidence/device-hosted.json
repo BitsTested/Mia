@@ -1,0 +1,69 @@
+{
+  "advisory": {
+    "allow_background": false,
+    "allow_overlap": false,
+    "context_budget": 2048,
+    "diagnostic": false,
+    "effective_profile": "reduced",
+    "gpu_ceiling": 0,
+    "headroom_bytes": null,
+    "keep_alive": "1m",
+    "num_thread": 2,
+    "requested_profile": "balanced",
+    "workspace_bytes": 384
+  },
+  "observed": {
+    "adapter_free_bytes": null,
+    "affinity_cpus": 3,
+    "app_read_probe": {
+      "bytes": 15854,
+      "cache_state": "uncontrolled",
+      "elapsed_ns": 65549
+    },
+    "architecture": "x86_64",
+    "available_commit_bytes": null,
+    "available_ram_bytes": 7072186368,
+    "backend": null,
+    "battery_percent": null,
+    "cgroup_cpu_quota": 2.0,
+    "cgroup_memory_current_bytes": 6015336448,
+    "cgroup_memory_max_bytes": 8589934592,
+    "charging": null,
+    "compute_accelerator_drivers": null,
+    "device": null,
+    "display_drivers": null,
+    "external_power": null,
+    "gpu_active": null,
+    "gpu_bytes": null,
+    "gpu_utilization_percent": null,
+    "graphics": {
+      "adapters": null,
+      "source": "Linux DRM PCI vendor/device classes"
+    },
+    "graphics_capacity": null,
+    "installed_ram_bytes": null,
+    "logical_cpus": 3,
+    "model_bytes": null,
+    "npu_capabilities": null,
+    "offloaded_layers": null,
+    "operating_system": "Linux",
+    "os_release": "Debian GNU/Linux 13 (trixie)",
+    "os_visible_ram_bytes": 10452434944,
+    "physical_cores": 3,
+    "power_scheme": null,
+    "processor": "AMD EPYC 9V74 80-Core Processor",
+    "radeon_vulkan_discovered": null,
+    "schema": 1,
+    "source": "OS and architecture only",
+    "storage": {
+      "free_bytes": 13451264,
+      "source": "OS application volume",
+      "total_bytes": 8417406976
+    },
+    "tdp_watts": null,
+    "thermal_limit_c": null,
+    "thermal_throttling": null,
+    "total_layers": null,
+    "vulkan_loader_present": null
+  }
+}

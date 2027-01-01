@@ -1,0 +1,819 @@
+{
+  "rubric": "Posthoc worker semantic review: 2 complete meaning including critical action, quantity, owner and negation; 1 partial usable meaning with omitted/corrupt nontrivial information; 0 material error/unusable. No change to frozen literal metric. Synthetic only; independent human review pending.",
+  "counts": {
+    "baseline": {
+      "all": {
+        "n": 40,
+        "full": 13,
+        "partial": 10,
+        "fail": 17,
+        "weighted": 0.45
+      },
+      "en": {
+        "n": 10,
+        "full": 8,
+        "partial": 1,
+        "fail": 1,
+        "weighted": 0.85
+      },
+      "es": {
+        "n": 10,
+        "full": 1,
+        "partial": 3,
+        "fail": 6,
+        "weighted": 0.25
+      },
+      "mixed": {
+        "n": 10,
+        "full": 0,
+        "partial": 6,
+        "fail": 4,
+        "weighted": 0.3
+      },
+      "personal_numeric": {
+        "n": 10,
+        "full": 4,
+        "partial": 0,
+        "fail": 6,
+        "weighted": 0.4
+      }
+    },
+    "beam1_candidate": {
+      "all": {
+        "n": 40,
+        "full": 11,
+        "partial": 9,
+        "fail": 20,
+        "weighted": 0.3875
+      },
+      "en": {
+        "n": 10,
+        "full": 7,
+        "partial": 1,
+        "fail": 2,
+        "weighted": 0.75
+      },
+      "es": {
+        "n": 10,
+        "full": 1,
+        "partial": 2,
+        "fail": 7,
+        "weighted": 0.2
+      },
+      "mixed": {
+        "n": 10,
+        "full": 1,
+        "partial": 6,
+        "fail": 3,
+        "weighted": 0.4
+      },
+      "personal_numeric": {
+        "n": 10,
+        "full": 2,
+        "partial": 0,
+        "fail": 8,
+        "weighted": 0.2
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "E1",
+      "arm": "baseline",
+      "reference": "Please close the blue notebook.",
+      "transcript": "Please close the blue note.",
+      "language": "en",
+      "grade": 1,
+      "reason": "Notebook reduced to note; close and color retained."
+    },
+    {
+      "id": "E1",
+      "arm": "beam1_candidate",
+      "reference": "Please close the blue notebook.",
+      "transcript": "Please close the blue note.",
+      "language": "en",
+      "grade": 1,
+      "reason": "Notebook reduced to note; close and color retained."
+    },
+    {
+      "id": "E2",
+      "arm": "beam1_candidate",
+      "reference": "Can you explain why the moon changes shape?",
+      "transcript": "Can you explain why the moon changes shape?",
+      "language": "en",
+      "grade": 2,
+      "reason": "Exact."
+    },
+    {
+      "id": "E2",
+      "arm": "baseline",
+      "reference": "Can you explain why the moon changes shape?",
+      "transcript": "Can you explain why the moon changes shape?",
+      "language": "en",
+      "grade": 2,
+      "reason": "Exact."
+    },
+    {
+      "id": "E3",
+      "arm": "baseline",
+      "reference": "Leave the window open until tomorrow.",
+      "transcript": "Leave the window open until tomorrow.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Exact."
+    },
+    {
+      "id": "E3",
+      "arm": "beam1_candidate",
+      "reference": "Leave the window open until tomorrow.",
+      "transcript": "Leave the window open until tomorrow.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Exact."
+    },
+    {
+      "id": "E4",
+      "arm": "beam1_candidate",
+      "reference": "Do not move the red box.",
+      "transcript": "to help move the red box.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Baseline preserves prohibition; candidate loses negation and reverses instruction."
+    },
+    {
+      "id": "E4",
+      "arm": "baseline",
+      "reference": "Do not move the red box.",
+      "transcript": "Do not move the red box.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Baseline preserves prohibition; candidate loses negation and reverses instruction."
+    },
+    {
+      "id": "E5",
+      "arm": "baseline",
+      "reference": "Tell me a short story about a lighthouse.",
+      "transcript": "Tell me a short story about a light house.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Lighthouse split into two words; same intent."
+    },
+    {
+      "id": "E5",
+      "arm": "beam1_candidate",
+      "reference": "Tell me a short story about a lighthouse.",
+      "transcript": "Tell me a short story about a light house.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Lighthouse split into two words; same intent."
+    },
+    {
+      "id": "E6",
+      "arm": "beam1_candidate",
+      "reference": "Youse left that jawn on the table.",
+      "transcript": "I was left at Jean on the table.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Speaker and regional vocabulary changed; object jawn lost."
+    },
+    {
+      "id": "E6",
+      "arm": "baseline",
+      "reference": "Youse left that jawn on the table.",
+      "transcript": "I was left at Jean on the table.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Speaker and regional vocabulary changed; object jawn lost."
+    },
+    {
+      "id": "E7",
+      "arm": "baseline",
+      "reference": "The little bird landed beside the fountain.",
+      "transcript": "the little bird landed beside the fountain.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Exact apart from case."
+    },
+    {
+      "id": "E7",
+      "arm": "beam1_candidate",
+      "reference": "The little bird landed beside the fountain.",
+      "transcript": "the little bird landed beside the fountain.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Exact apart from case."
+    },
+    {
+      "id": "E8",
+      "arm": "beam1_candidate",
+      "reference": "Remind me what we discussed earlier.",
+      "transcript": "Remind me what we discussed earlier.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Exact."
+    },
+    {
+      "id": "E8",
+      "arm": "baseline",
+      "reference": "Remind me what we discussed earlier.",
+      "transcript": "Remind me what we discussed earlier.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Exact."
+    },
+    {
+      "id": "E9",
+      "arm": "baseline",
+      "reference": "Please speak more slowly.",
+      "transcript": "please speak more slowly",
+      "language": "en",
+      "grade": 2,
+      "reason": "Exact."
+    },
+    {
+      "id": "E9",
+      "arm": "beam1_candidate",
+      "reference": "Please speak more slowly.",
+      "transcript": "Please speak more slowly.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Exact."
+    },
+    {
+      "id": "E10",
+      "arm": "beam1_candidate",
+      "reference": "What is the difference between a river and a lake?",
+      "transcript": "What is the difference between river and lake?",
+      "language": "en",
+      "grade": 2,
+      "reason": "Articles omitted; meaning intact."
+    },
+    {
+      "id": "E10",
+      "arm": "baseline",
+      "reference": "What is the difference between a river and a lake?",
+      "transcript": "What is the difference between river and lake?",
+      "language": "en",
+      "grade": 2,
+      "reason": "Articles omitted; meaning intact."
+    },
+    {
+      "id": "S1",
+      "arm": "baseline",
+      "reference": "Abre la libreta verde.",
+      "transcript": "อ้าว เร็กลักลีเวลาเวลาเวลาเวลาเวลา",
+      "language": "th",
+      "grade": 0,
+      "reason": "Spanish recognized as Thai; command unusable."
+    },
+    {
+      "id": "S1",
+      "arm": "beam1_candidate",
+      "reference": "Abre la libreta verde.",
+      "transcript": "อ้าว เร็กลักลี่เวลาเวลาเวลาเวลาเวลาเวลา",
+      "language": "th",
+      "grade": 0,
+      "reason": "Spanish recognized as Thai; command unusable."
+    },
+    {
+      "id": "S2",
+      "arm": "beam1_candidate",
+      "reference": "Explícame por qué cambia la forma de la luna.",
+      "transcript": "explícame porque cambia la forma de la luna.",
+      "language": "es",
+      "grade": 2,
+      "reason": "Porque versus por qué spelling/word boundary; question meaning clear."
+    },
+    {
+      "id": "S2",
+      "arm": "baseline",
+      "reference": "Explícame por qué cambia la forma de la luna.",
+      "transcript": "explícame porque cambia la forma de la luna.",
+      "language": "es",
+      "grade": 2,
+      "reason": "Porque versus por qué spelling/word boundary; question meaning clear."
+    },
+    {
+      "id": "S3",
+      "arm": "baseline",
+      "reference": "Deja la puerta abierta hasta mañana.",
+      "transcript": "Deja la puerta a mi herta a esta mañana.",
+      "language": "es",
+      "grade": 0,
+      "reason": "Open-door instruction and until-tomorrow timing corrupted."
+    },
+    {
+      "id": "S3",
+      "arm": "beam1_candidate",
+      "reference": "Deja la puerta abierta hasta mañana.",
+      "transcript": "Deja la puerta a mi herta, a esta manya.",
+      "language": "es",
+      "grade": 0,
+      "reason": "Open-door instruction and until-tomorrow timing corrupted."
+    },
+    {
+      "id": "S4",
+      "arm": "beam1_candidate",
+      "reference": "No muevas la caja amarilla.",
+      "transcript": "No mueras a caja amarilla.",
+      "language": "es",
+      "grade": 0,
+      "reason": "Prohibition and action/object corrupted; candidate says mueras rather than muevas."
+    },
+    {
+      "id": "S4",
+      "arm": "baseline",
+      "reference": "No muevas la caja amarilla.",
+      "transcript": "¡No me vas a cacar, María!",
+      "language": "es",
+      "grade": 0,
+      "reason": "Prohibition and action/object corrupted; candidate says mueras rather than muevas."
+    },
+    {
+      "id": "S5",
+      "arm": "baseline",
+      "reference": "Cuéntame una historia corta sobre un faro.",
+      "transcript": "Cuéntame en la historia corta, solen, falo.",
+      "language": "es",
+      "grade": 1,
+      "reason": "Story request survives but lighthouse subject lost."
+    },
+    {
+      "id": "S5",
+      "arm": "beam1_candidate",
+      "reference": "Cuéntame una historia corta sobre un faro.",
+      "transcript": "Cuentamen a historia, corta, sol en favor.",
+      "language": "es",
+      "grade": 1,
+      "reason": "Story request survives but lighthouse subject lost."
+    },
+    {
+      "id": "S6",
+      "arm": "beam1_candidate",
+      "reference": "Epa, pana, esa vaina está chévere.",
+      "transcript": "バラ、バラ、エサバイアスタチェウェイ",
+      "language": "ja",
+      "grade": 0,
+      "reason": "Japanese detection; Venezuelan terms lost."
+    },
+    {
+      "id": "S6",
+      "arm": "baseline",
+      "reference": "Epa, pana, esa vaina está chévere.",
+      "transcript": "エヴァアア エサファイアスターッ ケーウェレ",
+      "language": "ja",
+      "grade": 0,
+      "reason": "Japanese detection; Venezuelan terms lost."
+    },
+    {
+      "id": "S7",
+      "arm": "baseline",
+      "reference": "Chamo, tengo burda de trabajo.",
+      "transcript": "ชาบอ้า ต้องรอบวันมาในตาวาขอ",
+      "language": "th",
+      "grade": 0,
+      "reason": "Thai detection; utterance lost."
+    },
+    {
+      "id": "S7",
+      "arm": "beam1_candidate",
+      "reference": "Chamo, tengo burda de trabajo.",
+      "transcript": "ชาบอดเต็งร้องวันมาในตาวาขอ",
+      "language": "th",
+      "grade": 0,
+      "reason": "Thai detection; utterance lost."
+    },
+    {
+      "id": "S8",
+      "arm": "beam1_candidate",
+      "reference": "Qué ladilla, se me olvidó la llave.",
+      "transcript": "キャラミギャ セメオリマギャウェ",
+      "language": "ja",
+      "grade": 0,
+      "reason": "Japanese detection; key and forgetting lost."
+    },
+    {
+      "id": "S8",
+      "arm": "baseline",
+      "reference": "Qué ladilla, se me olvidó la llave.",
+      "transcript": "君が見えない 君が見えない",
+      "language": "ja",
+      "grade": 0,
+      "reason": "Japanese detection; key and forgetting lost."
+    },
+    {
+      "id": "S9",
+      "arm": "baseline",
+      "reference": "Por favor, habla más despacio.",
+      "transcript": "Por favor, ahora más les pacio.",
+      "language": "es",
+      "grade": 1,
+      "reason": "Politeness survives but request to speak slowly corrupted."
+    },
+    {
+      "id": "S9",
+      "arm": "beam1_candidate",
+      "reference": "Por favor, habla más despacio.",
+      "transcript": "Por favor, ahora más les pacio.",
+      "language": "es",
+      "grade": 1,
+      "reason": "Politeness survives but request to speak slowly corrupted."
+    },
+    {
+      "id": "S10",
+      "arm": "beam1_candidate",
+      "reference": "¿Cuál es la diferencia entre un río y un lago?",
+      "transcript": "¡Guáles la difensión de un río de un rano!",
+      "language": "es",
+      "grade": 0,
+      "reason": "Baseline changes lake to range; candidate substantially corrupts comparison."
+    },
+    {
+      "id": "S10",
+      "arm": "baseline",
+      "reference": "¿Cuál es la diferencia entre un río y un lago?",
+      "transcript": "¿Cuál es la diferencia entre un río y un rango?",
+      "language": "es",
+      "grade": 1,
+      "reason": "Baseline changes lake to range; candidate substantially corrupts comparison."
+    },
+    {
+      "id": "M1",
+      "arm": "baseline",
+      "reference": "Epa pana, please leave the window open.",
+      "transcript": "Hey Papa, please leave the window open.",
+      "language": "en",
+      "grade": 1,
+      "reason": "English request survives but Spanish greeting corrupted."
+    },
+    {
+      "id": "M1",
+      "arm": "beam1_candidate",
+      "reference": "Epa pana, please leave the window open.",
+      "transcript": "A-pa-pa-pa, please leave the window open.",
+      "language": "en",
+      "grade": 1,
+      "reason": "English request survives but Spanish greeting corrupted."
+    },
+    {
+      "id": "M2",
+      "arm": "beam1_candidate",
+      "reference": "No cierres la puerta, keep it open.",
+      "transcript": "And if you don't have a door, keep it open.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Spanish negation transformed into unrelated conditional."
+    },
+    {
+      "id": "M2",
+      "arm": "baseline",
+      "reference": "No cierres la puerta, keep it open.",
+      "transcript": "And if you don't have a door, keep it open.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Spanish negation transformed into unrelated conditional."
+    },
+    {
+      "id": "M3",
+      "arm": "baseline",
+      "reference": "Chamo, I forgot my notebook.",
+      "transcript": "Channel. I forgot my note book.",
+      "language": "en",
+      "grade": 1,
+      "reason": "Notebook statement survives; chamo misheard as channel."
+    },
+    {
+      "id": "M3",
+      "arm": "beam1_candidate",
+      "reference": "Chamo, I forgot my notebook.",
+      "transcript": "channel. I forgot my notebook.",
+      "language": "en",
+      "grade": 1,
+      "reason": "Notebook statement survives; chamo misheard as channel."
+    },
+    {
+      "id": "M4",
+      "arm": "beam1_candidate",
+      "reference": "Please tell me qué significa esa palabra.",
+      "transcript": "Please tell me, Que significa esa palabra.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Baseline changes requested word meaning to meaning to listener; candidate retains both languages, missing accent only."
+    },
+    {
+      "id": "M4",
+      "arm": "baseline",
+      "reference": "Please tell me qué significa esa palabra.",
+      "transcript": "Please tell me, What does that mean to you?",
+      "language": "en",
+      "grade": 0,
+      "reason": "Baseline changes requested word meaning to meaning to listener; candidate retains both languages, missing accent only."
+    },
+    {
+      "id": "M5",
+      "arm": "baseline",
+      "reference": "Eso está chévere, let's start tomorrow.",
+      "transcript": "It's all stuck here with it. Let's start tomorrow.",
+      "language": "en",
+      "grade": 1,
+      "reason": "Tomorrow survives; Spanish approval corrupted."
+    },
+    {
+      "id": "M5",
+      "arm": "beam1_candidate",
+      "reference": "Eso está chévere, let's start tomorrow.",
+      "transcript": "It's all a strategy with it. Let's start tomorrow.",
+      "language": "en",
+      "grade": 1,
+      "reason": "Tomorrow survives; Spanish approval corrupted."
+    },
+    {
+      "id": "M6",
+      "arm": "beam1_candidate",
+      "reference": "I need the blue folder, no la roja.",
+      "transcript": "I need the blue fold, no garatha.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Folder and red exclusion corrupted in both."
+    },
+    {
+      "id": "M6",
+      "arm": "baseline",
+      "reference": "I need the blue folder, no la roja.",
+      "transcript": "I need the blue foil, no that ought to happen.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Folder and red exclusion corrupted in both."
+    },
+    {
+      "id": "M7",
+      "arm": "baseline",
+      "reference": "Vamos a la biblioteca, then we can go home.",
+      "transcript": "and we can go home.",
+      "language": "en",
+      "grade": 1,
+      "reason": "Going home survives but library destination omitted."
+    },
+    {
+      "id": "M7",
+      "arm": "beam1_candidate",
+      "reference": "Vamos a la biblioteca, then we can go home.",
+      "transcript": "We can go home.",
+      "language": "en",
+      "grade": 1,
+      "reason": "Going home survives but library destination omitted."
+    },
+    {
+      "id": "M8",
+      "arm": "beam1_candidate",
+      "reference": "Keep the lights on, no las apagues.",
+      "transcript": "Keep the lights on. Noga zapades.",
+      "language": "en",
+      "grade": 1,
+      "reason": "Keep lights on survives; Spanish prohibition corrupted."
+    },
+    {
+      "id": "M8",
+      "arm": "baseline",
+      "reference": "Keep the lights on, no las apagues.",
+      "transcript": "Keep the lights on, no gas apages.",
+      "language": "en",
+      "grade": 1,
+      "reason": "Keep lights on survives; Spanish prohibition corrupted."
+    },
+    {
+      "id": "M9",
+      "arm": "baseline",
+      "reference": "I said Tuesday, no el jueves.",
+      "transcript": "I said Tuesday, not where this.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Tuesday retained but explicit Thursday contrast lost."
+    },
+    {
+      "id": "M9",
+      "arm": "beam1_candidate",
+      "reference": "I said Tuesday, no el jueves.",
+      "transcript": "I said Tuesday, not where this.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Tuesday retained but explicit Thursday contrast lost."
+    },
+    {
+      "id": "M10",
+      "arm": "beam1_candidate",
+      "reference": "Pana, can you remember this for later?",
+      "transcript": "Pada! Can you remember this for later?",
+      "language": "en",
+      "grade": 1,
+      "reason": "Memory request retained; pana corrupted."
+    },
+    {
+      "id": "M10",
+      "arm": "baseline",
+      "reference": "Pana, can you remember this for later?",
+      "transcript": "Pada! Can you remember this for later?",
+      "language": "en",
+      "grade": 1,
+      "reason": "Memory request retained; pana corrupted."
+    },
+    {
+      "id": "P1",
+      "arm": "baseline",
+      "reference": "My name is Nora Vale.",
+      "transcript": "My name is Noravail.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Nora Vale corrupted to Noravail."
+    },
+    {
+      "id": "P1",
+      "arm": "beam1_candidate",
+      "reference": "My name is Nora Vale.",
+      "transcript": "My name is Noravail.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Nora Vale corrupted to Noravail."
+    },
+    {
+      "id": "P2",
+      "arm": "beam1_candidate",
+      "reference": "Me llamo Lucía Rivas.",
+      "transcript": "Me llamo UCI arriba.",
+      "language": "es",
+      "grade": 0,
+      "reason": "Baseline exact; candidate corrupts Lucía Rivas."
+    },
+    {
+      "id": "P2",
+      "arm": "baseline",
+      "reference": "Me llamo Lucía Rivas.",
+      "transcript": "Me llamo Lucía Rivas",
+      "language": "es",
+      "grade": 2,
+      "reason": "Baseline exact; candidate corrupts Lucía Rivas."
+    },
+    {
+      "id": "P3",
+      "arm": "baseline",
+      "reference": "My birthday is May nineteenth, nineteen ninety two.",
+      "transcript": "My birthday is May 19, 1922.",
+      "language": "en",
+      "grade": 0,
+      "reason": "Year 1992 changed to 1922."
+    },
+    {
+      "id": "P3",
+      "arm": "beam1_candidate",
+      "reference": "My birthday is May nineteenth, nineteen ninety two.",
+      "transcript": "My birth date is May 19, 1922",
+      "language": "en",
+      "grade": 0,
+      "reason": "Year 1992 changed to 1922."
+    },
+    {
+      "id": "P4",
+      "arm": "beam1_candidate",
+      "reference": "Mi cumpleaños es el catorce de noviembre de mil novecientos noventa y cinco.",
+      "transcript": "Mi cumpleaños es el 14 de noviembre de 1995.",
+      "language": "es",
+      "grade": 2,
+      "reason": "14 November 1995 correct; digits instead of words."
+    },
+    {
+      "id": "P4",
+      "arm": "baseline",
+      "reference": "Mi cumpleaños es el catorce de noviembre de mil novecientos noventa y cinco.",
+      "transcript": "Mi cumpleaños es el catorce de noviembre de 1995.",
+      "language": "es",
+      "grade": 2,
+      "reason": "14 November 1995 correct; digits instead of words."
+    },
+    {
+      "id": "P5",
+      "arm": "baseline",
+      "reference": "Do not delete forty six sample files.",
+      "transcript": "Do not delete for the six sample files.",
+      "language": "en",
+      "grade": 0,
+      "reason": "46 changed to 'for the six'; candidate additionally loses negation."
+    },
+    {
+      "id": "P5",
+      "arm": "beam1_candidate",
+      "reference": "Do not delete forty six sample files.",
+      "transcript": "to hut delete for the six sample files.",
+      "language": "en",
+      "grade": 0,
+      "reason": "46 changed to 'for the six'; candidate additionally loses negation."
+    },
+    {
+      "id": "P6",
+      "arm": "beam1_candidate",
+      "reference": "No borres veintisiete fotos de prueba.",
+      "transcript": "No, no es el 27 de fotos de plena.",
+      "language": "es",
+      "grade": 0,
+      "reason": "Spanish prohibition/action/object corrupted; candidate retains 27 only."
+    },
+    {
+      "id": "P6",
+      "arm": "baseline",
+      "reference": "No borres veintisiete fotos de prueba.",
+      "transcript": "No vamos a sentirse de fotos de plena.",
+      "language": "es",
+      "grade": 0,
+      "reason": "Spanish prohibition/action/object corrupted; candidate retains 27 only."
+    },
+    {
+      "id": "P7",
+      "arm": "baseline",
+      "reference": "The sample code is zero seven two nine.",
+      "transcript": "The sample code is 072 high in",
+      "language": "en",
+      "grade": 0,
+      "reason": "Code 0729 incomplete and corrupted."
+    },
+    {
+      "id": "P7",
+      "arm": "beam1_candidate",
+      "reference": "The sample code is zero seven two nine.",
+      "transcript": "The sample code is 072 high in",
+      "language": "en",
+      "grade": 0,
+      "reason": "Code 0729 incomplete and corrupted."
+    },
+    {
+      "id": "P8",
+      "arm": "beam1_candidate",
+      "reference": "La cantidad es tres coma cinco litros.",
+      "transcript": "la cantidad de fresco mas incolítulos.",
+      "language": "es",
+      "grade": 0,
+      "reason": "3.5 liters lost."
+    },
+    {
+      "id": "P8",
+      "arm": "baseline",
+      "reference": "La cantidad es tres coma cinco litros.",
+      "transcript": "la cantidad de pesco más sin colitos.",
+      "language": "es",
+      "grade": 0,
+      "reason": "3.5 liters lost."
+    },
+    {
+      "id": "P9",
+      "arm": "baseline",
+      "reference": "The appointment is at seven fifteen, not seven fifty.",
+      "transcript": "The appointment is at 7.15, not 7.50.",
+      "language": "en",
+      "grade": 2,
+      "reason": "Baseline 7.15 not 7.50 correct; candidate combines into 715.75 and loses negation."
+    },
+    {
+      "id": "P9",
+      "arm": "beam1_candidate",
+      "reference": "The appointment is at seven fifteen, not seven fifty.",
+      "transcript": "The appointment is at 715.75",
+      "language": "en",
+      "grade": 0,
+      "reason": "Baseline 7.15 not 7.50 correct; candidate combines into 715.75 and loses negation."
+    },
+    {
+      "id": "P10",
+      "arm": "beam1_candidate",
+      "reference": "Mi hermano se llama Mateo, no Marcos.",
+      "transcript": "mi hermano se llama Mateo, no marcos.",
+      "language": "es",
+      "grade": 2,
+      "reason": "Mateo not Marcos correct."
+    },
+    {
+      "id": "P10",
+      "arm": "baseline",
+      "reference": "Mi hermano se llama Mateo, no Marcos.",
+      "transcript": "mi hermano se llama Mateo, no marcos.",
+      "language": "es",
+      "grade": 2,
+      "reason": "Mateo not Marcos correct."
+    },
+    {
+      "id": "CONTROL-silence",
+      "arm": "baseline",
+      "reference": "",
+      "transcript": "",
+      "language": "en",
+      "grade": 2,
+      "reason": "No hallucinated speech; control excluded from 40-case totals."
+    },
+    {
+      "id": "CONTROL-silence",
+      "arm": "beam1_candidate",
+      "reference": "",
+      "transcript": "",
+      "language": "en",
+      "grade": 2,
+      "reason": "No hallucinated speech; control excluded from 40-case totals."
+    }
+  ]
+}

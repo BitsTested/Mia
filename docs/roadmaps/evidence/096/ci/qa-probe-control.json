@@ -1,0 +1,96 @@
+{
+  "comparison": "isolated hosted CPU, equal prompts, cold load then warm follow-up",
+  "runtime": "0.15.6",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "flash_and_q8_requested": false,
+  "flash_off_requested": false,
+  "synthetic_literal_probes": false,
+  "raw_allocation_probes": true,
+  "profiles": [
+    {
+      "name": "cpu4-8192",
+      "requests": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 18.01,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 11088511819,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 6883574581,
+            "eval_count": 1,
+            "total_duration": 18004557680
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:57:16.257697687Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 13.801,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 582328898,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 13215210115,
+            "eval_count": 1,
+            "total_duration": 13800056006
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:57:16.257697687Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:57:30.068119167Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [
+          "libggml-cpu-icelake.so"
+        ],
+        "offloaded_layers": [
+          "offloaded 0/37 layers to GPU"
+        ],
+        "kv_cache": [],
+        "flash_attention": [
+          "FlashAttention:Enabled"
+        ],
+        "runner_threads": [
+          "Threads:4"
+        ]
+      }
+    }
+  ]
+}

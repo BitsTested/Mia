@@ -1,0 +1,60 @@
+import evaluate_desktop as e
+import json,time,tempfile,threading,subprocess
+from pathlib import Path
+stamp=lambda:time.time()
+out={'source':subprocess.check_output(['git','-C',str(Path(e.__file__).resolve().parent),'rev-parse','HEAD'],text=True).strip(),'start':stamp(),'runs':[]}
+def save():Path('frames.json').write_text(json.dumps(out))
+gate=threading.Event()
+class Model(e.Model):
+ def answer(self,msg,context):
+  gate.wait(6)
+  return super().answer(msg,context)
+original=e.ui.Worker
+with tempfile.TemporaryDirectory() as td:
+ def session():
+  s=e.DesktopSession(Path(td)/'synthetic.sqlite3',Model(),e.Speech())
+  s.say=lambda *a,**kw:True
+  return s
+ e.ui.Worker=lambda:original(session)
+ root=e.tk.Tk()
+ app=e.ui.App(root,check_on_start=False)
+ e.wait(root,lambda:not app.busy and 'Owner' in app.profile_names)
+ app.profile.set('Owner')
+ app.choose_profile()
+ e.wait(root,lambda:not app.busy and '5: Synthetic microphone' in app.devices)
+ root.geometry('1280x720')
+ root.update()
+ av=app.avatar
+ cb=av.changed
+ def record():
+  cb()
+  if not av.cycle.active:return
+  clip,p=av.cycle.current()
+  trial['frames'].append([stamp(),clip,p,av.image is av.art.frame('gym',clip,p,av.divisor),app.portrait.image is av.art.frame('gym',clip,p,app.portrait.divisor)])
+ av.changed=record
+ for d in ('down','left','right','up')*6:
+  trial=dict(direction=d,frames=[],poll=[],keys=[])
+  out['runs'].append(trial)
+  av.cycle.choose=lambda _,selected=d:selected
+  app.entry.delete(0,'end')
+  app.entry.insert(0,'/chat Show the next direction')
+  gate.clear()
+  app.send()
+  e.wait(root,lambda:av.cycle.active)
+  length=trial['length']=av.cycle.lengths[d]
+  started=stamp()
+  while len(trial['frames'])<2*length+1 and stamp()-started<4.2:
+   p=av.cycle.current()[1]
+   if not trial['poll'] or trial['poll'][-1][1]!=p:trial['poll'].append([stamp(),p])
+   sent=stamp()
+   prev=app.entry.get()
+   app.entry.insert('end','x')
+   root.update()
+   trial['keys'].append([round((stamp()-sent)*1000,3),app.entry.get()==prev+'x'])
+   time.sleep(.02)
+  gate.set()
+  e.wait(root,lambda:not app.busy)
+  trial['stopped']=not av.cycle.active
+  save()
+  print(d,len(trial['frames']),len(trial['poll']),trial['keys'][0],stamp(),flush=True)
+ app.close()

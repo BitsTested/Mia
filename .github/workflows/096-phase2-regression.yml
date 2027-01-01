@@ -1,0 +1,38 @@
+name: MIA frozen Phase II Windows regression
+on:
+  push:
+    branches: [mia/experimental-cognitive-architecture]
+    paths: ['.github/workflows/096-phase2-regression.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/experimental-cognitive-architecture'
+    runs-on: windows-latest
+    timeout-minutes: 24
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: b0611c2e35edbf4ed277c5dee4f7b7a3b496d58e
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Full offline Python regression
+        run: python -m unittest discover -s tests
+      - name: Native Windows desktop, synthetic user and voice
+        run: python evaluate_desktop.py
+      - name: Browser cognitive core
+        run: node tests/core.test.js
+      - name: Benchmark interface
+        run: |
+          python evaluate_handheld.py --help
+          python evaluate_gpu.py --help
+      - name: Integrated local-route performance (no model)
+        run: python evaluate_local_routes.py --output local-routes.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase2-routes-windows
+          path: local-routes.json

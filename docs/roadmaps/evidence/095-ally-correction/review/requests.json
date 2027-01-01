@@ -1,0 +1,3741 @@
+{
+  "scope": "Synthetic data, one fresh history + each question, dummy HTTP reply. Counters only. Compare the public ZIP, first two review builds and the management build. Presence means a literal string in the complete payload, which can include the question itself.",
+  "published": [
+    {
+      "question": "Can you suggest a book I can take on a long train ride this weekend?",
+      "route": "matched_evidence",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9166,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 198,
+        "history": 95,
+        "environment": 2848,
+        "user_input": 68,
+        "other": 304
+      },
+      "need": 9614,
+      "present": [
+        "Izzy",
+        "Odyssey",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "Could you help me choose a color for a poster about a music festival?",
+      "route": "matched_evidence",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9240,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 282,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 69,
+        "other": 304
+      },
+      "need": 9688,
+      "present": [
+        "Izzy",
+        "jazz",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "Mia, what would you suggest for a picnic if it starts raining outside?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9043,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 70,
+        "other": 304
+      },
+      "need": 9491,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "How do you keep a cat calm during a thunderstorm?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 749,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 93,
+        "history": 93,
+        "environment": 0,
+        "user_input": 49,
+        "other": 125
+      },
+      "need": 1197,
+      "present": [
+        "Vega"
+      ]
+    },
+    {
+      "question": "What name do people give a group of bees?",
+      "route": "matched_evidence",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9120,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 190,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 41,
+        "other": 304
+      },
+      "need": 9568,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "¿Me ayudas a elegir un libro para leer en el tren este fin de semana?",
+      "route": "matched_evidence",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9157,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 198,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 70,
+        "other": 304
+      },
+      "need": 9605,
+      "present": [
+        "Izzy",
+        "Odyssey",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "¿Qué puedo practicar para entender mejor a la gente que habla rápido?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 317,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 0,
+        "environment": 0,
+        "user_input": 72,
+        "other": 0
+      },
+      "need": 765,
+      "present": []
+    },
+    {
+      "question": "Why does the sky turn red just before sunset?",
+      "route": "matched_evidence",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9571,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 191,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 45,
+        "other": 304
+      },
+      "need": 10019,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "Which music would help someone concentrate in a busy office?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 759,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 92,
+        "history": 93,
+        "environment": 0,
+        "user_input": 60,
+        "other": 125
+      },
+      "need": 1207,
+      "present": [
+        "jazz"
+      ]
+    },
+    {
+      "question": "Can you help me find a good book for my little sister?",
+      "route": "matched_evidence",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9141,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 198,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 54,
+        "other": 304
+      },
+      "need": 9589,
+      "present": [
+        "Izzy",
+        "Odyssey",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "Do you have any ideas for my next book?",
+      "route": "matched_evidence",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9305,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 377,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 39,
+        "other": 304
+      },
+      "need": 9753,
+      "present": [
+        "Izzy",
+        "Vega",
+        "Odyssey",
+        "blue bike",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "Do you know a good way to teach a child how to tell time?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9030,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 57,
+        "other": 304
+      },
+      "need": 9478,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "What hobbies would you enjoy most in your free time?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9025,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 52,
+        "other": 304
+      },
+      "need": 9473,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "Can you suggest a new name for my cat?",
+      "route": "matched_evidence",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9209,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 282,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 38,
+        "other": 304
+      },
+      "need": 9657,
+      "present": [
+        "Izzy",
+        "Vega",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "What do you remember about my bike?",
+      "route": "local",
+      "options": {},
+      "present": []
+    },
+    {
+      "question": "Do you still remember my name?",
+      "route": "matched_evidence",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9109,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 190,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 30,
+        "other": 304
+      },
+      "need": 9557,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "How much battery is left?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9444,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 25,
+        "other": 304
+      },
+      "need": 9892,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "Tell me about your personality.",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9004,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 31,
+        "other": 304
+      },
+      "need": 9452,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "How does human memory work?",
+      "route": "matched_evidence",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9533,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 171,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 27,
+        "other": 304
+      },
+      "need": 9981,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "library",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "How can I improve my memory for exams?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9457,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 38,
+        "other": 304
+      },
+      "need": 9905,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "What music would help me get some work done?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 831,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 180,
+        "history": 93,
+        "environment": 0,
+        "user_input": 44,
+        "other": 125
+      },
+      "need": 1279,
+      "present": [
+        "jazz",
+        "library"
+      ]
+    },
+    {
+      "question": "How do I choose a battery for my car?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9456,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 37,
+        "other": 304
+      },
+      "need": 9904,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "Can you tell me a story about a computer?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 512,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9014,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 41,
+        "other": 304
+      },
+      "need": 9718,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "Tell me the difference between time and space.",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9019,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 46,
+        "other": 304
+      },
+      "need": 9467,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "How can I help a friend today?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9449,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 30,
+        "other": 304
+      },
+      "need": 9897,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "¿Cómo funciona la memoria humana?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9454,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 35,
+        "other": 304
+      },
+      "need": 9902,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "¿Qué puedo cocinar hoy con frijoles?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9011,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 38,
+        "other": 304
+      },
+      "need": 9459,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "¿Cómo le enseño a mi hija a leer un reloj?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9464,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 45,
+        "other": 304
+      },
+      "need": 9912,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "Do I have enough memory to run a game?",
+      "route": "matched_evidence",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9312,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 262,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 38,
+        "other": 304
+      },
+      "need": 9760,
+      "present": [
+        "Izzy",
+        "Vega",
+        "blue bike",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "¿Tengo suficiente memoria para abrir un juego?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9020,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 47,
+        "other": 304
+      },
+      "need": 9468,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "How much memory is available?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9448,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 29,
+        "other": 304
+      },
+      "need": 9896,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "Where do I work?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 712,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 89,
+        "history": 93,
+        "environment": 0,
+        "user_input": 16,
+        "other": 125
+      },
+      "need": 1160,
+      "present": [
+        "library"
+      ]
+    },
+    {
+      "question": "What time is it here?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 8994,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 21,
+        "other": 304
+      },
+      "need": 9442,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    },
+    {
+      "question": "¿Cuánta batería me queda?",
+      "route": "context_required",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 9001,
+      "components": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 84,
+        "history": 95,
+        "environment": 2837,
+        "user_input": 28,
+        "other": 304
+      },
+      "need": 9449,
+      "present": [
+        "Izzy",
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time",
+        "model_status",
+        "last_reported_location"
+      ]
+    }
+  ],
+  "5a797d9": [
+    {
+      "question": "Can you suggest a book I can take on a long train ride this weekend?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 340,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 68,
+        "other": 0
+      },
+      "need": 852,
+      "present": []
+    },
+    {
+      "question": "Could you help me choose a color for a poster about a music festival?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 341,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 69,
+        "other": 0
+      },
+      "need": 853,
+      "present": []
+    },
+    {
+      "question": "Mia, what would you suggest for a picnic if it starts raining outside?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 544,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 70,
+        "other": 85
+      },
+      "need": 992,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "How do you keep a cat calm during a thunderstorm?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 321,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 49,
+        "other": 0
+      },
+      "need": 833,
+      "present": []
+    },
+    {
+      "question": "What name do people give a group of bees?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 515,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 41,
+        "other": 85
+      },
+      "need": 963,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "¿Me ayudas a elegir un libro para leer en el tren este fin de semana?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 364,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 70,
+        "other": 0
+      },
+      "need": 876,
+      "present": []
+    },
+    {
+      "question": "¿Qué puedo practicar para entender mejor a la gente que habla rápido?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 317,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 0,
+        "environment": 0,
+        "user_input": 72,
+        "other": 0
+      },
+      "need": 765,
+      "present": []
+    },
+    {
+      "question": "Why does the sky turn red just before sunset?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 317,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 45,
+        "other": 0
+      },
+      "need": 829,
+      "present": []
+    },
+    {
+      "question": "Which music would help someone concentrate in a busy office?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 332,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 60,
+        "other": 0
+      },
+      "need": 844,
+      "present": []
+    },
+    {
+      "question": "Can you help me find a good book for my little sister?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 326,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 54,
+        "other": 0
+      },
+      "need": 838,
+      "present": []
+    },
+    {
+      "question": "Do you have any ideas for my next book?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 311,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 39,
+        "other": 0
+      },
+      "need": 823,
+      "present": []
+    },
+    {
+      "question": "Do you know a good way to teach a child how to tell time?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 531,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 57,
+        "other": 85
+      },
+      "need": 979,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "What hobbies would you enjoy most in your free time?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 526,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 52,
+        "other": 85
+      },
+      "need": 974,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "Can you suggest a new name for my cat?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 626,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 93,
+        "history": 93,
+        "environment": 0,
+        "user_input": 38,
+        "other": 106
+      },
+      "need": 1074,
+      "present": [
+        "Vega",
+        "curious"
+      ]
+    },
+    {
+      "question": "What do you remember about my bike?",
+      "route": "local",
+      "options": {},
+      "present": []
+    },
+    {
+      "question": "Do you still remember my name?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 739,
+      "components": {
+        "identity": 79,
+        "personality": 0,
+        "retrieval": 108,
+        "history": 93,
+        "environment": 0,
+        "user_input": 30,
+        "other": 133
+      },
+      "need": 1187,
+      "present": [
+        "Izzy",
+        "curious"
+      ]
+    },
+    {
+      "question": "How much battery is left?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1521,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 25,
+        "other": 99
+      },
+      "need": 1969,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "Tell me about your personality.",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1401,
+      "components": {
+        "identity": 0,
+        "personality": 247,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 620,
+        "user_input": 31,
+        "other": 114
+      },
+      "need": 1849,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "How does human memory work?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1633,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 89,
+        "history": 93,
+        "environment": 562,
+        "user_input": 27,
+        "other": 120
+      },
+      "need": 2081,
+      "present": [
+        "host_device",
+        "curious",
+        "library"
+      ]
+    },
+    {
+      "question": "How can I improve my memory for exams?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1534,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 38,
+        "other": 99
+      },
+      "need": 1982,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "What music would help me get some work done?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 740,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 89,
+        "history": 93,
+        "environment": 0,
+        "user_input": 44,
+        "other": 125
+      },
+      "need": 1188,
+      "present": [
+        "library"
+      ]
+    },
+    {
+      "question": "How do I choose a battery for my car?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1533,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 37,
+        "other": 99
+      },
+      "need": 1981,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "Can you tell me a story about a computer?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 512,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1091,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 41,
+        "other": 99
+      },
+      "need": 1795,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "Tell me the difference between time and space.",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1398,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 864,
+        "user_input": 46,
+        "other": 99
+      },
+      "need": 1846,
+      "present": [
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time"
+      ]
+    },
+    {
+      "question": "How can I help a friend today?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1267,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 303,
+        "user_input": 30,
+        "other": 99
+      },
+      "need": 1715,
+      "present": [
+        "calendar",
+        "curious",
+        "local_time"
+      ]
+    },
+    {
+      "question": "¿Cómo funciona la memoria humana?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1553,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 35,
+        "other": 99
+      },
+      "need": 2001,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "¿Qué puedo cocinar hoy con frijoles?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 851,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 303,
+        "user_input": 38,
+        "other": 99
+      },
+      "need": 1299,
+      "present": [
+        "calendar",
+        "curious",
+        "local_time"
+      ]
+    },
+    {
+      "question": "¿Cómo le enseño a mi hija a leer un reloj?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1865,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 864,
+        "user_input": 45,
+        "other": 99
+      },
+      "need": 2313,
+      "present": [
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time"
+      ]
+    },
+    {
+      "question": "Do I have enough memory to run a game?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1289,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 180,
+        "history": 93,
+        "environment": 562,
+        "user_input": 38,
+        "other": 120
+      },
+      "need": 1737,
+      "present": [
+        "Vega",
+        "blue bike",
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "¿Tengo suficiente memoria para abrir un juego?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1119,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 47,
+        "other": 99
+      },
+      "need": 1567,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "How much memory is available?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1525,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 29,
+        "other": 99
+      },
+      "need": 1973,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "Where do I work?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 712,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 89,
+        "history": 93,
+        "environment": 0,
+        "user_input": 16,
+        "other": 125
+      },
+      "need": 1160,
+      "present": [
+        "library"
+      ]
+    },
+    {
+      "question": "What time is it here?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1373,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 864,
+        "user_input": 21,
+        "other": 99
+      },
+      "need": 1821,
+      "present": [
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time"
+      ]
+    },
+    {
+      "question": "¿Cuánta batería me queda?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1100,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 28,
+        "other": 99
+      },
+      "need": 1548,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    }
+  ],
+  "5d3b59c": [
+    {
+      "question": "Can you suggest a book I can take on a long train ride this weekend?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 340,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 68,
+        "other": 0
+      },
+      "need": 852,
+      "present": []
+    },
+    {
+      "question": "Could you help me choose a color for a poster about a music festival?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 341,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 69,
+        "other": 0
+      },
+      "need": 853,
+      "present": []
+    },
+    {
+      "question": "Mia, what would you suggest for a picnic if it starts raining outside?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 544,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 70,
+        "other": 85
+      },
+      "need": 992,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "How do you keep a cat calm during a thunderstorm?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 321,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 49,
+        "other": 0
+      },
+      "need": 833,
+      "present": []
+    },
+    {
+      "question": "What name do people give a group of bees?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 515,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 41,
+        "other": 85
+      },
+      "need": 963,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "¿Me ayudas a elegir un libro para leer en el tren este fin de semana?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 364,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 70,
+        "other": 0
+      },
+      "need": 876,
+      "present": []
+    },
+    {
+      "question": "¿Qué puedo practicar para entender mejor a la gente que habla rápido?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 317,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 0,
+        "environment": 0,
+        "user_input": 72,
+        "other": 0
+      },
+      "need": 765,
+      "present": []
+    },
+    {
+      "question": "Why does the sky turn red just before sunset?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 317,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 45,
+        "other": 0
+      },
+      "need": 829,
+      "present": []
+    },
+    {
+      "question": "Which music would help someone concentrate in a busy office?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 332,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 60,
+        "other": 0
+      },
+      "need": 844,
+      "present": []
+    },
+    {
+      "question": "Can you help me find a good book for my little sister?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 326,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 54,
+        "other": 0
+      },
+      "need": 838,
+      "present": []
+    },
+    {
+      "question": "Do you have any ideas for my next book?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 311,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 39,
+        "other": 0
+      },
+      "need": 823,
+      "present": []
+    },
+    {
+      "question": "Do you know a good way to teach a child how to tell time?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 531,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 57,
+        "other": 85
+      },
+      "need": 979,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "What hobbies would you enjoy most in your free time?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 526,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 52,
+        "other": 85
+      },
+      "need": 974,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "Can you suggest a new name for my cat?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 626,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 93,
+        "history": 93,
+        "environment": 0,
+        "user_input": 38,
+        "other": 106
+      },
+      "need": 1074,
+      "present": [
+        "Vega",
+        "curious"
+      ]
+    },
+    {
+      "question": "What do you remember about my bike?",
+      "route": "local",
+      "options": {},
+      "present": []
+    },
+    {
+      "question": "Do you still remember my name?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 739,
+      "components": {
+        "identity": 79,
+        "personality": 0,
+        "retrieval": 108,
+        "history": 93,
+        "environment": 0,
+        "user_input": 30,
+        "other": 133
+      },
+      "need": 1187,
+      "present": [
+        "Izzy",
+        "curious"
+      ]
+    },
+    {
+      "question": "How much battery is left?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1521,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 25,
+        "other": 99
+      },
+      "need": 1969,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "Tell me about your personality.",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1401,
+      "components": {
+        "identity": 0,
+        "personality": 247,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 620,
+        "user_input": 31,
+        "other": 114
+      },
+      "need": 1849,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "How does human memory work?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 947,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 27,
+        "other": 85
+      },
+      "need": 1395,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "How can I improve my memory for exams?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 958,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 38,
+        "other": 85
+      },
+      "need": 1406,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "What music would help me get some work done?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 316,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 44,
+        "other": 0
+      },
+      "need": 828,
+      "present": []
+    },
+    {
+      "question": "How do I choose a battery for my car?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 957,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 37,
+        "other": 85
+      },
+      "need": 1405,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "Can you tell me a story about a computer?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 512,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 515,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 41,
+        "other": 85
+      },
+      "need": 1219,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "Tell me the difference between time and space.",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 520,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 46,
+        "other": 85
+      },
+      "need": 968,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "How can I help a friend today?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 950,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 30,
+        "other": 85
+      },
+      "need": 1398,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "¿Cómo funciona la memoria humana?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 977,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 35,
+        "other": 85
+      },
+      "need": 1425,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "¿Qué puedo cocinar hoy con frijoles?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 534,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 38,
+        "other": 85
+      },
+      "need": 982,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "¿Cómo le enseño a mi hija a leer un reloj?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 987,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 0,
+        "user_input": 45,
+        "other": 85
+      },
+      "need": 1435,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "Do I have enough memory to run a game?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1088,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 38,
+        "other": 99
+      },
+      "need": 1536,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "¿Tengo suficiente memoria para abrir un juego?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1119,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 47,
+        "other": 99
+      },
+      "need": 1567,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "How much memory is available?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1525,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 29,
+        "other": 99
+      },
+      "need": 1973,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "Where do I work?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 712,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 89,
+        "history": 93,
+        "environment": 0,
+        "user_input": 16,
+        "other": 125
+      },
+      "need": 1160,
+      "present": [
+        "library"
+      ]
+    },
+    {
+      "question": "What time is it here?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1373,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 864,
+        "user_input": 21,
+        "other": 99
+      },
+      "need": 1821,
+      "present": [
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time"
+      ]
+    },
+    {
+      "question": "¿Cuánta batería me queda?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1100,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 28,
+        "other": 99
+      },
+      "need": 1548,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    }
+  ],
+  "b630d3249595339dc8cf01d2c338c3c4039338bb": [
+    {
+      "question": "Can you suggest a book I can take on a long train ride this weekend?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 340,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 68,
+        "other": 0
+      },
+      "need": 852,
+      "present": []
+    },
+    {
+      "question": "Could you help me choose a color for a poster about a music festival?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 341,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 69,
+        "other": 0
+      },
+      "need": 853,
+      "present": []
+    },
+    {
+      "question": "Mia, what would you suggest for a picnic if it starts raining outside?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 342,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 70,
+        "other": 0
+      },
+      "need": 854,
+      "present": []
+    },
+    {
+      "question": "How do you keep a cat calm during a thunderstorm?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 321,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 49,
+        "other": 0
+      },
+      "need": 833,
+      "present": []
+    },
+    {
+      "question": "What name do people give a group of bees?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 313,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 41,
+        "other": 0
+      },
+      "need": 825,
+      "present": []
+    },
+    {
+      "question": "¿Me ayudas a elegir un libro para leer en el tren este fin de semana?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 364,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 70,
+        "other": 0
+      },
+      "need": 876,
+      "present": []
+    },
+    {
+      "question": "¿Qué puedo practicar para entender mejor a la gente que habla rápido?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 317,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 0,
+        "environment": 0,
+        "user_input": 72,
+        "other": 0
+      },
+      "need": 765,
+      "present": []
+    },
+    {
+      "question": "Why does the sky turn red just before sunset?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 317,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 45,
+        "other": 0
+      },
+      "need": 829,
+      "present": []
+    },
+    {
+      "question": "Which music would help someone concentrate in a busy office?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 332,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 60,
+        "other": 0
+      },
+      "need": 844,
+      "present": []
+    },
+    {
+      "question": "Can you help me find a good book for my little sister?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 326,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 54,
+        "other": 0
+      },
+      "need": 838,
+      "present": []
+    },
+    {
+      "question": "Do you have any ideas for my next book?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 311,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 39,
+        "other": 0
+      },
+      "need": 823,
+      "present": []
+    },
+    {
+      "question": "Do you know a good way to teach a child how to tell time?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 329,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 57,
+        "other": 0
+      },
+      "need": 841,
+      "present": []
+    },
+    {
+      "question": "What hobbies would you enjoy most in your free time?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 324,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 52,
+        "other": 0
+      },
+      "need": 836,
+      "present": []
+    },
+    {
+      "question": "Can you suggest a new name for my cat?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 626,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 93,
+        "history": 93,
+        "environment": 0,
+        "user_input": 38,
+        "other": 106
+      },
+      "need": 1074,
+      "present": [
+        "Vega",
+        "curious"
+      ]
+    },
+    {
+      "question": "What do you remember about my bike?",
+      "route": "local",
+      "options": {},
+      "present": []
+    },
+    {
+      "question": "Do you still remember my name?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 739,
+      "components": {
+        "identity": 79,
+        "personality": 0,
+        "retrieval": 108,
+        "history": 93,
+        "environment": 0,
+        "user_input": 30,
+        "other": 133
+      },
+      "need": 1187,
+      "present": [
+        "Izzy",
+        "curious"
+      ]
+    },
+    {
+      "question": "How much battery is left?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1521,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 25,
+        "other": 99
+      },
+      "need": 1969,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "Tell me about your personality.",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1401,
+      "components": {
+        "identity": 0,
+        "personality": 247,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 620,
+        "user_input": 31,
+        "other": 114
+      },
+      "need": 1849,
+      "present": [
+        "curious"
+      ]
+    },
+    {
+      "question": "How does human memory work?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 299,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 27,
+        "other": 0
+      },
+      "need": 811,
+      "present": []
+    },
+    {
+      "question": "How can I improve my memory for exams?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 310,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 38,
+        "other": 0
+      },
+      "need": 822,
+      "present": []
+    },
+    {
+      "question": "What music would help me get some work done?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 316,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 44,
+        "other": 0
+      },
+      "need": 828,
+      "present": []
+    },
+    {
+      "question": "How do I choose a battery for my car?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 309,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 37,
+        "other": 0
+      },
+      "need": 821,
+      "present": []
+    },
+    {
+      "question": "Can you tell me a story about a computer?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 512,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 313,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 41,
+        "other": 0
+      },
+      "need": 1081,
+      "present": []
+    },
+    {
+      "question": "Tell me the difference between time and space.",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 318,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 46,
+        "other": 0
+      },
+      "need": 830,
+      "present": []
+    },
+    {
+      "question": "How can I help a friend today?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 302,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 30,
+        "other": 0
+      },
+      "need": 814,
+      "present": []
+    },
+    {
+      "question": "¿Cómo funciona la memoria humana?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 329,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 35,
+        "other": 0
+      },
+      "need": 841,
+      "present": []
+    },
+    {
+      "question": "¿Qué puedo cocinar hoy con frijoles?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 332,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 38,
+        "other": 0
+      },
+      "need": 844,
+      "present": []
+    },
+    {
+      "question": "¿Cómo le enseño a mi hija a leer un reloj?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 339,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 49,
+        "environment": 0,
+        "user_input": 45,
+        "other": 0
+      },
+      "need": 851,
+      "present": []
+    },
+    {
+      "question": "Do I have enough memory to run a game?",
+      "route": "matched_evidence",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1088,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 38,
+        "other": 99
+      },
+      "need": 1536,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "¿Tengo suficiente memoria para abrir un juego?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1119,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 47,
+        "other": 99
+      },
+      "need": 1567,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "How much memory is available?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1525,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 29,
+        "other": 99
+      },
+      "need": 1973,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    },
+    {
+      "question": "Where do I work?",
+      "route": "dialogue",
+      "scope": "unchanged",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 712,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 89,
+        "history": 93,
+        "environment": 0,
+        "user_input": 16,
+        "other": 125
+      },
+      "need": 1160,
+      "present": [
+        "library"
+      ]
+    },
+    {
+      "question": "What time is it here?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1373,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 864,
+        "user_input": 21,
+        "other": 99
+      },
+      "need": 1821,
+      "present": [
+        "host_device",
+        "calendar",
+        "curious",
+        "local_time"
+      ]
+    },
+    {
+      "question": "¿Cuánta batería me queda?",
+      "route": "context_required",
+      "scope": "focused_evidence",
+      "options": {
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "prompt_bytes": 1100,
+      "components": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 93,
+        "environment": 562,
+        "user_input": 28,
+        "other": 99
+      },
+      "need": 1548,
+      "present": [
+        "host_device",
+        "curious"
+      ]
+    }
+  ]
+}

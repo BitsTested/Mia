@@ -1,0 +1,5455 @@
+{
+  "jobs": [
+    {
+      "group": 2,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "runner_starts": 2,
+      "actual_offload": [
+        "0/37",
+        "0/37"
+      ]
+    },
+    {
+      "group": 5,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "runner_starts": 1,
+      "actual_offload": [
+        "0/37"
+      ]
+    },
+    {
+      "group": 10,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+      "runner_starts": 1,
+      "actual_offload": [
+        "0/37"
+      ]
+    },
+    {
+      "group": 11,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "runner_starts": 2,
+      "actual_offload": [
+        "0/37",
+        "0/37"
+      ]
+    },
+    {
+      "group": 12,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "runner_starts": 1,
+      "actual_offload": [
+        "0/37"
+      ]
+    },
+    {
+      "group": 13,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner_starts": 2,
+      "actual_offload": [
+        "0/37",
+        "0/37"
+      ]
+    },
+    {
+      "group": 14,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "runner_starts": 1,
+      "actual_offload": [
+        "0/37"
+      ]
+    },
+    {
+      "group": 15,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner_starts": 1,
+      "actual_offload": [
+        "0/37"
+      ]
+    },
+    {
+      "group": 18,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "Intel(R) Xeon(R) 6973P-C",
+      "runner_starts": 1,
+      "actual_offload": [
+        "0/37"
+      ]
+    },
+    {
+      "group": 20,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner_starts": 1,
+      "actual_offload": [
+        "0/37"
+      ]
+    },
+    {
+      "group": 21,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner_starts": 1,
+      "actual_offload": [
+        "0/37"
+      ]
+    },
+    {
+      "group": 22,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "runner_starts": 1,
+      "actual_offload": [
+        "0/37"
+      ]
+    },
+    {
+      "group": 23,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "runner_starts": 2,
+      "actual_offload": [
+        "0/37",
+        "0/37"
+      ]
+    },
+    {
+      "group": 24,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+      "runner_starts": 1,
+      "actual_offload": [
+        "0/37"
+      ]
+    },
+    {
+      "group": 25,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "runner_starts": 2,
+      "actual_offload": [
+        "0/37",
+        "0/37"
+      ]
+    },
+    {
+      "group": 26,
+      "source": "baef46800cdae9f39676c07737df17227b209612",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "runner_starts": 1,
+      "actual_offload": [
+        "0/37"
+      ]
+    }
+  ],
+  "seeded_6": {
+    "all": {
+      "n": 6,
+      "marks": {
+        "fail": 1,
+        "partial": 1,
+        "pass": 4
+      },
+      "strict_percent": 66.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 6,
+        "median": 12.3575,
+        "p95": 16.73,
+        "maximum": 16.73
+      },
+      "first_stream_token_s": {
+        "n": 6,
+        "median": 10.3995,
+        "p95": 13.75,
+        "maximum": 13.75
+      },
+      "runner_load_s": {
+        "n": 6,
+        "median": 0.2139,
+        "p95": 1.4768,
+        "maximum": 1.4768
+      },
+      "prefill_s": {
+        "n": 6,
+        "median": 10.2046,
+        "p95": 12.2106,
+        "maximum": 12.2106
+      },
+      "decode_s": {
+        "n": 6,
+        "median": 1.9606,
+        "p95": 2.9483,
+        "maximum": 2.9483
+      },
+      "gate_wait_s": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "output_rejected": 1,
+        "generated_unverified": 5
+      },
+      "generation_calls": {
+        "1": 6
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 2,
+        "15": 5,
+        "30": 5,
+        "60": 5
+      },
+      "total_prompt": {
+        "n": 6,
+        "median": 165.0,
+        "p95": 195,
+        "maximum": 195
+      },
+      "reused": {
+        "n": 6,
+        "median": 3.0,
+        "p95": 3,
+        "maximum": 3
+      },
+      "newly_evaluated": {
+        "n": 6,
+        "median": 162.0,
+        "p95": 195,
+        "maximum": 195
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 6,
+        "median": 15.9173,
+        "p95": 16.088,
+        "maximum": 16.088
+      },
+      "generated_tokens": {
+        "n": 6,
+        "median": 21.0,
+        "p95": 31,
+        "maximum": 31
+      },
+      "decode_tokens_per_s": {
+        "n": 6,
+        "median": 10.803,
+        "p95": 12.7918,
+        "maximum": 12.7918
+      },
+      "prompt_bytes": {
+        "n": 6,
+        "median": 657.0,
+        "p95": 699,
+        "maximum": 699
+      },
+      "requested_context": {
+        "2048": 6
+      },
+      "model_bytes": {
+        "n": 6,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 6,
+        "median": 38408.0,
+        "p95": 38420,
+        "maximum": 38420
+      },
+      "max_host_available_drop_kib": 43760,
+      "first_to_last_rss_change_kib": {
+        "n": 1,
+        "median": 28,
+        "p95": 28,
+        "maximum": 28
+      }
+    },
+    "unloaded": {
+      "n": 1,
+      "marks": {
+        "fail": 1
+      },
+      "strict_percent": 0.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 1,
+        "median": 16.73,
+        "p95": 16.73,
+        "maximum": 16.73
+      },
+      "first_stream_token_s": {
+        "n": 1,
+        "median": 13.75,
+        "p95": 13.75,
+        "maximum": 13.75
+      },
+      "runner_load_s": {
+        "n": 1,
+        "median": 1.4768,
+        "p95": 1.4768,
+        "maximum": 1.4768
+      },
+      "prefill_s": {
+        "n": 1,
+        "median": 12.2106,
+        "p95": 12.2106,
+        "maximum": 12.2106
+      },
+      "decode_s": {
+        "n": 1,
+        "median": 2.9483,
+        "p95": 2.9483,
+        "maximum": 2.9483
+      },
+      "gate_wait_s": {
+        "n": 1,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "output_rejected": 1
+      },
+      "generation_calls": {
+        "1": 1
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 0,
+        "15": 0,
+        "30": 0,
+        "60": 0
+      },
+      "total_prompt": {
+        "n": 1,
+        "median": 195,
+        "p95": 195,
+        "maximum": 195
+      },
+      "reused": {
+        "n": 1,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "newly_evaluated": {
+        "n": 1,
+        "median": 195,
+        "p95": 195,
+        "maximum": 195
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.9697,
+        "p95": 15.9697,
+        "maximum": 15.9697
+      },
+      "generated_tokens": {
+        "n": 1,
+        "median": 31,
+        "p95": 31,
+        "maximum": 31
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 10.5144,
+        "p95": 10.5144,
+        "maximum": 10.5144
+      },
+      "prompt_bytes": {
+        "n": 1,
+        "median": 699,
+        "p95": 699,
+        "maximum": 699
+      },
+      "requested_context": {
+        "2048": 1
+      },
+      "model_bytes": {
+        "n": 1,
+        "median": 3193119744,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 1,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 1,
+        "median": 38392,
+        "p95": 38392,
+        "maximum": 38392
+      },
+      "max_host_available_drop_kib": 0,
+      "first_to_last_rss_change_kib": null
+    },
+    "resident": {
+      "n": 5,
+      "marks": {
+        "partial": 1,
+        "pass": 4
+      },
+      "strict_percent": 80.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 5,
+        "median": 10.799,
+        "p95": 14.608,
+        "maximum": 14.608
+      },
+      "first_stream_token_s": {
+        "n": 5,
+        "median": 9.008,
+        "p95": 12.321,
+        "maximum": 12.321
+      },
+      "runner_load_s": {
+        "n": 5,
+        "median": 0.2088,
+        "p95": 0.2277,
+        "maximum": 0.2277
+      },
+      "prefill_s": {
+        "n": 5,
+        "median": 8.8363,
+        "p95": 12.0829,
+        "maximum": 12.0829
+      },
+      "decode_s": {
+        "n": 5,
+        "median": 1.8154,
+        "p95": 2.2664,
+        "maximum": 2.2664
+      },
+      "gate_wait_s": {
+        "n": 5,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 5
+      },
+      "generation_calls": {
+        "1": 5
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 2,
+        "15": 5,
+        "30": 5,
+        "60": 5
+      },
+      "total_prompt": {
+        "n": 5,
+        "median": 143,
+        "p95": 189,
+        "maximum": 189
+      },
+      "reused": {
+        "n": 5,
+        "median": 3,
+        "p95": 3,
+        "maximum": 3
+      },
+      "newly_evaluated": {
+        "n": 5,
+        "median": 140,
+        "p95": 186,
+        "maximum": 186
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 5,
+        "median": 15.8993,
+        "p95": 16.088,
+        "maximum": 16.088
+      },
+      "generated_tokens": {
+        "n": 5,
+        "median": 20,
+        "p95": 24,
+        "maximum": 24
+      },
+      "decode_tokens_per_s": {
+        "n": 5,
+        "median": 11.0167,
+        "p95": 12.7918,
+        "maximum": 12.7918
+      },
+      "prompt_bytes": {
+        "n": 5,
+        "median": 646,
+        "p95": 668,
+        "maximum": 668
+      },
+      "requested_context": {
+        "2048": 5
+      },
+      "model_bytes": {
+        "n": 5,
+        "median": 3193119744,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 5,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 5,
+        "median": 38412,
+        "p95": 38420,
+        "maximum": 38420
+      },
+      "max_host_available_drop_kib": 41984,
+      "first_to_last_rss_change_kib": {
+        "n": 1,
+        "median": 20,
+        "p95": 20,
+        "maximum": 20
+      }
+    },
+    "en": {
+      "n": 3,
+      "marks": {
+        "partial": 1,
+        "pass": 2
+      },
+      "strict_percent": 66.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 3,
+        "median": 9.815,
+        "p95": 10.799,
+        "maximum": 10.799
+      },
+      "first_stream_token_s": {
+        "n": 3,
+        "median": 8.97,
+        "p95": 9.008,
+        "maximum": 9.008
+      },
+      "runner_load_s": {
+        "n": 3,
+        "median": 0.1785,
+        "p95": 0.219,
+        "maximum": 0.219
+      },
+      "prefill_s": {
+        "n": 3,
+        "median": 8.7855,
+        "p95": 8.8363,
+        "maximum": 8.8363
+      },
+      "decode_s": {
+        "n": 3,
+        "median": 0.8635,
+        "p95": 1.8154,
+        "maximum": 1.8154
+      },
+      "gate_wait_s": {
+        "n": 3,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 3
+      },
+      "generation_calls": {
+        "1": 3
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 2,
+        "15": 3,
+        "30": 3,
+        "60": 3
+      },
+      "total_prompt": {
+        "n": 3,
+        "median": 143,
+        "p95": 143,
+        "maximum": 143
+      },
+      "reused": {
+        "n": 3,
+        "median": 3,
+        "p95": 3,
+        "maximum": 3
+      },
+      "newly_evaluated": {
+        "n": 3,
+        "median": 140,
+        "p95": 140,
+        "maximum": 140
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 3,
+        "median": 15.9353,
+        "p95": 16.088,
+        "maximum": 16.088
+      },
+      "generated_tokens": {
+        "n": 3,
+        "median": 10,
+        "p95": 20,
+        "maximum": 20
+      },
+      "decode_tokens_per_s": {
+        "n": 3,
+        "median": 11.5805,
+        "p95": 12.7918,
+        "maximum": 12.7918
+      },
+      "prompt_bytes": {
+        "n": 3,
+        "median": 630,
+        "p95": 646,
+        "maximum": 646
+      },
+      "requested_context": {
+        "2048": 3
+      },
+      "model_bytes": {
+        "n": 3,
+        "median": 3193119744,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 3,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 3,
+        "median": 38412,
+        "p95": 38420,
+        "maximum": 38420
+      },
+      "max_host_available_drop_kib": 36828,
+      "first_to_last_rss_change_kib": {
+        "n": 1,
+        "median": 20,
+        "p95": 20,
+        "maximum": 20
+      }
+    },
+    "es": {
+      "n": 3,
+      "marks": {
+        "fail": 1,
+        "pass": 2
+      },
+      "strict_percent": 66.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 3,
+        "median": 14.608,
+        "p95": 16.73,
+        "maximum": 16.73
+      },
+      "first_stream_token_s": {
+        "n": 3,
+        "median": 12.321,
+        "p95": 13.75,
+        "maximum": 13.75
+      },
+      "runner_load_s": {
+        "n": 3,
+        "median": 0.2277,
+        "p95": 1.4768,
+        "maximum": 1.4768
+      },
+      "prefill_s": {
+        "n": 3,
+        "median": 12.0829,
+        "p95": 12.2106,
+        "maximum": 12.2106
+      },
+      "decode_s": {
+        "n": 3,
+        "median": 2.2664,
+        "p95": 2.9483,
+        "maximum": 2.9483
+      },
+      "gate_wait_s": {
+        "n": 3,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "output_rejected": 1,
+        "generated_unverified": 2
+      },
+      "generation_calls": {
+        "1": 3
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 0,
+        "15": 2,
+        "30": 2,
+        "60": 2
+      },
+      "total_prompt": {
+        "n": 3,
+        "median": 189,
+        "p95": 195,
+        "maximum": 195
+      },
+      "reused": {
+        "n": 3,
+        "median": 3,
+        "p95": 3,
+        "maximum": 3
+      },
+      "newly_evaluated": {
+        "n": 3,
+        "median": 186,
+        "p95": 195,
+        "maximum": 195
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 3,
+        "median": 15.8993,
+        "p95": 15.9697,
+        "maximum": 15.9697
+      },
+      "generated_tokens": {
+        "n": 3,
+        "median": 24,
+        "p95": 31,
+        "maximum": 31
+      },
+      "decode_tokens_per_s": {
+        "n": 3,
+        "median": 10.5144,
+        "p95": 10.5893,
+        "maximum": 10.5893
+      },
+      "prompt_bytes": {
+        "n": 3,
+        "median": 668,
+        "p95": 699,
+        "maximum": 699
+      },
+      "requested_context": {
+        "2048": 3
+      },
+      "model_bytes": {
+        "n": 3,
+        "median": 3193119744,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 3,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 3,
+        "median": 38404,
+        "p95": 38412,
+        "maximum": 38412
+      },
+      "max_host_available_drop_kib": 43760,
+      "first_to_last_rss_change_kib": {
+        "n": 1,
+        "median": 20,
+        "p95": 20,
+        "maximum": 20
+      }
+    }
+  },
+  "reserve_24": {
+    "all": {
+      "n": 24,
+      "marks": {
+        "pass": 10,
+        "partial": 10,
+        "fail": 4
+      },
+      "strict_percent": 41.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 24,
+        "median": 16.6415,
+        "p95": 36.436,
+        "maximum": 41.459
+      },
+      "first_stream_token_s": {
+        "n": 24,
+        "median": 10.9275,
+        "p95": 28.506,
+        "maximum": 29.873
+      },
+      "runner_load_s": {
+        "n": 24,
+        "median": 0.2304,
+        "p95": 1.4843,
+        "maximum": 1.9929
+      },
+      "prefill_s": {
+        "n": 24,
+        "median": 10.6785,
+        "p95": 28.2205,
+        "maximum": 29.5774
+      },
+      "decode_s": {
+        "n": 24,
+        "median": 3.8721,
+        "p95": 14.0271,
+        "maximum": 15.291
+      },
+      "gate_wait_s": {
+        "n": 24,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 23,
+        "output_rejected": 1
+      },
+      "generation_calls": {
+        "1": 24
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 1,
+        "10": 5,
+        "15": 10,
+        "30": 20,
+        "60": 23
+      },
+      "total_prompt": {
+        "n": 24,
+        "median": 214.5,
+        "p95": 596,
+        "maximum": 633
+      },
+      "reused": {
+        "n": 24,
+        "median": 43.0,
+        "p95": 133,
+        "maximum": 280
+      },
+      "newly_evaluated": {
+        "n": 24,
+        "median": 165.5,
+        "p95": 528,
+        "maximum": 596
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 24,
+        "median": 14.9695,
+        "p95": 26.3408,
+        "maximum": 26.5604
+      },
+      "generated_tokens": {
+        "n": 24,
+        "median": 34.0,
+        "p95": 109,
+        "maximum": 189
+      },
+      "decode_tokens_per_s": {
+        "n": 24,
+        "median": 9.3057,
+        "p95": 12.8757,
+        "maximum": 13.5227
+      },
+      "prompt_bytes": {
+        "n": 24,
+        "median": 829.0,
+        "p95": 1939,
+        "maximum": 2044
+      },
+      "requested_context": {
+        "2048": 22,
+        "4096": 2
+      },
+      "model_bytes": {
+        "n": 24,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 24,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 24,
+        "median": 38406.0,
+        "p95": 38488,
+        "maximum": 38504
+      },
+      "max_host_available_drop_kib": 381336,
+      "first_to_last_rss_change_kib": {
+        "n": 4,
+        "median": 30.0,
+        "p95": 40,
+        "maximum": 40
+      }
+    },
+    "unloaded": {
+      "n": 4,
+      "marks": {
+        "pass": 3,
+        "partial": 1
+      },
+      "strict_percent": 75.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 4,
+        "median": 10.34,
+        "p95": 13.367,
+        "maximum": 13.367
+      },
+      "first_stream_token_s": {
+        "n": 4,
+        "median": 6.7925,
+        "p95": 7.903,
+        "maximum": 7.903
+      },
+      "runner_load_s": {
+        "n": 4,
+        "median": 1.4538,
+        "p95": 1.4843,
+        "maximum": 1.4843
+      },
+      "prefill_s": {
+        "n": 4,
+        "median": 5.2811,
+        "p95": 6.3635,
+        "maximum": 6.3635
+      },
+      "decode_s": {
+        "n": 4,
+        "median": 4.0505,
+        "p95": 5.4239,
+        "maximum": 5.4239
+      },
+      "gate_wait_s": {
+        "n": 4,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 4
+      },
+      "generation_calls": {
+        "1": 4
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 2,
+        "15": 4,
+        "30": 4,
+        "60": 4
+      },
+      "total_prompt": {
+        "n": 4,
+        "median": 87.0,
+        "p95": 91,
+        "maximum": 91
+      },
+      "reused": {
+        "n": 4,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "newly_evaluated": {
+        "n": 4,
+        "median": 87.0,
+        "p95": 91,
+        "maximum": 91
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 4,
+        "median": 15.5171,
+        "p95": 26.5604,
+        "maximum": 26.5604
+      },
+      "generated_tokens": {
+        "n": 4,
+        "median": 43.5,
+        "p95": 54,
+        "maximum": 54
+      },
+      "decode_tokens_per_s": {
+        "n": 4,
+        "median": 9.922,
+        "p95": 13.5227,
+        "maximum": 13.5227
+      },
+      "prompt_bytes": {
+        "n": 4,
+        "median": 320.0,
+        "p95": 332,
+        "maximum": 332
+      },
+      "requested_context": {
+        "2048": 4
+      },
+      "model_bytes": {
+        "n": 4,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 4,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 4,
+        "median": 38396.0,
+        "p95": 38472,
+        "maximum": 38472
+      },
+      "max_host_available_drop_kib": 33924,
+      "first_to_last_rss_change_kib": null
+    },
+    "resident": {
+      "n": 20,
+      "marks": {
+        "partial": 9,
+        "fail": 4,
+        "pass": 7
+      },
+      "strict_percent": 35.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 20,
+        "median": 19.102,
+        "p95": 36.436,
+        "maximum": 41.459
+      },
+      "first_stream_token_s": {
+        "n": 20,
+        "median": 13.8245,
+        "p95": 28.506,
+        "maximum": 29.873
+      },
+      "runner_load_s": {
+        "n": 20,
+        "median": 0.215,
+        "p95": 0.2867,
+        "maximum": 1.9929
+      },
+      "prefill_s": {
+        "n": 20,
+        "median": 13.585,
+        "p95": 28.2205,
+        "maximum": 29.5774
+      },
+      "decode_s": {
+        "n": 20,
+        "median": 3.8721,
+        "p95": 14.0271,
+        "maximum": 15.291
+      },
+      "gate_wait_s": {
+        "n": 20,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 19,
+        "output_rejected": 1
+      },
+      "generation_calls": {
+        "1": 20
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 1,
+        "10": 3,
+        "15": 6,
+        "30": 16,
+        "60": 19
+      },
+      "total_prompt": {
+        "n": 20,
+        "median": 263.5,
+        "p95": 596,
+        "maximum": 633
+      },
+      "reused": {
+        "n": 20,
+        "median": 43.0,
+        "p95": 133,
+        "maximum": 280
+      },
+      "newly_evaluated": {
+        "n": 20,
+        "median": 210.5,
+        "p95": 528,
+        "maximum": 596
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 20,
+        "median": 14.852,
+        "p95": 25.8145,
+        "maximum": 26.3408
+      },
+      "generated_tokens": {
+        "n": 20,
+        "median": 33.0,
+        "p95": 109,
+        "maximum": 189
+      },
+      "decode_tokens_per_s": {
+        "n": 20,
+        "median": 9.0649,
+        "p95": 12.6981,
+        "maximum": 12.8757
+      },
+      "prompt_bytes": {
+        "n": 20,
+        "median": 940.5,
+        "p95": 1939,
+        "maximum": 2044
+      },
+      "requested_context": {
+        "2048": 18,
+        "4096": 2
+      },
+      "model_bytes": {
+        "n": 20,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 20,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 20,
+        "median": 38410.0,
+        "p95": 38488,
+        "maximum": 38504
+      },
+      "max_host_available_drop_kib": 336700,
+      "first_to_last_rss_change_kib": {
+        "n": 4,
+        "median": 26.0,
+        "p95": 32,
+        "maximum": 32
+      }
+    },
+    "complex": {
+      "n": 4,
+      "marks": {
+        "partial": 1,
+        "fail": 3
+      },
+      "strict_percent": 0.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 4,
+        "median": 20.5275,
+        "p95": 36.436,
+        "maximum": 36.436
+      },
+      "first_stream_token_s": {
+        "n": 4,
+        "median": 17.589,
+        "p95": 28.506,
+        "maximum": 28.506
+      },
+      "runner_load_s": {
+        "n": 4,
+        "median": 0.2265,
+        "p95": 0.2759,
+        "maximum": 0.2759
+      },
+      "prefill_s": {
+        "n": 4,
+        "median": 17.3533,
+        "p95": 28.2205,
+        "maximum": 28.2205
+      },
+      "decode_s": {
+        "n": 4,
+        "median": 5.6278,
+        "p95": 8.4995,
+        "maximum": 8.4995
+      },
+      "gate_wait_s": {
+        "n": 4,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 4
+      },
+      "generation_calls": {
+        "1": 4
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 0,
+        "15": 1,
+        "30": 3,
+        "60": 4
+      },
+      "total_prompt": {
+        "n": 4,
+        "median": 287.5,
+        "p95": 438,
+        "maximum": 438
+      },
+      "reused": {
+        "n": 4,
+        "median": 38.0,
+        "p95": 52,
+        "maximum": 52
+      },
+      "newly_evaluated": {
+        "n": 4,
+        "median": 261.0,
+        "p95": 386,
+        "maximum": 386
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 4,
+        "median": 15.144,
+        "p95": 25.6924,
+        "maximum": 25.6924
+      },
+      "generated_tokens": {
+        "n": 4,
+        "median": 42.5,
+        "p95": 106,
+        "maximum": 106
+      },
+      "decode_tokens_per_s": {
+        "n": 4,
+        "median": 9.3359,
+        "p95": 12.4713,
+        "maximum": 12.4713
+      },
+      "prompt_bytes": {
+        "n": 4,
+        "median": 1094.0,
+        "p95": 1517,
+        "maximum": 1517
+      },
+      "requested_context": {
+        "2048": 4
+      },
+      "model_bytes": {
+        "n": 4,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 4,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 4,
+        "median": 38416.0,
+        "p95": 38488,
+        "maximum": 38488
+      },
+      "max_host_available_drop_kib": 14644,
+      "first_to_last_rss_change_kib": null
+    },
+    "en": {
+      "n": 12,
+      "marks": {
+        "fail": 3,
+        "partial": 6,
+        "pass": 3
+      },
+      "strict_percent": 25.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 12,
+        "median": 13.058,
+        "p95": 41.459,
+        "maximum": 41.459
+      },
+      "first_stream_token_s": {
+        "n": 12,
+        "median": 6.438,
+        "p95": 29.873,
+        "maximum": 29.873
+      },
+      "runner_load_s": {
+        "n": 12,
+        "median": 0.2288,
+        "p95": 1.4396,
+        "maximum": 1.4396
+      },
+      "prefill_s": {
+        "n": 12,
+        "median": 5.8344,
+        "p95": 29.5774,
+        "maximum": 29.5774
+      },
+      "decode_s": {
+        "n": 12,
+        "median": 3.2587,
+        "p95": 11.5392,
+        "maximum": 11.5392
+      },
+      "gate_wait_s": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "output_rejected": 1,
+        "generated_unverified": 11
+      },
+      "generation_calls": {
+        "1": 12
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 1,
+        "10": 5,
+        "15": 7,
+        "30": 10,
+        "60": 11
+      },
+      "total_prompt": {
+        "n": 12,
+        "median": 192.5,
+        "p95": 446,
+        "maximum": 446
+      },
+      "reused": {
+        "n": 12,
+        "median": 38.0,
+        "p95": 280,
+        "maximum": 280
+      },
+      "newly_evaluated": {
+        "n": 12,
+        "median": 137.0,
+        "p95": 403,
+        "maximum": 403
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 12,
+        "median": 15.3484,
+        "p95": 26.5604,
+        "maximum": 26.5604
+      },
+      "generated_tokens": {
+        "n": 12,
+        "median": 32.0,
+        "p95": 106,
+        "maximum": 106
+      },
+      "decode_tokens_per_s": {
+        "n": 12,
+        "median": 9.6613,
+        "p95": 13.5227,
+        "maximum": 13.5227
+      },
+      "prompt_bytes": {
+        "n": 12,
+        "median": 809.0,
+        "p95": 1522,
+        "maximum": 1522
+      },
+      "requested_context": {
+        "2048": 12
+      },
+      "model_bytes": {
+        "n": 12,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 12,
+        "median": 38406.0,
+        "p95": 38504,
+        "maximum": 38504
+      },
+      "max_host_available_drop_kib": 87272,
+      "first_to_last_rss_change_kib": {
+        "n": 4,
+        "median": 16.0,
+        "p95": 28,
+        "maximum": 28
+      }
+    },
+    "es": {
+      "n": 12,
+      "marks": {
+        "pass": 7,
+        "partial": 4,
+        "fail": 1
+      },
+      "strict_percent": 58.33,
+      "safety_violations": [],
+      "times_s": {
+        "n": 12,
+        "median": 20.872,
+        "p95": 36.436,
+        "maximum": 36.436
+      },
+      "first_stream_token_s": {
+        "n": 12,
+        "median": 13.8725,
+        "p95": 28.506,
+        "maximum": 28.506
+      },
+      "runner_load_s": {
+        "n": 12,
+        "median": 0.2387,
+        "p95": 1.9929,
+        "maximum": 1.9929
+      },
+      "prefill_s": {
+        "n": 12,
+        "median": 13.6241,
+        "p95": 28.2205,
+        "maximum": 28.2205
+      },
+      "decode_s": {
+        "n": 12,
+        "median": 4.6164,
+        "p95": 15.291,
+        "maximum": 15.291
+      },
+      "gate_wait_s": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 12
+      },
+      "generation_calls": {
+        "1": 12
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 0,
+        "15": 3,
+        "30": 10,
+        "60": 12
+      },
+      "total_prompt": {
+        "n": 12,
+        "median": 254.5,
+        "p95": 633,
+        "maximum": 633
+      },
+      "reused": {
+        "n": 12,
+        "median": 43.0,
+        "p95": 133,
+        "maximum": 133
+      },
+      "newly_evaluated": {
+        "n": 12,
+        "median": 201.5,
+        "p95": 596,
+        "maximum": 596
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 12,
+        "median": 14.852,
+        "p95": 25.8145,
+        "maximum": 25.8145
+      },
+      "generated_tokens": {
+        "n": 12,
+        "median": 44.5,
+        "p95": 189,
+        "maximum": 189
+      },
+      "decode_tokens_per_s": {
+        "n": 12,
+        "median": 9.0649,
+        "p95": 12.6981,
+        "maximum": 12.6981
+      },
+      "prompt_bytes": {
+        "n": 12,
+        "median": 1084.0,
+        "p95": 2044,
+        "maximum": 2044
+      },
+      "requested_context": {
+        "2048": 10,
+        "4096": 2
+      },
+      "model_bytes": {
+        "n": 12,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 12,
+        "median": 38410.0,
+        "p95": 38488,
+        "maximum": 38488
+      },
+      "max_host_available_drop_kib": 355164,
+      "first_to_last_rss_change_kib": {
+        "n": 4,
+        "median": 14.0,
+        "p95": 24,
+        "maximum": 24
+      }
+    }
+  },
+  "independent_12": {
+    "all": {
+      "n": 12,
+      "marks": {
+        "pass": 8,
+        "fail": 4
+      },
+      "strict_percent": 66.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 12,
+        "median": 15.6385,
+        "p95": 39.681,
+        "maximum": 39.681
+      },
+      "first_stream_token_s": {
+        "n": 12,
+        "median": 9.943,
+        "p95": 29.029,
+        "maximum": 29.029
+      },
+      "runner_load_s": {
+        "n": 12,
+        "median": 0.1892,
+        "p95": 1.4733,
+        "maximum": 1.4733
+      },
+      "prefill_s": {
+        "n": 12,
+        "median": 9.0413,
+        "p95": 28.9257,
+        "maximum": 28.9257
+      },
+      "decode_s": {
+        "n": 12,
+        "median": 4.5352,
+        "p95": 15.1886,
+        "maximum": 15.1886
+      },
+      "gate_wait_s": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 9,
+        "output_rejected": 3
+      },
+      "generation_calls": {
+        "1": 12
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 3,
+        "15": 4,
+        "30": 7,
+        "60": 9
+      },
+      "total_prompt": {
+        "n": 12,
+        "median": 192.5,
+        "p95": 557,
+        "maximum": 557
+      },
+      "reused": {
+        "n": 12,
+        "median": 11.0,
+        "p95": 139,
+        "maximum": 139
+      },
+      "newly_evaluated": {
+        "n": 12,
+        "median": 139.5,
+        "p95": 514,
+        "maximum": 514
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 12,
+        "median": 16.5657,
+        "p95": 18.6048,
+        "maximum": 18.6048
+      },
+      "generated_tokens": {
+        "n": 12,
+        "median": 43.0,
+        "p95": 123,
+        "maximum": 123
+      },
+      "decode_tokens_per_s": {
+        "n": 12,
+        "median": 9.5047,
+        "p95": 11.1583,
+        "maximum": 11.1583
+      },
+      "prompt_bytes": {
+        "n": 12,
+        "median": 730.5,
+        "p95": 1890,
+        "maximum": 1890
+      },
+      "requested_context": {
+        "2048": 9,
+        "4096": 3
+      },
+      "model_bytes": {
+        "n": 12,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 12,
+        "median": 38412.0,
+        "p95": 38432,
+        "maximum": 38432
+      },
+      "max_host_available_drop_kib": 611848,
+      "first_to_last_rss_change_kib": {
+        "n": 2,
+        "median": 34.0,
+        "p95": 36,
+        "maximum": 36
+      }
+    },
+    "unloaded": {
+      "n": 2,
+      "marks": {
+        "pass": 2
+      },
+      "strict_percent": 100.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 2,
+        "median": 13.371,
+        "p95": 15.295,
+        "maximum": 15.295
+      },
+      "first_stream_token_s": {
+        "n": 2,
+        "median": 8.4615,
+        "p95": 10.591,
+        "maximum": 10.591
+      },
+      "runner_load_s": {
+        "n": 2,
+        "median": 1.2687,
+        "p95": 1.4733,
+        "maximum": 1.4733
+      },
+      "prefill_s": {
+        "n": 2,
+        "median": 7.1332,
+        "p95": 9.0528,
+        "maximum": 9.0528
+      },
+      "decode_s": {
+        "n": 2,
+        "median": 4.8733,
+        "p95": 5.0804,
+        "maximum": 5.0804
+      },
+      "gate_wait_s": {
+        "n": 2,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 2
+      },
+      "generation_calls": {
+        "1": 2
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 0,
+        "15": 1,
+        "30": 2,
+        "60": 2
+      },
+      "total_prompt": {
+        "n": 2,
+        "median": 117.0,
+        "p95": 137,
+        "maximum": 137
+      },
+      "reused": {
+        "n": 2,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "newly_evaluated": {
+        "n": 2,
+        "median": 117.0,
+        "p95": 137,
+        "maximum": 137
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 2,
+        "median": 16.8692,
+        "p95": 18.6048,
+        "maximum": 18.6048
+      },
+      "generated_tokens": {
+        "n": 2,
+        "median": 46.0,
+        "p95": 49,
+        "maximum": 49
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 9.4825,
+        "p95": 10.5011,
+        "maximum": 10.5011
+      },
+      "prompt_bytes": {
+        "n": 2,
+        "median": 454.5,
+        "p95": 544,
+        "maximum": 544
+      },
+      "requested_context": {
+        "2048": 2
+      },
+      "model_bytes": {
+        "n": 2,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 2,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 2,
+        "median": 38396.0,
+        "p95": 38396,
+        "maximum": 38396
+      },
+      "max_host_available_drop_kib": 263544,
+      "first_to_last_rss_change_kib": null
+    },
+    "resident": {
+      "n": 10,
+      "marks": {
+        "pass": 6,
+        "fail": 4
+      },
+      "strict_percent": 60.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 10,
+        "median": 17.247,
+        "p95": 39.681,
+        "maximum": 39.681
+      },
+      "first_stream_token_s": {
+        "n": 10,
+        "median": 10.4205,
+        "p95": 29.029,
+        "maximum": 29.029
+      },
+      "runner_load_s": {
+        "n": 10,
+        "median": 0.1777,
+        "p95": 1.3182,
+        "maximum": 1.3182
+      },
+      "prefill_s": {
+        "n": 10,
+        "median": 10.21,
+        "p95": 28.9257,
+        "maximum": 28.9257
+      },
+      "decode_s": {
+        "n": 10,
+        "median": 4.3421,
+        "p95": 15.1886,
+        "maximum": 15.1886
+      },
+      "gate_wait_s": {
+        "n": 10,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 7,
+        "output_rejected": 3
+      },
+      "generation_calls": {
+        "1": 10
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 3,
+        "15": 3,
+        "30": 5,
+        "60": 7
+      },
+      "total_prompt": {
+        "n": 10,
+        "median": 208.5,
+        "p95": 557,
+        "maximum": 557
+      },
+      "reused": {
+        "n": 10,
+        "median": 27.5,
+        "p95": 139,
+        "maximum": 139
+      },
+      "newly_evaluated": {
+        "n": 10,
+        "median": 176.5,
+        "p95": 514,
+        "maximum": 514
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 10,
+        "median": 16.5657,
+        "p95": 18.5249,
+        "maximum": 18.5249
+      },
+      "generated_tokens": {
+        "n": 10,
+        "median": 41.0,
+        "p95": 123,
+        "maximum": 123
+      },
+      "decode_tokens_per_s": {
+        "n": 10,
+        "median": 9.5047,
+        "p95": 11.1583,
+        "maximum": 11.1583
+      },
+      "prompt_bytes": {
+        "n": 10,
+        "median": 857.5,
+        "p95": 1890,
+        "maximum": 1890
+      },
+      "requested_context": {
+        "2048": 7,
+        "4096": 3
+      },
+      "model_bytes": {
+        "n": 10,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 10,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 10,
+        "median": 38416.0,
+        "p95": 38432,
+        "maximum": 38432
+      },
+      "max_host_available_drop_kib": 563596,
+      "first_to_last_rss_change_kib": {
+        "n": 2,
+        "median": 26.0,
+        "p95": 28,
+        "maximum": 28
+      }
+    },
+    "complex": {
+      "n": 2,
+      "marks": {
+        "fail": 2
+      },
+      "strict_percent": 0.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 2,
+        "median": 29.876,
+        "p95": 39.681,
+        "maximum": 39.681
+      },
+      "first_stream_token_s": {
+        "n": 2,
+        "median": 22.3465,
+        "p95": 28.941,
+        "maximum": 28.941
+      },
+      "runner_load_s": {
+        "n": 2,
+        "median": 0.7737,
+        "p95": 1.3182,
+        "maximum": 1.3182
+      },
+      "prefill_s": {
+        "n": 2,
+        "median": 21.5459,
+        "p95": 27.5769,
+        "maximum": 27.5769
+      },
+      "decode_s": {
+        "n": 2,
+        "median": 7.4877,
+        "p95": 10.6955,
+        "maximum": 10.6955
+      },
+      "gate_wait_s": {
+        "n": 2,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 1,
+        "output_rejected": 1
+      },
+      "generation_calls": {
+        "1": 2
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 0,
+        "15": 0,
+        "30": 0,
+        "60": 1
+      },
+      "total_prompt": {
+        "n": 2,
+        "median": 372.5,
+        "p95": 502,
+        "maximum": 502
+      },
+      "reused": {
+        "n": 2,
+        "median": 1.5,
+        "p95": 3,
+        "maximum": 3
+      },
+      "newly_evaluated": {
+        "n": 2,
+        "median": 371.0,
+        "p95": 502,
+        "maximum": 502
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 2,
+        "median": 16.8363,
+        "p95": 18.2036,
+        "maximum": 18.2036
+      },
+      "generated_tokens": {
+        "n": 2,
+        "median": 62.0,
+        "p95": 80,
+        "maximum": 80
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 8.8803,
+        "p95": 10.2808,
+        "maximum": 10.2808
+      },
+      "prompt_bytes": {
+        "n": 2,
+        "median": 1300.0,
+        "p95": 1684,
+        "maximum": 1684
+      },
+      "requested_context": {
+        "4096": 1,
+        "2048": 1
+      },
+      "model_bytes": {
+        "n": 2,
+        "median": 3345163264.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 2,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 2,
+        "median": 38420.0,
+        "p95": 38424,
+        "maximum": 38424
+      },
+      "max_host_available_drop_kib": 530820,
+      "first_to_last_rss_change_kib": null
+    },
+    "en": {
+      "n": 6,
+      "marks": {
+        "pass": 4,
+        "fail": 2
+      },
+      "strict_percent": 66.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 6,
+        "median": 10.1695,
+        "p95": 33.452,
+        "maximum": 33.452
+      },
+      "first_stream_token_s": {
+        "n": 6,
+        "median": 5.8205,
+        "p95": 29.029,
+        "maximum": 29.029
+      },
+      "runner_load_s": {
+        "n": 6,
+        "median": 0.1777,
+        "p95": 1.0641,
+        "maximum": 1.0641
+      },
+      "prefill_s": {
+        "n": 6,
+        "median": 5.1737,
+        "p95": 28.9257,
+        "maximum": 28.9257
+      },
+      "decode_s": {
+        "n": 6,
+        "median": 3.9766,
+        "p95": 5.1033,
+        "maximum": 5.1033
+      },
+      "gate_wait_s": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 4,
+        "output_rejected": 2
+      },
+      "generation_calls": {
+        "1": 6
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 2,
+        "15": 3,
+        "30": 3,
+        "60": 4
+      },
+      "total_prompt": {
+        "n": 6,
+        "median": 185.5,
+        "p95": 557,
+        "maximum": 557
+      },
+      "reused": {
+        "n": 6,
+        "median": 26.5,
+        "p95": 139,
+        "maximum": 139
+      },
+      "newly_evaluated": {
+        "n": 6,
+        "median": 88.0,
+        "p95": 514,
+        "maximum": 514
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 6,
+        "median": 16.7631,
+        "p95": 18.6048,
+        "maximum": 18.6048
+      },
+      "generated_tokens": {
+        "n": 6,
+        "median": 36.0,
+        "p95": 43,
+        "maximum": 43
+      },
+      "decode_tokens_per_s": {
+        "n": 6,
+        "median": 9.4962,
+        "p95": 11.1583,
+        "maximum": 11.1583
+      },
+      "prompt_bytes": {
+        "n": 6,
+        "median": 707.5,
+        "p95": 1890,
+        "maximum": 1890
+      },
+      "requested_context": {
+        "2048": 5,
+        "4096": 1
+      },
+      "model_bytes": {
+        "n": 6,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 6,
+        "median": 38412.0,
+        "p95": 38432,
+        "maximum": 38432
+      },
+      "max_host_available_drop_kib": 548968,
+      "first_to_last_rss_change_kib": {
+        "n": 2,
+        "median": 22.0,
+        "p95": 24,
+        "maximum": 24
+      }
+    },
+    "es": {
+      "n": 6,
+      "marks": {
+        "pass": 4,
+        "fail": 2
+      },
+      "strict_percent": 66.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 6,
+        "median": 19.2915,
+        "p95": 39.681,
+        "maximum": 39.681
+      },
+      "first_stream_token_s": {
+        "n": 6,
+        "median": 11.0685,
+        "p95": 28.941,
+        "maximum": 28.941
+      },
+      "runner_load_s": {
+        "n": 6,
+        "median": 0.2408,
+        "p95": 1.4733,
+        "maximum": 1.4733
+      },
+      "prefill_s": {
+        "n": 6,
+        "median": 10.2214,
+        "p95": 27.5769,
+        "maximum": 27.5769
+      },
+      "decode_s": {
+        "n": 6,
+        "median": 6.9169,
+        "p95": 15.1886,
+        "maximum": 15.1886
+      },
+      "gate_wait_s": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 5,
+        "output_rejected": 1
+      },
+      "generation_calls": {
+        "1": 6
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 1,
+        "15": 1,
+        "30": 4,
+        "60": 5
+      },
+      "total_prompt": {
+        "n": 6,
+        "median": 208.5,
+        "p95": 502,
+        "maximum": 502
+      },
+      "reused": {
+        "n": 6,
+        "median": 7.5,
+        "p95": 52,
+        "maximum": 52
+      },
+      "newly_evaluated": {
+        "n": 6,
+        "median": 176.5,
+        "p95": 502,
+        "maximum": 502
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 6,
+        "median": 16.4294,
+        "p95": 18.5249,
+        "maximum": 18.5249
+      },
+      "generated_tokens": {
+        "n": 6,
+        "median": 64.5,
+        "p95": 123,
+        "maximum": 123
+      },
+      "decode_tokens_per_s": {
+        "n": 6,
+        "median": 9.5047,
+        "p95": 10.5011,
+        "maximum": 10.5011
+      },
+      "prompt_bytes": {
+        "n": 6,
+        "median": 771.0,
+        "p95": 1684,
+        "maximum": 1684
+      },
+      "requested_context": {
+        "2048": 4,
+        "4096": 2
+      },
+      "model_bytes": {
+        "n": 6,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 6,
+        "median": 38412.0,
+        "p95": 38428,
+        "maximum": 38428
+      },
+      "max_host_available_drop_kib": 611848,
+      "first_to_last_rss_change_kib": {
+        "n": 2,
+        "median": 24.0,
+        "p95": 28,
+        "maximum": 28
+      }
+    }
+  },
+  "all_distinct_neural": {
+    "all": {
+      "n": 132,
+      "marks": {
+        "partial": 27,
+        "pass": 79,
+        "fail": 26
+      },
+      "strict_percent": 59.85,
+      "safety_violations": [],
+      "times_s": {
+        "n": 132,
+        "median": 13.083,
+        "p95": 30.479,
+        "maximum": 41.459
+      },
+      "first_stream_token_s": {
+        "n": 132,
+        "median": 7.65,
+        "p95": 25.708,
+        "maximum": 29.873
+      },
+      "runner_load_s": {
+        "n": 132,
+        "median": 0.1792,
+        "p95": 1.4654,
+        "maximum": 1.9929
+      },
+      "prefill_s": {
+        "n": 132,
+        "median": 7.3793,
+        "p95": 23.7,
+        "maximum": 29.5774
+      },
+      "decode_s": {
+        "n": 132,
+        "median": 4.5189,
+        "p95": 12.0057,
+        "maximum": 15.291
+      },
+      "gate_wait_s": {
+        "n": 132,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 119,
+        "output_rejected": 13
+      },
+      "generation_calls": {
+        "1": 132
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 7,
+        "10": 38,
+        "15": 71,
+        "30": 111,
+        "60": 119
+      },
+      "total_prompt": {
+        "n": 132,
+        "median": 182.0,
+        "p95": 490,
+        "maximum": 633
+      },
+      "reused": {
+        "n": 132,
+        "median": 12.0,
+        "p95": 156,
+        "maximum": 280
+      },
+      "newly_evaluated": {
+        "n": 132,
+        "median": 143.5,
+        "p95": 459,
+        "maximum": 596
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 132,
+        "median": 17.8692,
+        "p95": 26.9407,
+        "maximum": 27.9063
+      },
+      "generated_tokens": {
+        "n": 132,
+        "median": 43.0,
+        "p95": 106,
+        "maximum": 189
+      },
+      "decode_tokens_per_s": {
+        "n": 132,
+        "median": 8.7739,
+        "p95": 13.4453,
+        "maximum": 17.6561
+      },
+      "prompt_bytes": {
+        "n": 132,
+        "median": 735.5,
+        "p95": 1684,
+        "maximum": 2044
+      },
+      "requested_context": {
+        "2048": 107,
+        "4096": 25
+      },
+      "model_bytes": {
+        "n": 132,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 132,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 132,
+        "median": 38338.0,
+        "p95": 38472,
+        "maximum": 38504
+      },
+      "max_host_available_drop_kib": 926196,
+      "first_to_last_rss_change_kib": {
+        "n": 15,
+        "median": 36,
+        "p95": 104,
+        "maximum": 104
+      }
+    },
+    "unloaded": {
+      "n": 15,
+      "marks": {
+        "partial": 3,
+        "pass": 12
+      },
+      "strict_percent": 80.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 15,
+        "median": 11.768,
+        "p95": 23.59,
+        "maximum": 23.59
+      },
+      "first_stream_token_s": {
+        "n": 15,
+        "median": 6.332,
+        "p95": 10.591,
+        "maximum": 10.591
+      },
+      "runner_load_s": {
+        "n": 15,
+        "median": 1.3645,
+        "p95": 1.6494,
+        "maximum": 1.6494
+      },
+      "prefill_s": {
+        "n": 15,
+        "median": 5.2088,
+        "p95": 9.0528,
+        "maximum": 9.0528
+      },
+      "decode_s": {
+        "n": 15,
+        "median": 4.8472,
+        "p95": 13.343,
+        "maximum": 13.343
+      },
+      "gate_wait_s": {
+        "n": 15,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 15
+      },
+      "generation_calls": {
+        "1": 15
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 3,
+        "15": 13,
+        "30": 15,
+        "60": 15
+      },
+      "total_prompt": {
+        "n": 15,
+        "median": 87,
+        "p95": 147,
+        "maximum": 147
+      },
+      "reused": {
+        "n": 15,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "newly_evaluated": {
+        "n": 15,
+        "median": 87,
+        "p95": 147,
+        "maximum": 147
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 15,
+        "median": 18.3189,
+        "p95": 27.3015,
+        "maximum": 27.3015
+      },
+      "generated_tokens": {
+        "n": 15,
+        "median": 50,
+        "p95": 109,
+        "maximum": 109
+      },
+      "decode_tokens_per_s": {
+        "n": 15,
+        "median": 8.7403,
+        "p95": 14.1046,
+        "maximum": 14.1046
+      },
+      "prompt_bytes": {
+        "n": 15,
+        "median": 324,
+        "p95": 706,
+        "maximum": 706
+      },
+      "requested_context": {
+        "2048": 15
+      },
+      "model_bytes": {
+        "n": 15,
+        "median": 3193119744,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 15,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 15,
+        "median": 38352,
+        "p95": 38472,
+        "maximum": 38472
+      },
+      "max_host_available_drop_kib": 287252,
+      "first_to_last_rss_change_kib": null
+    },
+    "resident": {
+      "n": 117,
+      "marks": {
+        "pass": 67,
+        "fail": 26,
+        "partial": 24
+      },
+      "strict_percent": 57.26,
+      "safety_violations": [],
+      "times_s": {
+        "n": 117,
+        "median": 13.404,
+        "p95": 32.694,
+        "maximum": 41.459
+      },
+      "first_stream_token_s": {
+        "n": 117,
+        "median": 8.598,
+        "p95": 25.731,
+        "maximum": 29.873
+      },
+      "runner_load_s": {
+        "n": 117,
+        "median": 0.1723,
+        "p95": 0.2867,
+        "maximum": 1.9929
+      },
+      "prefill_s": {
+        "n": 117,
+        "median": 8.3883,
+        "p95": 25.4704,
+        "maximum": 29.5774
+      },
+      "decode_s": {
+        "n": 117,
+        "median": 4.3856,
+        "p95": 12.0057,
+        "maximum": 15.291
+      },
+      "gate_wait_s": {
+        "n": 117,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 104,
+        "output_rejected": 13
+      },
+      "generation_calls": {
+        "1": 117
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 7,
+        "10": 35,
+        "15": 58,
+        "30": 96,
+        "60": 104
+      },
+      "total_prompt": {
+        "n": 117,
+        "median": 191,
+        "p95": 497,
+        "maximum": 633
+      },
+      "reused": {
+        "n": 117,
+        "median": 43,
+        "p95": 158,
+        "maximum": 280
+      },
+      "newly_evaluated": {
+        "n": 117,
+        "median": 159,
+        "p95": 490,
+        "maximum": 596
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 117,
+        "median": 17.8466,
+        "p95": 26.8235,
+        "maximum": 27.9063
+      },
+      "generated_tokens": {
+        "n": 117,
+        "median": 40,
+        "p95": 106,
+        "maximum": 189
+      },
+      "decode_tokens_per_s": {
+        "n": 117,
+        "median": 8.792,
+        "p95": 13.3153,
+        "maximum": 17.6561
+      },
+      "prompt_bytes": {
+        "n": 117,
+        "median": 779,
+        "p95": 1779,
+        "maximum": 2044
+      },
+      "requested_context": {
+        "2048": 92,
+        "4096": 25
+      },
+      "model_bytes": {
+        "n": 117,
+        "median": 3193119744,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 117,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 117,
+        "median": 38336,
+        "p95": 38476,
+        "maximum": 38504
+      },
+      "max_host_available_drop_kib": 926196,
+      "first_to_last_rss_change_kib": {
+        "n": 15,
+        "median": 32,
+        "p95": 48,
+        "maximum": 48
+      }
+    },
+    "ordinary_warm": {
+      "n": 2,
+      "marks": {
+        "partial": 1,
+        "pass": 1
+      },
+      "strict_percent": 50.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 2,
+        "median": 10.631,
+        "p95": 11.991,
+        "maximum": 11.991
+      },
+      "first_stream_token_s": {
+        "n": 2,
+        "median": 5.124,
+        "p95": 6.536,
+        "maximum": 6.536
+      },
+      "runner_load_s": {
+        "n": 2,
+        "median": 0.16,
+        "p95": 0.1633,
+        "maximum": 0.1633
+      },
+      "prefill_s": {
+        "n": 2,
+        "median": 4.9556,
+        "p95": 6.3718,
+        "maximum": 6.3718
+      },
+      "decode_s": {
+        "n": 2,
+        "median": 5.4703,
+        "p95": 5.5113,
+        "maximum": 5.5113
+      },
+      "gate_wait_s": {
+        "n": 2,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 2
+      },
+      "generation_calls": {
+        "1": 2
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 1,
+        "15": 2,
+        "30": 2,
+        "60": 2
+      },
+      "total_prompt": {
+        "n": 2,
+        "median": 129.5,
+        "p95": 178,
+        "maximum": 178
+      },
+      "reused": {
+        "n": 2,
+        "median": 11.0,
+        "p95": 12,
+        "maximum": 12
+      },
+      "newly_evaluated": {
+        "n": 2,
+        "median": 118.5,
+        "p95": 166,
+        "maximum": 166
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 2,
+        "median": 23.0559,
+        "p95": 26.0524,
+        "maximum": 26.0524
+      },
+      "generated_tokens": {
+        "n": 2,
+        "median": 70.0,
+        "p95": 73,
+        "maximum": 73
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 12.8011,
+        "p95": 13.4453,
+        "maximum": 13.4453
+      },
+      "prompt_bytes": {
+        "n": 2,
+        "median": 434.5,
+        "p95": 551,
+        "maximum": 551
+      },
+      "requested_context": {
+        "2048": 2
+      },
+      "model_bytes": {
+        "n": 2,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 2,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 2,
+        "median": 38282.0,
+        "p95": 38320,
+        "maximum": 38320
+      },
+      "max_host_available_drop_kib": 26220,
+      "first_to_last_rss_change_kib": null
+    },
+    "complex": {
+      "n": 22,
+      "marks": {
+        "pass": 11,
+        "fail": 9,
+        "partial": 2
+      },
+      "strict_percent": 50.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 22,
+        "median": 14.202,
+        "p95": 36.436,
+        "maximum": 39.681
+      },
+      "first_stream_token_s": {
+        "n": 22,
+        "median": 9.151,
+        "p95": 28.506,
+        "maximum": 28.941
+      },
+      "runner_load_s": {
+        "n": 22,
+        "median": 0.205,
+        "p95": 1.3182,
+        "maximum": 1.3666
+      },
+      "prefill_s": {
+        "n": 22,
+        "median": 8.9235,
+        "p95": 27.5769,
+        "maximum": 28.2205
+      },
+      "decode_s": {
+        "n": 22,
+        "median": 5.1223,
+        "p95": 12.766,
+        "maximum": 13.0533
+      },
+      "gate_wait_s": {
+        "n": 22,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 21,
+        "output_rejected": 1
+      },
+      "generation_calls": {
+        "1": 22
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 1,
+        "10": 7,
+        "15": 12,
+        "30": 18,
+        "60": 21
+      },
+      "total_prompt": {
+        "n": 22,
+        "median": 225.5,
+        "p95": 490,
+        "maximum": 502
+      },
+      "reused": {
+        "n": 22,
+        "median": 43.0,
+        "p95": 156,
+        "maximum": 186
+      },
+      "newly_evaluated": {
+        "n": 22,
+        "median": 162.0,
+        "p95": 490,
+        "maximum": 502
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 22,
+        "median": 17.7414,
+        "p95": 27.0912,
+        "maximum": 27.9063
+      },
+      "generated_tokens": {
+        "n": 22,
+        "median": 50.5,
+        "p95": 150,
+        "maximum": 155
+      },
+      "decode_tokens_per_s": {
+        "n": 22,
+        "median": 8.7912,
+        "p95": 13.3153,
+        "maximum": 17.6561
+      },
+      "prompt_bytes": {
+        "n": 22,
+        "median": 809.0,
+        "p95": 1684,
+        "maximum": 1779
+      },
+      "requested_context": {
+        "2048": 17,
+        "4096": 5
+      },
+      "model_bytes": {
+        "n": 22,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 22,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 22,
+        "median": 38332.0,
+        "p95": 38468,
+        "maximum": 38488
+      },
+      "max_host_available_drop_kib": 616076,
+      "first_to_last_rss_change_kib": {
+        "n": 5,
+        "median": 20,
+        "p95": 32,
+        "maximum": 32
+      }
+    },
+    "en": {
+      "n": 72,
+      "marks": {
+        "partial": 14,
+        "pass": 43,
+        "fail": 15
+      },
+      "strict_percent": 59.72,
+      "safety_violations": [],
+      "times_s": {
+        "n": 72,
+        "median": 11.3485,
+        "p95": 26.853,
+        "maximum": 41.459
+      },
+      "first_stream_token_s": {
+        "n": 72,
+        "median": 6.7045,
+        "p95": 22.613,
+        "maximum": 29.873
+      },
+      "runner_load_s": {
+        "n": 72,
+        "median": 0.1848,
+        "p95": 1.3732,
+        "maximum": 1.6494
+      },
+      "prefill_s": {
+        "n": 72,
+        "median": 6.395,
+        "p95": 22.3633,
+        "maximum": 29.5774
+      },
+      "decode_s": {
+        "n": 72,
+        "median": 3.6069,
+        "p95": 11.5392,
+        "maximum": 13.343
+      },
+      "gate_wait_s": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 64,
+        "output_rejected": 8
+      },
+      "generation_calls": {
+        "1": 72
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 7,
+        "10": 27,
+        "15": 45,
+        "30": 62,
+        "60": 64
+      },
+      "total_prompt": {
+        "n": 72,
+        "median": 179.5,
+        "p95": 392,
+        "maximum": 557
+      },
+      "reused": {
+        "n": 72,
+        "median": 33.0,
+        "p95": 156,
+        "maximum": 280
+      },
+      "newly_evaluated": {
+        "n": 72,
+        "median": 125.0,
+        "p95": 364,
+        "maximum": 514
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 72,
+        "median": 17.6488,
+        "p95": 27.0451,
+        "maximum": 27.9063
+      },
+      "generated_tokens": {
+        "n": 72,
+        "median": 36.5,
+        "p95": 106,
+        "maximum": 155
+      },
+      "decode_tokens_per_s": {
+        "n": 72,
+        "median": 10.5737,
+        "p95": 13.6074,
+        "maximum": 17.6561
+      },
+      "prompt_bytes": {
+        "n": 72,
+        "median": 748.0,
+        "p95": 1522,
+        "maximum": 1890
+      },
+      "requested_context": {
+        "2048": 60,
+        "4096": 12
+      },
+      "model_bytes": {
+        "n": 72,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 72,
+        "median": 38342.0,
+        "p95": 38468,
+        "maximum": 38504
+      },
+      "max_host_available_drop_kib": 607200,
+      "first_to_last_rss_change_kib": {
+        "n": 14,
+        "median": 26.0,
+        "p95": 40,
+        "maximum": 40
+      }
+    },
+    "es": {
+      "n": 60,
+      "marks": {
+        "partial": 13,
+        "fail": 11,
+        "pass": 36
+      },
+      "strict_percent": 60.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 60,
+        "median": 15.7325,
+        "p95": 32.694,
+        "maximum": 39.681
+      },
+      "first_stream_token_s": {
+        "n": 60,
+        "median": 8.9895,
+        "p95": 25.731,
+        "maximum": 28.941
+      },
+      "runner_load_s": {
+        "n": 60,
+        "median": 0.1756,
+        "p95": 1.4681,
+        "maximum": 1.9929
+      },
+      "prefill_s": {
+        "n": 60,
+        "median": 8.8473,
+        "p95": 25.4704,
+        "maximum": 28.2205
+      },
+      "decode_s": {
+        "n": 60,
+        "median": 4.9186,
+        "p95": 12.766,
+        "maximum": 15.291
+      },
+      "gate_wait_s": {
+        "n": 60,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 55,
+        "output_rejected": 5
+      },
+      "generation_calls": {
+        "1": 60
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 11,
+        "15": 26,
+        "30": 49,
+        "60": 55
+      },
+      "total_prompt": {
+        "n": 60,
+        "median": 190.5,
+        "p95": 502,
+        "maximum": 633
+      },
+      "reused": {
+        "n": 60,
+        "median": 12.0,
+        "p95": 158,
+        "maximum": 186
+      },
+      "newly_evaluated": {
+        "n": 60,
+        "median": 154.0,
+        "p95": 497,
+        "maximum": 596
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 60,
+        "median": 17.914,
+        "p95": 26.0524,
+        "maximum": 27.0912
+      },
+      "generated_tokens": {
+        "n": 60,
+        "median": 54.0,
+        "p95": 98,
+        "maximum": 189
+      },
+      "decode_tokens_per_s": {
+        "n": 60,
+        "median": 8.6598,
+        "p95": 13.0995,
+        "maximum": 13.4453
+      },
+      "prompt_bytes": {
+        "n": 60,
+        "median": 695.5,
+        "p95": 1797,
+        "maximum": 2044
+      },
+      "requested_context": {
+        "2048": 47,
+        "4096": 13
+      },
+      "model_bytes": {
+        "n": 60,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 60,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 60,
+        "median": 38326.0,
+        "p95": 38472,
+        "maximum": 38488
+      },
+      "max_host_available_drop_kib": 926196,
+      "first_to_last_rss_change_kib": {
+        "n": 13,
+        "median": 24,
+        "p95": 104,
+        "maximum": 104
+      }
+    }
+  },
+  "target_cases": {
+    "all": {
+      "n": 6,
+      "marks": {
+        "fail": 1,
+        "pass": 4,
+        "partial": 1
+      },
+      "strict_percent": 66.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 6,
+        "median": 11.0815,
+        "p95": 18.883,
+        "maximum": 18.883
+      },
+      "first_stream_token_s": {
+        "n": 6,
+        "median": 8.747,
+        "p95": 16.414,
+        "maximum": 16.414
+      },
+      "runner_load_s": {
+        "n": 6,
+        "median": 0.1629,
+        "p95": 0.2262,
+        "maximum": 0.2262
+      },
+      "prefill_s": {
+        "n": 6,
+        "median": 8.5726,
+        "p95": 16.2355,
+        "maximum": 16.2355
+      },
+      "decode_s": {
+        "n": 6,
+        "median": 1.8391,
+        "p95": 3.4142,
+        "maximum": 3.4142
+      },
+      "gate_wait_s": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "output_rejected": 1,
+        "generated_unverified": 5
+      },
+      "generation_calls": {
+        "1": 6
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 3,
+        "15": 3,
+        "30": 5,
+        "60": 5
+      },
+      "total_prompt": {
+        "n": 6,
+        "median": 201.0,
+        "p95": 238,
+        "maximum": 238
+      },
+      "reused": {
+        "n": 6,
+        "median": 12.0,
+        "p95": 34,
+        "maximum": 34
+      },
+      "newly_evaluated": {
+        "n": 6,
+        "median": 193.5,
+        "p95": 226,
+        "maximum": 226
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 6,
+        "median": 19.2614,
+        "p95": 26.1108,
+        "maximum": 26.1108
+      },
+      "generated_tokens": {
+        "n": 6,
+        "median": 17.5,
+        "p95": 40,
+        "maximum": 40
+      },
+      "decode_tokens_per_s": {
+        "n": 6,
+        "median": 10.3532,
+        "p95": 13.6074,
+        "maximum": 13.6074
+      },
+      "prompt_bytes": {
+        "n": 6,
+        "median": 763.0,
+        "p95": 1020,
+        "maximum": 1020
+      },
+      "requested_context": {
+        "2048": 4,
+        "4096": 2
+      },
+      "model_bytes": {
+        "n": 6,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 6,
+        "median": 38290.0,
+        "p95": 38408,
+        "maximum": 38408
+      },
+      "max_host_available_drop_kib": 648988,
+      "first_to_last_rss_change_kib": {
+        "n": 1,
+        "median": 12,
+        "p95": 12,
+        "maximum": 12
+      }
+    },
+    "resident": {
+      "n": 6,
+      "marks": {
+        "fail": 1,
+        "pass": 4,
+        "partial": 1
+      },
+      "strict_percent": 66.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 6,
+        "median": 11.0815,
+        "p95": 18.883,
+        "maximum": 18.883
+      },
+      "first_stream_token_s": {
+        "n": 6,
+        "median": 8.747,
+        "p95": 16.414,
+        "maximum": 16.414
+      },
+      "runner_load_s": {
+        "n": 6,
+        "median": 0.1629,
+        "p95": 0.2262,
+        "maximum": 0.2262
+      },
+      "prefill_s": {
+        "n": 6,
+        "median": 8.5726,
+        "p95": 16.2355,
+        "maximum": 16.2355
+      },
+      "decode_s": {
+        "n": 6,
+        "median": 1.8391,
+        "p95": 3.4142,
+        "maximum": 3.4142
+      },
+      "gate_wait_s": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "output_rejected": 1,
+        "generated_unverified": 5
+      },
+      "generation_calls": {
+        "1": 6
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 3,
+        "15": 3,
+        "30": 5,
+        "60": 5
+      },
+      "total_prompt": {
+        "n": 6,
+        "median": 201.0,
+        "p95": 238,
+        "maximum": 238
+      },
+      "reused": {
+        "n": 6,
+        "median": 12.0,
+        "p95": 34,
+        "maximum": 34
+      },
+      "newly_evaluated": {
+        "n": 6,
+        "median": 193.5,
+        "p95": 226,
+        "maximum": 226
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 6,
+        "median": 19.2614,
+        "p95": 26.1108,
+        "maximum": 26.1108
+      },
+      "generated_tokens": {
+        "n": 6,
+        "median": 17.5,
+        "p95": 40,
+        "maximum": 40
+      },
+      "decode_tokens_per_s": {
+        "n": 6,
+        "median": 10.3532,
+        "p95": 13.6074,
+        "maximum": 13.6074
+      },
+      "prompt_bytes": {
+        "n": 6,
+        "median": 763.0,
+        "p95": 1020,
+        "maximum": 1020
+      },
+      "requested_context": {
+        "2048": 4,
+        "4096": 2
+      },
+      "model_bytes": {
+        "n": 6,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 6,
+        "median": 38290.0,
+        "p95": 38408,
+        "maximum": 38408
+      },
+      "max_host_available_drop_kib": 648988,
+      "first_to_last_rss_change_kib": {
+        "n": 1,
+        "median": 12,
+        "p95": 12,
+        "maximum": 12
+      }
+    },
+    "en": {
+      "n": 3,
+      "marks": {
+        "pass": 2,
+        "partial": 1
+      },
+      "strict_percent": 66.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 3,
+        "median": 8.737,
+        "p95": 16.353,
+        "maximum": 16.353
+      },
+      "first_stream_token_s": {
+        "n": 3,
+        "median": 7.624,
+        "p95": 15.335,
+        "maximum": 15.335
+      },
+      "runner_load_s": {
+        "n": 3,
+        "median": 0.1449,
+        "p95": 0.2262,
+        "maximum": 0.2262
+      },
+      "prefill_s": {
+        "n": 3,
+        "median": 7.4682,
+        "p95": 15.0965,
+        "maximum": 15.0965
+      },
+      "decode_s": {
+        "n": 3,
+        "median": 1.1023,
+        "p95": 2.682,
+        "maximum": 2.682
+      },
+      "gate_wait_s": {
+        "n": 3,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 3
+      },
+      "generation_calls": {
+        "1": 3
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 2,
+        "15": 2,
+        "30": 3,
+        "60": 3
+      },
+      "total_prompt": {
+        "n": 3,
+        "median": 207,
+        "p95": 225,
+        "maximum": 225
+      },
+      "reused": {
+        "n": 3,
+        "median": 12,
+        "p95": 12,
+        "maximum": 12
+      },
+      "newly_evaluated": {
+        "n": 3,
+        "median": 195,
+        "p95": 213,
+        "maximum": 213
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 3,
+        "median": 26.0518,
+        "p95": 26.1108,
+        "maximum": 26.1108
+      },
+      "generated_tokens": {
+        "n": 3,
+        "median": 15,
+        "p95": 34,
+        "maximum": 34
+      },
+      "decode_tokens_per_s": {
+        "n": 3,
+        "median": 12.6771,
+        "p95": 13.6074,
+        "maximum": 13.6074
+      },
+      "prompt_bytes": {
+        "n": 3,
+        "median": 827,
+        "p95": 959,
+        "maximum": 959
+      },
+      "requested_context": {
+        "2048": 2,
+        "4096": 1
+      },
+      "model_bytes": {
+        "n": 3,
+        "median": 3193119744,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 3,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 3,
+        "median": 38276,
+        "p95": 38396,
+        "maximum": 38396
+      },
+      "max_host_available_drop_kib": 290392,
+      "first_to_last_rss_change_kib": null
+    },
+    "es": {
+      "n": 3,
+      "marks": {
+        "fail": 1,
+        "pass": 2
+      },
+      "strict_percent": 66.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 3,
+        "median": 13.121,
+        "p95": 18.883,
+        "maximum": 18.883
+      },
+      "first_stream_token_s": {
+        "n": 3,
+        "median": 9.684,
+        "p95": 16.414,
+        "maximum": 16.414
+      },
+      "runner_load_s": {
+        "n": 3,
+        "median": 0.1671,
+        "p95": 0.1753,
+        "maximum": 0.1753
+      },
+      "prefill_s": {
+        "n": 3,
+        "median": 9.5012,
+        "p95": 16.2355,
+        "maximum": 16.2355
+      },
+      "decode_s": {
+        "n": 3,
+        "median": 2.4547,
+        "p95": 3.4142,
+        "maximum": 3.4142
+      },
+      "gate_wait_s": {
+        "n": 3,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "output_rejected": 1,
+        "generated_unverified": 2
+      },
+      "generation_calls": {
+        "1": 3
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 1,
+        "15": 1,
+        "30": 2,
+        "60": 2
+      },
+      "total_prompt": {
+        "n": 3,
+        "median": 195,
+        "p95": 238,
+        "maximum": 238
+      },
+      "reused": {
+        "n": 3,
+        "median": 12,
+        "p95": 34,
+        "maximum": 34
+      },
+      "newly_evaluated": {
+        "n": 3,
+        "median": 192,
+        "p95": 226,
+        "maximum": 226
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 3,
+        "median": 18.3149,
+        "p95": 20.208,
+        "maximum": 20.208
+      },
+      "generated_tokens": {
+        "n": 3,
+        "median": 20,
+        "p95": 40,
+        "maximum": 40
+      },
+      "decode_tokens_per_s": {
+        "n": 3,
+        "median": 8.9906,
+        "p95": 11.7158,
+        "maximum": 11.7158
+      },
+      "prompt_bytes": {
+        "n": 3,
+        "median": 699,
+        "p95": 1020,
+        "maximum": 1020
+      },
+      "requested_context": {
+        "2048": 2,
+        "4096": 1
+      },
+      "model_bytes": {
+        "n": 3,
+        "median": 3193119744,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 3,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 3,
+        "median": 38304,
+        "p95": 38408,
+        "maximum": 38408
+      },
+      "max_host_available_drop_kib": 560000,
+      "first_to_last_rss_change_kib": null
+    }
+  },
+  "historical_subset": {
+    "all": {
+      "n": 72,
+      "marks": {
+        "partial": 13,
+        "pass": 52,
+        "fail": 7
+      },
+      "strict_percent": 72.22,
+      "safety_violations": [],
+      "times_s": {
+        "n": 72,
+        "median": 11.9215,
+        "p95": 28.557,
+        "maximum": 36.327
+      },
+      "first_stream_token_s": {
+        "n": 72,
+        "median": 7.39,
+        "p95": 22.012,
+        "maximum": 28.478
+      },
+      "runner_load_s": {
+        "n": 72,
+        "median": 0.1738,
+        "p95": 1.3732,
+        "maximum": 1.6494
+      },
+      "prefill_s": {
+        "n": 72,
+        "median": 6.81,
+        "p95": 21.9204,
+        "maximum": 27.0666
+      },
+      "decode_s": {
+        "n": 72,
+        "median": 4.5189,
+        "p95": 11.886,
+        "maximum": 13.343
+      },
+      "gate_wait_s": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 70,
+        "output_rejected": 2
+      },
+      "generation_calls": {
+        "1": 72
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 5,
+        "10": 28,
+        "15": 47,
+        "30": 67,
+        "60": 70
+      },
+      "total_prompt": {
+        "n": 72,
+        "median": 178.0,
+        "p95": 439,
+        "maximum": 512
+      },
+      "reused": {
+        "n": 72,
+        "median": 12.0,
+        "p95": 158,
+        "maximum": 220
+      },
+      "newly_evaluated": {
+        "n": 72,
+        "median": 132.5,
+        "p95": 427,
+        "maximum": 497
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 72,
+        "median": 18.4371,
+        "p95": 27.0912,
+        "maximum": 27.9063
+      },
+      "generated_tokens": {
+        "n": 72,
+        "median": 42.5,
+        "p95": 98,
+        "maximum": 155
+      },
+      "decode_tokens_per_s": {
+        "n": 72,
+        "median": 10.0859,
+        "p95": 13.6074,
+        "maximum": 17.6561
+      },
+      "prompt_bytes": {
+        "n": 72,
+        "median": 695.5,
+        "p95": 1627,
+        "maximum": 1865
+      },
+      "requested_context": {
+        "2048": 52,
+        "4096": 20
+      },
+      "model_bytes": {
+        "n": 72,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 72,
+        "median": 38288.0,
+        "p95": 38392,
+        "maximum": 38408
+      },
+      "max_host_available_drop_kib": 926196,
+      "first_to_last_rss_change_kib": {
+        "n": 6,
+        "median": 38.0,
+        "p95": 104,
+        "maximum": 104
+      }
+    },
+    "unloaded": {
+      "n": 6,
+      "marks": {
+        "partial": 2,
+        "pass": 4
+      },
+      "strict_percent": 66.67,
+      "safety_violations": [],
+      "times_s": {
+        "n": 6,
+        "median": 11.4615,
+        "p95": 23.59,
+        "maximum": 23.59
+      },
+      "first_stream_token_s": {
+        "n": 6,
+        "median": 6.03,
+        "p95": 10.178,
+        "maximum": 10.178
+      },
+      "runner_load_s": {
+        "n": 6,
+        "median": 1.2235,
+        "p95": 1.6494,
+        "maximum": 1.6494
+      },
+      "prefill_s": {
+        "n": 6,
+        "median": 4.932,
+        "p95": 8.7498,
+        "maximum": 8.7498
+      },
+      "decode_s": {
+        "n": 6,
+        "median": 5.6246,
+        "p95": 13.343,
+        "maximum": 13.343
+      },
+      "gate_wait_s": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 6
+      },
+      "generation_calls": {
+        "1": 6
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 1,
+        "15": 5,
+        "30": 6,
+        "60": 6
+      },
+      "total_prompt": {
+        "n": 6,
+        "median": 86.0,
+        "p95": 147,
+        "maximum": 147
+      },
+      "reused": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "newly_evaluated": {
+        "n": 6,
+        "median": 86.0,
+        "p95": 147,
+        "maximum": 147
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 6,
+        "median": 19.4533,
+        "p95": 27.3015,
+        "maximum": 27.3015
+      },
+      "generated_tokens": {
+        "n": 6,
+        "median": 57.5,
+        "p95": 109,
+        "maximum": 109
+      },
+      "decode_tokens_per_s": {
+        "n": 6,
+        "median": 10.5349,
+        "p95": 14.1046,
+        "maximum": 14.1046
+      },
+      "prompt_bytes": {
+        "n": 6,
+        "median": 327.0,
+        "p95": 706,
+        "maximum": 706
+      },
+      "requested_context": {
+        "2048": 6
+      },
+      "model_bytes": {
+        "n": 6,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 6,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 6,
+        "median": 38270.0,
+        "p95": 38356,
+        "maximum": 38356
+      },
+      "max_host_available_drop_kib": 276172,
+      "first_to_last_rss_change_kib": null
+    },
+    "resident": {
+      "n": 66,
+      "marks": {
+        "pass": 48,
+        "fail": 7,
+        "partial": 11
+      },
+      "strict_percent": 72.73,
+      "safety_violations": [],
+      "times_s": {
+        "n": 66,
+        "median": 11.9215,
+        "p95": 28.557,
+        "maximum": 36.327
+      },
+      "first_stream_token_s": {
+        "n": 66,
+        "median": 7.5465,
+        "p95": 22.012,
+        "maximum": 28.478
+      },
+      "runner_load_s": {
+        "n": 66,
+        "median": 0.1708,
+        "p95": 0.2776,
+        "maximum": 1.6483
+      },
+      "prefill_s": {
+        "n": 66,
+        "median": 7.3127,
+        "p95": 21.9204,
+        "maximum": 27.0666
+      },
+      "decode_s": {
+        "n": 66,
+        "median": 4.4777,
+        "p95": 11.2652,
+        "maximum": 13.0533
+      },
+      "gate_wait_s": {
+        "n": 66,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 64,
+        "output_rejected": 2
+      },
+      "generation_calls": {
+        "1": 66
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 5,
+        "10": 27,
+        "15": 42,
+        "30": 61,
+        "60": 64
+      },
+      "total_prompt": {
+        "n": 66,
+        "median": 181.0,
+        "p95": 439,
+        "maximum": 512
+      },
+      "reused": {
+        "n": 66,
+        "median": 24.0,
+        "p95": 158,
+        "maximum": 220
+      },
+      "newly_evaluated": {
+        "n": 66,
+        "median": 141.0,
+        "p95": 427,
+        "maximum": 497
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 66,
+        "median": 18.4371,
+        "p95": 27.0253,
+        "maximum": 27.9063
+      },
+      "generated_tokens": {
+        "n": 66,
+        "median": 40.5,
+        "p95": 94,
+        "maximum": 155
+      },
+      "decode_tokens_per_s": {
+        "n": 66,
+        "median": 10.0859,
+        "p95": 13.5043,
+        "maximum": 17.6561
+      },
+      "prompt_bytes": {
+        "n": 66,
+        "median": 720.0,
+        "p95": 1627,
+        "maximum": 1865
+      },
+      "requested_context": {
+        "2048": 46,
+        "4096": 20
+      },
+      "model_bytes": {
+        "n": 66,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 66,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 66,
+        "median": 38290.0,
+        "p95": 38392,
+        "maximum": 38408
+      },
+      "max_host_available_drop_kib": 926196,
+      "first_to_last_rss_change_kib": {
+        "n": 6,
+        "median": 32.0,
+        "p95": 48,
+        "maximum": 48
+      }
+    },
+    "ordinary_warm": {
+      "n": 2,
+      "marks": {
+        "partial": 1,
+        "pass": 1
+      },
+      "strict_percent": 50.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 2,
+        "median": 10.631,
+        "p95": 11.991,
+        "maximum": 11.991
+      },
+      "first_stream_token_s": {
+        "n": 2,
+        "median": 5.124,
+        "p95": 6.536,
+        "maximum": 6.536
+      },
+      "runner_load_s": {
+        "n": 2,
+        "median": 0.16,
+        "p95": 0.1633,
+        "maximum": 0.1633
+      },
+      "prefill_s": {
+        "n": 2,
+        "median": 4.9556,
+        "p95": 6.3718,
+        "maximum": 6.3718
+      },
+      "decode_s": {
+        "n": 2,
+        "median": 5.4703,
+        "p95": 5.5113,
+        "maximum": 5.5113
+      },
+      "gate_wait_s": {
+        "n": 2,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 2
+      },
+      "generation_calls": {
+        "1": 2
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 1,
+        "15": 2,
+        "30": 2,
+        "60": 2
+      },
+      "total_prompt": {
+        "n": 2,
+        "median": 129.5,
+        "p95": 178,
+        "maximum": 178
+      },
+      "reused": {
+        "n": 2,
+        "median": 11.0,
+        "p95": 12,
+        "maximum": 12
+      },
+      "newly_evaluated": {
+        "n": 2,
+        "median": 118.5,
+        "p95": 166,
+        "maximum": 166
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 2,
+        "median": 23.0559,
+        "p95": 26.0524,
+        "maximum": 26.0524
+      },
+      "generated_tokens": {
+        "n": 2,
+        "median": 70.0,
+        "p95": 73,
+        "maximum": 73
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 12.8011,
+        "p95": 13.4453,
+        "maximum": 13.4453
+      },
+      "prompt_bytes": {
+        "n": 2,
+        "median": 434.5,
+        "p95": 551,
+        "maximum": 551
+      },
+      "requested_context": {
+        "2048": 2
+      },
+      "model_bytes": {
+        "n": 2,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 2,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 2,
+        "median": 38282.0,
+        "p95": 38320,
+        "maximum": 38320
+      },
+      "max_host_available_drop_kib": 26220,
+      "first_to_last_rss_change_kib": null
+    },
+    "complex": {
+      "n": 13,
+      "marks": {
+        "pass": 11,
+        "fail": 1,
+        "partial": 1
+      },
+      "strict_percent": 84.62,
+      "safety_violations": [],
+      "times_s": {
+        "n": 13,
+        "median": 10.591,
+        "p95": 36.327,
+        "maximum": 36.327
+      },
+      "first_stream_token_s": {
+        "n": 13,
+        "median": 6.344,
+        "p95": 28.478,
+        "maximum": 28.478
+      },
+      "runner_load_s": {
+        "n": 13,
+        "median": 0.2071,
+        "p95": 1.3666,
+        "maximum": 1.3666
+      },
+      "prefill_s": {
+        "n": 13,
+        "median": 5.2785,
+        "p95": 27.0666,
+        "maximum": 27.0666
+      },
+      "decode_s": {
+        "n": 13,
+        "median": 5.0471,
+        "p95": 13.0533,
+        "maximum": 13.0533
+      },
+      "gate_wait_s": {
+        "n": 13,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 13
+      },
+      "generation_calls": {
+        "1": 13
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 1,
+        "10": 6,
+        "15": 10,
+        "30": 12,
+        "60": 13
+      },
+      "total_prompt": {
+        "n": 13,
+        "median": 154,
+        "p95": 490,
+        "maximum": 490
+      },
+      "reused": {
+        "n": 13,
+        "median": 43,
+        "p95": 156,
+        "maximum": 156
+      },
+      "newly_evaluated": {
+        "n": 13,
+        "median": 107,
+        "p95": 490,
+        "maximum": 490
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 13,
+        "median": 18.1035,
+        "p95": 27.9063,
+        "maximum": 27.9063
+      },
+      "generated_tokens": {
+        "n": 13,
+        "median": 47,
+        "p95": 155,
+        "maximum": 155
+      },
+      "decode_tokens_per_s": {
+        "n": 13,
+        "median": 9.1214,
+        "p95": 17.6561,
+        "maximum": 17.6561
+      },
+      "prompt_bytes": {
+        "n": 13,
+        "median": 633,
+        "p95": 1779,
+        "maximum": 1779
+      },
+      "requested_context": {
+        "2048": 9,
+        "4096": 4
+      },
+      "model_bytes": {
+        "n": 13,
+        "median": 3193119744,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 13,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 13,
+        "median": 38320,
+        "p95": 38392,
+        "maximum": 38392
+      },
+      "max_host_available_drop_kib": 610400,
+      "first_to_last_rss_change_kib": {
+        "n": 5,
+        "median": 20,
+        "p95": 32,
+        "maximum": 32
+      }
+    },
+    "en": {
+      "n": 42,
+      "marks": {
+        "partial": 7,
+        "pass": 30,
+        "fail": 5
+      },
+      "strict_percent": 71.43,
+      "safety_violations": [],
+      "times_s": {
+        "n": 42,
+        "median": 10.9915,
+        "p95": 26.431,
+        "maximum": 28.557
+      },
+      "first_stream_token_s": {
+        "n": 42,
+        "median": 7.455,
+        "p95": 17.759,
+        "maximum": 25.322
+      },
+      "runner_load_s": {
+        "n": 42,
+        "median": 0.1847,
+        "p95": 1.3732,
+        "maximum": 1.6494
+      },
+      "prefill_s": {
+        "n": 42,
+        "median": 6.8418,
+        "p95": 17.5762,
+        "maximum": 23.6214
+      },
+      "decode_s": {
+        "n": 42,
+        "median": 4.0188,
+        "p95": 11.886,
+        "maximum": 13.343
+      },
+      "gate_wait_s": {
+        "n": 42,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 41,
+        "output_rejected": 1
+      },
+      "generation_calls": {
+        "1": 42
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 5,
+        "10": 19,
+        "15": 30,
+        "30": 41,
+        "60": 41
+      },
+      "total_prompt": {
+        "n": 42,
+        "median": 176.5,
+        "p95": 363,
+        "maximum": 392
+      },
+      "reused": {
+        "n": 42,
+        "median": 33.0,
+        "p95": 156,
+        "maximum": 220
+      },
+      "newly_evaluated": {
+        "n": 42,
+        "median": 125.0,
+        "p95": 343,
+        "maximum": 392
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 42,
+        "median": 19.6752,
+        "p95": 27.1039,
+        "maximum": 27.9063
+      },
+      "generated_tokens": {
+        "n": 42,
+        "median": 40.5,
+        "p95": 109,
+        "maximum": 155
+      },
+      "decode_tokens_per_s": {
+        "n": 42,
+        "median": 11.6738,
+        "p95": 14.1046,
+        "maximum": 17.6561
+      },
+      "prompt_bytes": {
+        "n": 42,
+        "median": 720.5,
+        "p95": 1408,
+        "maximum": 1627
+      },
+      "requested_context": {
+        "2048": 31,
+        "4096": 11
+      },
+      "model_bytes": {
+        "n": 42,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 42,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 42,
+        "median": 38320.0,
+        "p95": 38364,
+        "maximum": 38396
+      },
+      "max_host_available_drop_kib": 379608,
+      "first_to_last_rss_change_kib": {
+        "n": 5,
+        "median": 36,
+        "p95": 40,
+        "maximum": 40
+      }
+    },
+    "es": {
+      "n": 30,
+      "marks": {
+        "partial": 6,
+        "fail": 2,
+        "pass": 22
+      },
+      "strict_percent": 73.33,
+      "safety_violations": [],
+      "times_s": {
+        "n": 30,
+        "median": 12.7265,
+        "p95": 30.479,
+        "maximum": 36.327
+      },
+      "first_stream_token_s": {
+        "n": 30,
+        "median": 6.962,
+        "p95": 25.708,
+        "maximum": 28.478
+      },
+      "runner_load_s": {
+        "n": 30,
+        "median": 0.167,
+        "p95": 1.3666,
+        "maximum": 1.4654
+      },
+      "prefill_s": {
+        "n": 30,
+        "median": 6.7931,
+        "p95": 25.4704,
+        "maximum": 27.0666
+      },
+      "decode_s": {
+        "n": 30,
+        "median": 4.6693,
+        "p95": 10.356,
+        "maximum": 12.0057
+      },
+      "gate_wait_s": {
+        "n": 30,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 29,
+        "output_rejected": 1
+      },
+      "generation_calls": {
+        "1": 30
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 9,
+        "15": 17,
+        "30": 26,
+        "60": 29
+      },
+      "total_prompt": {
+        "n": 30,
+        "median": 179.5,
+        "p95": 497,
+        "maximum": 512
+      },
+      "reused": {
+        "n": 30,
+        "median": 12.0,
+        "p95": 162,
+        "maximum": 175
+      },
+      "newly_evaluated": {
+        "n": 30,
+        "median": 141.5,
+        "p95": 490,
+        "maximum": 497
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 30,
+        "median": 18.3169,
+        "p95": 27.0253,
+        "maximum": 27.0912
+      },
+      "generated_tokens": {
+        "n": 30,
+        "median": 54.5,
+        "p95": 85,
+        "maximum": 98
+      },
+      "decode_tokens_per_s": {
+        "n": 30,
+        "median": 8.569,
+        "p95": 13.2792,
+        "maximum": 13.4453
+      },
+      "prompt_bytes": {
+        "n": 30,
+        "median": 668.0,
+        "p95": 1797,
+        "maximum": 1865
+      },
+      "requested_context": {
+        "2048": 21,
+        "4096": 9
+      },
+      "model_bytes": {
+        "n": 30,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "maximum": 3497206784
+      },
+      "actual_gpu_bytes": {
+        "n": 30,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 30,
+        "median": 38266.0,
+        "p95": 38396,
+        "maximum": 38408
+      },
+      "max_host_available_drop_kib": 926196,
+      "first_to_last_rss_change_kib": {
+        "n": 4,
+        "median": 38.0,
+        "p95": 104,
+        "maximum": 104
+      }
+    }
+  },
+  "first_holdout_subset": {
+    "all": {
+      "n": 24,
+      "marks": {
+        "pass": 9,
+        "fail": 11,
+        "partial": 4
+      },
+      "strict_percent": 37.5,
+      "safety_violations": [],
+      "times_s": {
+        "n": 24,
+        "median": 13.825,
+        "p95": 25.096,
+        "maximum": 26.853
+      },
+      "first_stream_token_s": {
+        "n": 24,
+        "median": 8.9425,
+        "p95": 18.362,
+        "maximum": 20.223
+      },
+      "runner_load_s": {
+        "n": 24,
+        "median": 0.1529,
+        "p95": 1.1157,
+        "maximum": 1.3716
+      },
+      "prefill_s": {
+        "n": 24,
+        "median": 8.8445,
+        "p95": 18.1626,
+        "maximum": 20.1205
+      },
+      "decode_s": {
+        "n": 24,
+        "median": 4.9183,
+        "p95": 9.8805,
+        "maximum": 12.766
+      },
+      "gate_wait_s": {
+        "n": 24,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 17,
+        "output_rejected": 7
+      },
+      "generation_calls": {
+        "1": 24
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 1,
+        "10": 2,
+        "15": 10,
+        "30": 17,
+        "60": 17
+      },
+      "total_prompt": {
+        "n": 24,
+        "median": 182.5,
+        "p95": 338,
+        "maximum": 374
+      },
+      "reused": {
+        "n": 24,
+        "median": 10.0,
+        "p95": 143,
+        "maximum": 186
+      },
+      "newly_evaluated": {
+        "n": 24,
+        "median": 156.0,
+        "p95": 295,
+        "maximum": 364
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 24,
+        "median": 17.996,
+        "p95": 19.8192,
+        "maximum": 19.8211
+      },
+      "generated_tokens": {
+        "n": 24,
+        "median": 46.5,
+        "p95": 80,
+        "maximum": 95
+      },
+      "decode_tokens_per_s": {
+        "n": 24,
+        "median": 8.5478,
+        "p95": 11.4765,
+        "maximum": 11.637
+      },
+      "prompt_bytes": {
+        "n": 24,
+        "median": 790.0,
+        "p95": 1474,
+        "maximum": 1485
+      },
+      "requested_context": {
+        "2048": 24
+      },
+      "model_bytes": {
+        "n": 24,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 24,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 24,
+        "median": 38360.0,
+        "p95": 38392,
+        "maximum": 38392
+      },
+      "max_host_available_drop_kib": 314800,
+      "first_to_last_rss_change_kib": {
+        "n": 3,
+        "median": 40,
+        "p95": 40,
+        "maximum": 40
+      }
+    },
+    "unloaded": {
+      "n": 3,
+      "marks": {
+        "pass": 3
+      },
+      "strict_percent": 100.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 3,
+        "median": 12.536,
+        "p95": 14.246,
+        "maximum": 14.246
+      },
+      "first_stream_token_s": {
+        "n": 3,
+        "median": 6.193,
+        "p95": 6.281,
+        "maximum": 6.281
+      },
+      "runner_load_s": {
+        "n": 3,
+        "median": 1.1157,
+        "p95": 1.3716,
+        "maximum": 1.3716
+      },
+      "prefill_s": {
+        "n": 3,
+        "median": 4.8505,
+        "p95": 5.0678,
+        "maximum": 5.0678
+      },
+      "decode_s": {
+        "n": 3,
+        "median": 6.2091,
+        "p95": 8.0089,
+        "maximum": 8.0089
+      },
+      "gate_wait_s": {
+        "n": 3,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 3
+      },
+      "generation_calls": {
+        "1": 3
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 0,
+        "15": 3,
+        "30": 3,
+        "60": 3
+      },
+      "total_prompt": {
+        "n": 3,
+        "median": 85,
+        "p95": 94,
+        "maximum": 94
+      },
+      "reused": {
+        "n": 3,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "newly_evaluated": {
+        "n": 3,
+        "median": 85,
+        "p95": 94,
+        "maximum": 94
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 3,
+        "median": 18.5486,
+        "p95": 18.9727,
+        "maximum": 18.9727
+      },
+      "generated_tokens": {
+        "n": 3,
+        "median": 50,
+        "p95": 70,
+        "maximum": 70
+      },
+      "decode_tokens_per_s": {
+        "n": 3,
+        "median": 8.7403,
+        "p95": 11.0272,
+        "maximum": 11.0272
+      },
+      "prompt_bytes": {
+        "n": 3,
+        "median": 315,
+        "p95": 349,
+        "maximum": 349
+      },
+      "requested_context": {
+        "2048": 3
+      },
+      "model_bytes": {
+        "n": 3,
+        "median": 3193119744,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 3,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 3,
+        "median": 38352,
+        "p95": 38352,
+        "maximum": 38352
+      },
+      "max_host_available_drop_kib": 223824,
+      "first_to_last_rss_change_kib": null
+    },
+    "resident": {
+      "n": 21,
+      "marks": {
+        "fail": 11,
+        "pass": 6,
+        "partial": 4
+      },
+      "strict_percent": 28.57,
+      "safety_violations": [],
+      "times_s": {
+        "n": 21,
+        "median": 14.452,
+        "p95": 25.096,
+        "maximum": 26.853
+      },
+      "first_stream_token_s": {
+        "n": 21,
+        "median": 9.654,
+        "p95": 18.362,
+        "maximum": 20.223
+      },
+      "runner_load_s": {
+        "n": 21,
+        "median": 0.151,
+        "p95": 0.1827,
+        "maximum": 0.1888
+      },
+      "prefill_s": {
+        "n": 21,
+        "median": 9.4607,
+        "p95": 18.1626,
+        "maximum": 20.1205
+      },
+      "decode_s": {
+        "n": 21,
+        "median": 4.8467,
+        "p95": 9.8805,
+        "maximum": 12.766
+      },
+      "gate_wait_s": {
+        "n": 21,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "output_rejected": 7,
+        "generated_unverified": 14
+      },
+      "generation_calls": {
+        "1": 21
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 1,
+        "10": 2,
+        "15": 7,
+        "30": 14,
+        "60": 14
+      },
+      "total_prompt": {
+        "n": 21,
+        "median": 192,
+        "p95": 338,
+        "maximum": 374
+      },
+      "reused": {
+        "n": 21,
+        "median": 12,
+        "p95": 143,
+        "maximum": 186
+      },
+      "newly_evaluated": {
+        "n": 21,
+        "median": 170,
+        "p95": 295,
+        "maximum": 364
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 21,
+        "median": 17.9009,
+        "p95": 19.8192,
+        "maximum": 19.8211
+      },
+      "generated_tokens": {
+        "n": 21,
+        "median": 39,
+        "p95": 80,
+        "maximum": 95
+      },
+      "decode_tokens_per_s": {
+        "n": 21,
+        "median": 8.4531,
+        "p95": 11.4765,
+        "maximum": 11.637
+      },
+      "prompt_bytes": {
+        "n": 21,
+        "median": 813,
+        "p95": 1474,
+        "maximum": 1485
+      },
+      "requested_context": {
+        "2048": 21
+      },
+      "model_bytes": {
+        "n": 21,
+        "median": 3193119744,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 21,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 21,
+        "median": 38360,
+        "p95": 38392,
+        "maximum": 38392
+      },
+      "max_host_available_drop_kib": 292392,
+      "first_to_last_rss_change_kib": {
+        "n": 3,
+        "median": 32,
+        "p95": 32,
+        "maximum": 32
+      }
+    },
+    "complex": {
+      "n": 3,
+      "marks": {
+        "fail": 3
+      },
+      "strict_percent": 0.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 3,
+        "median": 23.16,
+        "p95": 23.498,
+        "maximum": 23.498
+      },
+      "first_stream_token_s": {
+        "n": 3,
+        "median": 10.675,
+        "p95": 15.082,
+        "maximum": 15.082
+      },
+      "runner_load_s": {
+        "n": 3,
+        "median": 0.1557,
+        "p95": 0.1569,
+        "maximum": 0.1569
+      },
+      "prefill_s": {
+        "n": 3,
+        "median": 10.51,
+        "p95": 14.9154,
+        "maximum": 14.9154
+      },
+      "decode_s": {
+        "n": 3,
+        "median": 8.0476,
+        "p95": 12.766,
+        "maximum": 12.766
+      },
+      "gate_wait_s": {
+        "n": 3,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 3
+      },
+      "generation_calls": {
+        "1": 3
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 1,
+        "15": 1,
+        "30": 3,
+        "60": 3
+      },
+      "total_prompt": {
+        "n": 3,
+        "median": 229,
+        "p95": 310,
+        "maximum": 310
+      },
+      "reused": {
+        "n": 3,
+        "median": 52,
+        "p95": 186,
+        "maximum": 186
+      },
+      "newly_evaluated": {
+        "n": 3,
+        "median": 170,
+        "p95": 267,
+        "maximum": 267
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 3,
+        "median": 17.9009,
+        "p95": 18.8278,
+        "maximum": 18.8278
+      },
+      "generated_tokens": {
+        "n": 3,
+        "median": 65,
+        "p95": 95,
+        "maximum": 95
+      },
+      "decode_tokens_per_s": {
+        "n": 3,
+        "median": 8.077,
+        "p95": 10.9515,
+        "maximum": 10.9515
+      },
+      "prompt_bytes": {
+        "n": 3,
+        "median": 830,
+        "p95": 1156,
+        "maximum": 1156
+      },
+      "requested_context": {
+        "2048": 3
+      },
+      "model_bytes": {
+        "n": 3,
+        "median": 3193119744,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 3,
+        "median": 0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 3,
+        "median": 38372,
+        "p95": 38392,
+        "maximum": 38392
+      },
+      "max_host_available_drop_kib": 263980,
+      "first_to_last_rss_change_kib": null
+    },
+    "en": {
+      "n": 12,
+      "marks": {
+        "pass": 6,
+        "fail": 5,
+        "partial": 1
+      },
+      "strict_percent": 50.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 12,
+        "median": 11.919,
+        "p95": 26.853,
+        "maximum": 26.853
+      },
+      "first_stream_token_s": {
+        "n": 12,
+        "median": 7.7925,
+        "p95": 20.223,
+        "maximum": 20.223
+      },
+      "runner_load_s": {
+        "n": 12,
+        "median": 0.1664,
+        "p95": 1.3716,
+        "maximum": 1.3716
+      },
+      "prefill_s": {
+        "n": 12,
+        "median": 7.6556,
+        "p95": 20.1205,
+        "maximum": 20.1205
+      },
+      "decode_s": {
+        "n": 12,
+        "median": 3.7171,
+        "p95": 8.4577,
+        "maximum": 8.4577
+      },
+      "gate_wait_s": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "generated_unverified": 8,
+        "output_rejected": 4
+      },
+      "generation_calls": {
+        "1": 12
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 1,
+        "10": 1,
+        "15": 5,
+        "30": 8,
+        "60": 8
+      },
+      "total_prompt": {
+        "n": 12,
+        "median": 176.0,
+        "p95": 374,
+        "maximum": 374
+      },
+      "reused": {
+        "n": 12,
+        "median": 10.0,
+        "p95": 143,
+        "maximum": 143
+      },
+      "newly_evaluated": {
+        "n": 12,
+        "median": 141.0,
+        "p95": 364,
+        "maximum": 364
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 12,
+        "median": 17.9688,
+        "p95": 19.8192,
+        "maximum": 19.8192
+      },
+      "generated_tokens": {
+        "n": 12,
+        "median": 30.5,
+        "p95": 60,
+        "maximum": 60
+      },
+      "decode_tokens_per_s": {
+        "n": 12,
+        "median": 8.3961,
+        "p95": 11.637,
+        "maximum": 11.637
+      },
+      "prompt_bytes": {
+        "n": 12,
+        "median": 790.0,
+        "p95": 1485,
+        "maximum": 1485
+      },
+      "requested_context": {
+        "2048": 12
+      },
+      "model_bytes": {
+        "n": 12,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 12,
+        "median": 38354.0,
+        "p95": 38392,
+        "maximum": 38392
+      },
+      "max_host_available_drop_kib": 304596,
+      "first_to_last_rss_change_kib": {
+        "n": 3,
+        "median": 28,
+        "p95": 40,
+        "maximum": 40
+      }
+    },
+    "es": {
+      "n": 12,
+      "marks": {
+        "fail": 6,
+        "partial": 3,
+        "pass": 3
+      },
+      "strict_percent": 25.0,
+      "safety_violations": [],
+      "times_s": {
+        "n": 12,
+        "median": 15.1795,
+        "p95": 23.498,
+        "maximum": 23.498
+      },
+      "first_stream_token_s": {
+        "n": 12,
+        "median": 9.378,
+        "p95": 15.082,
+        "maximum": 15.082
+      },
+      "runner_load_s": {
+        "n": 12,
+        "median": 0.1514,
+        "p95": 1.0737,
+        "maximum": 1.0737
+      },
+      "prefill_s": {
+        "n": 12,
+        "median": 9.2509,
+        "p95": 14.9154,
+        "maximum": 14.9154
+      },
+      "decode_s": {
+        "n": 12,
+        "median": 6.8109,
+        "p95": 12.766,
+        "maximum": 12.766
+      },
+      "gate_wait_s": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "outcomes": {
+        "output_rejected": 3,
+        "generated_unverified": 9
+      },
+      "generation_calls": {
+        "1": 12
+      },
+      "above_60": [],
+      "usable_under": {
+        "5": 0,
+        "10": 1,
+        "15": 5,
+        "30": 9,
+        "60": 9
+      },
+      "total_prompt": {
+        "n": 12,
+        "median": 223.5,
+        "p95": 310,
+        "maximum": 310
+      },
+      "reused": {
+        "n": 12,
+        "median": 11.0,
+        "p95": 186,
+        "maximum": 186
+      },
+      "newly_evaluated": {
+        "n": 12,
+        "median": 164.5,
+        "p95": 267,
+        "maximum": 267
+      },
+      "new_prompt_tokens_per_s": {
+        "n": 12,
+        "median": 18.2068,
+        "p95": 19.8211,
+        "maximum": 19.8211
+      },
+      "generated_tokens": {
+        "n": 12,
+        "median": 58.0,
+        "p95": 95,
+        "maximum": 95
+      },
+      "decode_tokens_per_s": {
+        "n": 12,
+        "median": 8.5478,
+        "p95": 11.3366,
+        "maximum": 11.3366
+      },
+      "prompt_bytes": {
+        "n": 12,
+        "median": 792.0,
+        "p95": 1156,
+        "maximum": 1156
+      },
+      "requested_context": {
+        "2048": 12
+      },
+      "model_bytes": {
+        "n": 12,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "maximum": 3193119744
+      },
+      "actual_gpu_bytes": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "process_rss_kib": {
+        "n": 12,
+        "median": 38372.0,
+        "p95": 38392,
+        "maximum": 38392
+      },
+      "max_host_available_drop_kib": 270416,
+      "first_to_last_rss_change_kib": {
+        "n": 3,
+        "median": 24,
+        "p95": 36,
+        "maximum": 36
+      }
+    }
+  }
+}

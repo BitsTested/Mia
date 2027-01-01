@@ -1,0 +1,60 @@
+{
+  "release": "0.9.4",
+  "checkpoint": "3420b71195d8641e48f2614b73b7011b9e91acf1",
+  "install": "success",
+  "routing_reply_seconds": [
+    180.086208,
+    0.010357,
+    183.173625
+  ],
+  "neural_answer_attempts": [
+    1,
+    0,
+    1
+  ],
+  "transport_failures": [
+    "timeout",
+    null,
+    "timeout"
+  ],
+  "first_timeout_cache": {
+    "retained_tokens": 0,
+    "remaining_tokens": 1857
+  },
+  "asr_seconds": [
+    1.351481,
+    4.445576,
+    1.410928
+  ],
+  "repair_attempts": [
+    0,
+    0,
+    0
+  ],
+  "backend": "cpu",
+  "offloaded_layers": 0,
+  "total_layers": 37,
+  "threads": 4,
+  "context": 8192,
+  "batch": 512,
+  "flash_attention": true,
+  "gpu_bytes": 0,
+  "model_bytes": 4105380864,
+  "available_ram_bytes": 1253814272,
+  "os_visible_ram_bytes": 10413916160,
+  "external_power": true,
+  "previous_available_ram_bytes": 2019749888,
+  "local_reply_dora_synthesis_seconds": 10.606117,
+  "walking_interval_samples": 0,
+  "greeting_reproduction": {
+    "source": "mia_cognition.py:2061-2065",
+    "question": "How are you?",
+    "synthetic_profile_response": "My learning objective is to improve my knowledge and reasoning. I have 0 tracked gap categories. We can study a new topic or run /study.",
+    "spanish_reproduced": true,
+    "neural_model_configured": false,
+    "owner_exact_transcript_or_response_available": false,
+    "prior_093_same_clause": true
+  },
+  "physical_acceptance": "failed",
+  "root_cause_neural_timeout": "not established; CPU-only, cold/large prompt and low RAM are confirmed observations"
+}

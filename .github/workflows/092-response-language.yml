@@ -1,0 +1,56 @@
+name: MIA 1D.6 original and independent held-out conflict validation
+on:
+  workflow_dispatch:
+    inputs:
+      forced_only:
+        description: 'Optional diagnostic: retest only the two original forced routes'
+        type: boolean
+        default: false
+  push:
+    paths:
+      - 'mia_cognition.py'
+      - 'mia_plan_testimony.py'
+      - 'mia_mind.py'
+      - 'mia_context.py'
+      - 'mia_memory.py'
+      - 'evaluate_1d2_validation.py'
+      - '.github/workflows/092-response-language.yml'
+permissions:
+  contents: read
+jobs:
+  focused:
+    name: ${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [compact, scoped]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated pinned CPU runtime
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Pull approved pinned model
+        run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Complete held-out evaluation (targeted only on explicit manual request)
+        env:
+          FORCED_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.forced_only }}
+        run: |
+          args=()
+          if [ "$FORCED_ONLY" = "true" ]; then args+=(--forced-only); fi
+          python3 evaluate_1d2_validation.py --mode ${{ matrix.mode }} "${args[@]}" --output memory-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: response-language-${{ matrix.mode }}
+          path: memory-validation.json
+          if-no-files-found: warn
+      - name: Clean up isolated runtime
+        if: always()
+        run: docker rm -f mia-ollama || true

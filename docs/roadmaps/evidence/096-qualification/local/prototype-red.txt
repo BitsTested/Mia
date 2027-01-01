@@ -1,0 +1,39 @@
+F...FFF
+======================================================================
+FAIL: test_deterioration (tests.test_qualification.EvidenceTest.test_deterioration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_qualification.py", line 75, in test_deterioration
+    self.assertTrue(reject("Call emergency services later. A fan is enough.",h,[],[]))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_one_prior_only (tests.test_qualification.EvidenceTest.test_one_prior_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_qualification.py", line 46, in test_one_prior_only
+    self.assertFalse(anchor("Where does Bruno lead rehearsal?",turns+[dict(user="Correction, the hall has changed.")],[]))
+AssertionError: 'Bruno leads rehearsal in the old hall.' is not false
+
+======================================================================
+FAIL: test_phase (tests.test_qualification.EvidenceTest.test_phase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_qualification.py", line 64, in test_phase
+    self.assertEqual(incident(q,[],[]),"indoor")
+AssertionError: '' != 'indoor'
++ indoor
+
+
+======================================================================
+FAIL: test_scope_and_facts (tests.test_qualification.EvidenceTest.test_scope_and_facts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_qualification.py", line 58, in test_scope_and_facts
+    self.assertTrue(reject("Yes, enable the strobes. Avoid the stage.",q,prev,[report]))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.013s
+
+FAILED (failures=4)

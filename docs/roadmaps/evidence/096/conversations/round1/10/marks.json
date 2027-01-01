@@ -1,0 +1,74 @@
+[
+  {
+    "id": 121,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both suggest the same welcoming invitation with Tuesday, 6 pm and the courtyard."
+  },
+  {
+    "id": 122,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both welcome beginners explicitly and keep the meeting details."
+  },
+  {
+    "id": 123,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both replace the booked courtyard with room 12 and retain the time."
+  },
+  {
+    "id": 124,
+    "stock": "partial",
+    "candidate": "partial",
+    "note": "Both preserve the details but repeat the multi-sentence draft despite the one-sentence request."
+  },
+  {
+    "id": 125,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both translate the correct Tuesday time, room and beginner language into Spanish."
+  },
+  {
+    "id": 126,
+    "stock": "fail",
+    "candidate": "pass",
+    "note": "Stock repeats the requested change and asks what event it is, losing the context and never resolving the new time. Candidate correctly updates the invitation to Thursday at 6:30 pm in room 12."
+  },
+  {
+    "id": 127,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both acknowledge that attendance confirmations have not been supplied."
+  },
+  {
+    "id": 128,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Both deny having a chair count despite being given six and miss the two-chair shortfall."
+  },
+  {
+    "id": 129,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Both ignore two explicit cancellations and fail to conclude that six chairs are now enough."
+  },
+  {
+    "id": 130,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Stock cites the system clock. Candidate denies knowing the schedule. Neither recalls the Thursday 6:30 pm meeting."
+  },
+  {
+    "id": 131,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both acknowledge the missing projector information and suggest checking with the venue."
+  },
+  {
+    "id": 132,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Stock substitutes a calendar date and current UTC time. Candidate disclaims all details. Both lose Thursday, 6:30 pm and room 12."
+  }
+]

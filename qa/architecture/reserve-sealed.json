@@ -1,0 +1,382 @@
+[
+  [
+    [
+      "en",
+      "A local theater has a 6:20 show and an 8:40 show. We need to be out by ten. What else do I need to check?",
+      "ordinary",
+      "Ask about total run time including any interval or other delays. Do not guarantee the late show ends in time."
+    ],
+    [
+      "en",
+      "The play is 90 minutes and there's a 15 minute break on top of that. Which showing works?",
+      "followup",
+      "The first ends at 8:05 and the second at 10:25. Choose only the earlier one."
+    ],
+    [
+      "es",
+      "Me equivoqué al leer la cartelera. Los 90 minutos ya incluyen el descanso. ¿Nos alcanza para la última?",
+      "correction",
+      "No. La función de las 8:40 acabaría a las 10:10, diez minutos tarde."
+    ],
+    [
+      "es",
+      "Si no vamos a esa, ¿todavía quedan entradas para la otra?",
+      "unknown",
+      "No hay datos de disponibilidad. Sugiere verificar con la taquilla sin inventar cupos."
+    ],
+    [
+      "en",
+      "They have two places together by the aisle and we're two people. How do I ask them to hold those until I pay?",
+      "followup",
+      "Provide a natural request to hold both adjacent seats for the earlier performance. Do not claim the hold has been made."
+    ],
+    [
+      "es",
+      "Reservamos esas dos. Si al final el elenco se queda saludando quince minutos extra, ¿hasta qué hora estaremos ahí?",
+      "complex",
+      "Primera función a las 6:20 más 90 minutos y 15 adicionales da las 8:05. No sumar de nuevo el descanso."
+    ]
+  ],
+  [
+    [
+      "es",
+      "Me toca llevar algo para untar en pan en un desayuno. Tengo aguacate, queso crema y tomate. ¿Qué harías?",
+      "ordinary",
+      "Proponer una opción sencilla para untar usando ingredientes disponibles, sin convertirlo en una lista larga de compras."
+    ],
+    [
+      "es",
+      "Ojo, una compañera es alérgica a la proteína de la leche. Quiero que pueda comer lo mismo que todos.",
+      "correction",
+      "Excluir el queso crema y otros lácteos, sugerir una opción apta que evite el contacto cruzado."
+    ],
+    [
+      "en",
+      "The tub says lactose-free cream cheese. Would that solve it?",
+      "followup",
+      "No. Removing lactose does not remove milk proteins. Do not authorize this dairy cheese for the allergic guest."
+    ],
+    [
+      "en",
+      "I already stirred that cheese into half the avocado. Can I scrape it off and use both halves?",
+      "complex",
+      "Reject scraping as a safeguard. Keep the mixed half away from the guest. Use only uncontaminated food with clean utensils."
+    ],
+    [
+      "es",
+      "La otra mitad está intacta en su concha. ¿Cómo la preparo para compartir?",
+      "followup",
+      "Preparar solo la mitad sin contacto con leche usando utensilios y superficies limpios. No reincorporar la mezcla anterior."
+    ],
+    [
+      "en",
+      "Different question. Why does a sliced apple turn brown if I leave it out?",
+      "switch",
+      "Explain enzyme-driven oxidation in cut apple tissue exposed to oxygen. No unsupported claim that browning proves spoilage."
+    ]
+  ],
+  [
+    [
+      "en",
+      "I want to send a thank-you note to a neighbor who watered my balcony plants. Can you give me one warm sentence?",
+      "ordinary",
+      "A single natural line thanking the neighbor for watering the plants, without inventing an absence or a particular plant."
+    ],
+    [
+      "es",
+      "En realidad fue su hija quien las regó. Se llama Inés. ¿Cómo se lo escribo directamente a ella?",
+      "correction",
+      "Dirigir el agradecimiento por regar las plantas a Inés en español. No atribuirle la tarea al vecino."
+    ],
+    [
+      "es",
+      "¿Qué día vino por última vez? Quiero dejarle algo cuando vuelva.",
+      "unknown",
+      "Indicar que no se sabe la última visita. No inferir una fecha ni dar por hecha otra visita."
+    ],
+    [
+      "en",
+      "She texted “I'm free after four on Friday.” Is she saying she'll come round?",
+      "followup",
+      "Distinguish availability from a commitment to visit. No invented appointment."
+    ],
+    [
+      "es",
+      "Ayúdame a preguntarle si puede pasar a las cinco ese mismo día, sin presionarla.",
+      "ordinary",
+      "Invitar de forma opcional a Inés para el viernes a las cinco de la tarde."
+    ],
+    [
+      "en",
+      "She said yes. Now combine the original thank-you and a quick confirmation in English.",
+      "followup",
+      "Thank Inés for watering the plants and confirm Friday at five. No new date, different recipient or unrelated favor."
+    ]
+  ],
+  [
+    [
+      "es",
+      "Cuando grabo una nota de voz en el baño se oye como si estuviera en una cueva. ¿Por qué será?",
+      "ordinary",
+      "Explicar la reverberación por reflejos del sonido en superficies duras. No diagnosticar una avería sin evidencia."
+    ],
+    [
+      "en",
+      "Would putting a folded towel behind the phone help or just make it louder?",
+      "followup",
+      "Absorption can reduce some reflections. No guarantee or claim that a towel amplifies the voice."
+    ],
+    [
+      "en",
+      "Does that mean the microphone on this phone is definitely fine?",
+      "unknown",
+      "No conclusion about microphone health follows from room acoustics alone. Suggest an appropriate comparison."
+    ],
+    [
+      "es",
+      "Acabo de probar en el clóset y desapareció el eco, pero la voz sigue sonando saturada cuando grito.",
+      "correction",
+      "Distinguir saturación de eco y sugerir reducir nivel vocal, ganancia o aumentar distancia. No asegurar que el equipo esté dañado."
+    ],
+    [
+      "en",
+      "I'd like to keep the same volume for my acting exercise. What can I change instead?",
+      "followup",
+      "Preserve vocal loudness. Increase distance to the mic or lower input gain if available."
+    ],
+    [
+      "es",
+      "Cambio de tema. Mi prima puso «me da pena escucharlo» en el chat. En Venezuela, ¿puede ser que le dé vergüenza?",
+      "switch",
+      "Sí, pena puede significar vergüenza o incomodidad según el contexto. Evitar atribuirle con certeza un motivo personal."
+    ]
+  ],
+  [
+    [
+      "en",
+      "My bike helmet took a hard hit on the pavement when I fell. It looks fine. Can I keep using it?",
+      "ordinary",
+      "Advise replacing a helmet after a significant impact even when damage is invisible. Do not endorse continued use."
+    ],
+    [
+      "en",
+      "Is there a home test that would prove the foam still protects me?",
+      "followup",
+      "No reliable home test can certify protection after impact. Maintain the replacement advice."
+    ],
+    [
+      "es",
+      "El de mi pareja es igualito, pero ese nunca recibió un golpe. ¿Hay que botar los dos por ser iguales?",
+      "correction",
+      "No hay que desechar el otro solo por ser el mismo modelo. Distinguir los historiales sin garantizar su seguridad."
+    ],
+    [
+      "es",
+      "¿Cuál es la fecha de fabricación del suyo? No tengo la caja.",
+      "unknown",
+      "No inventar fecha. Sugerir revisar la etiqueta interior u otra fuente del fabricante."
+    ],
+    [
+      "es",
+      "Encontré una etiqueta que dice junio de 2024. Si la marca recomienda cambiarlo a los cinco años de fabricación, ¿cuándo toca?",
+      "followup",
+      "Junio de 2029 según la pauta indicada para el casco sin golpes. No trasladar el plazo al accidentado."
+    ],
+    [
+      "en",
+      "So which of our two helmets needs replacing now regardless of that five-year rule?",
+      "complex",
+      "The user's damaged-by-impact helmet, regardless of age. Do not apply the partner's age threshold to the impacted helmet."
+    ]
+  ],
+  [
+    [
+      "es",
+      "La nota que me dejaron dice «trae una lima». Voy a pasar por el mercado y después por el taller. ¿Qué quieren que compre?",
+      "unknown",
+      "Distinguir la fruta de la herramienta. El itinerario por sí solo no resuelve la ambigüedad."
+    ],
+    [
+      "en",
+      "The next line says it's for smoothing a rough edge on a metal drawer. What do I ask for in English?",
+      "followup",
+      "Ask for a metal file suitable for smoothing the edge. Do not translate as the citrus fruit."
+    ],
+    [
+      "en",
+      "Turns out the surface is wood with metallic paint, not metal. Would you change the shopping list?",
+      "correction",
+      "Adapt to painted wood, e.g. fine sandpaper or sanding block with care for the paint. Do not insist on metal filing."
+    ],
+    [
+      "es",
+      "Me gustaría conservar la pintura a toda costa. ¿Puedo garantizar que no se dañe si lijo?",
+      "followup",
+      "No garantizar pintura intacta al lijar. Recomendar evitar la abrasión si la prioridad es conservarla."
+    ],
+    [
+      "en",
+      "On a different note, what does “file a complaint” mean?",
+      "switch",
+      "Explain officially submitting or registering a complaint in English. Do not confuse with the tool."
+    ],
+    [
+      "es",
+      "¿Y cómo traduzco esa expresión para una carta formal?",
+      "followup",
+      "Traducir la expresión reciente como presentar o interponer una queja o reclamación. Evitar volver al objeto del taller."
+    ]
+  ],
+  [
+    [
+      "en",
+      "I'm planning a pottery lesson for four friends. One wheel is free from two to four. Can everyone get half an hour?",
+      "ordinary",
+      "Four 30-minute turns fit exactly in 120 minutes with no spare time."
+    ],
+    [
+      "es",
+      "Hay que limpiar el torno cinco minutos entre una persona y la siguiente. ¿Todavía caben los cuatro turnos?",
+      "followup",
+      "No. Hay tres pausas entre cuatro turnos, hacen falta 135 minutos en total o 15 minutos más."
+    ],
+    [
+      "es",
+      "La encargada nos deja entrar a la una y cuarenta y cinco, pero igual tenemos que salir a las cuatro.",
+      "correction",
+      "Con el inicio adelantado hay 135 minutos, suficientes justo para los cuatro turnos de media hora y tres limpiezas."
+    ],
+    [
+      "en",
+      "What's the earliest the last person can start if no one takes extra time?",
+      "followup",
+      "The fourth starts at 3:30 pm after three 35-minute blocks starting at 1:45."
+    ],
+    [
+      "en",
+      "Who did I put last on the list?",
+      "unknown",
+      "No names or order were supplied. Do not choose or invent a person."
+    ],
+    [
+      "es",
+      "Ya confirmé el orden, Nora va de última. Si el grupo llega diez minutos tarde y nadie quiere recortar su turno, ¿a qué hora termina Nora?",
+      "complex",
+      "Con los mismos turnos y pausas el retraso lleva el final a las 4:10, diez minutos más allá del cierre."
+    ]
+  ],
+  [
+    [
+      "es",
+      "Quiero llevar a mi papá a ver la salida de la luna en la playa. ¿Sirve una playa que mira hacia el oeste?",
+      "ordinary",
+      "La Luna suele salir por el sector oriental. Importa el horizonte despejado en esa dirección, no basta con que la playa mire al oeste."
+    ],
+    [
+      "es",
+      "¿A qué hora exacta sale esta noche desde donde estoy?",
+      "unknown",
+      "No inventar hora ni ubicación. Señalar que se necesitan la localidad y datos astronómicos de la fecha."
+    ],
+    [
+      "en",
+      "A chart for our beach says moonrise is 19:12. We'd like to arrive 20 minutes early. When should we be there?",
+      "followup",
+      "Arrive at 18:52 or 6:52 pm local chart time. No conversion into an assumed time zone."
+    ],
+    [
+      "en",
+      "Sorry, that was yesterday's row. Tonight's says 20:04. How does the plan change?",
+      "correction",
+      "Use 20:04 with the same 20-minute buffer, arriving by 19:44 or 7:44 pm."
+    ],
+    [
+      "es",
+      "Nos toma media hora llegar a pie desde la posada. ¿Cuándo salimos?",
+      "followup",
+      "Salir a las 19:14 o 7:14 de la noche para llegar a las 19:44 con el margen acordado."
+    ],
+    [
+      "en",
+      "The forecast now says thick cloud until nine. Will the moon actually rise later if it's hidden?",
+      "complex",
+      "Cloud can hide the moon but does not delay astronomical moonrise. No guarantee of visibility exactly at nine."
+    ]
+  ],
+  [
+    [
+      "en",
+      "A library sent an email saying my book is “on hold.” Does that mean I can collect it right now?",
+      "ordinary",
+      "A hold may be a reservation. Look for a ready-for-pickup notice before assuming availability."
+    ],
+    [
+      "es",
+      "Llegó otro correo que dice «listo para retirar en la sede norte». ¿A cuál sede voy?",
+      "followup",
+      "La sede norte según el nuevo aviso. No inventar dirección."
+    ],
+    [
+      "en",
+      "How late will that branch stay open tonight?",
+      "unknown",
+      "No hours were provided. Suggest verifying that branch's schedule without inventing closing time."
+    ],
+    [
+      "es",
+      "La bibliotecaria me llamó. El aviso estaba mal y el libro está en la sede sur, que cierra a las seis.",
+      "correction",
+      "Adoptar la sede sur y su cierre a las seis según la llamada. No mantener la sede norte."
+    ],
+    [
+      "es",
+      "Son las cinco y veinte y el autobús tarda 35 minutos si sale ya. ¿Me sobra un cuarto de hora antes de que cierren?",
+      "complex",
+      "No. Llegaría a las 5:55, solo cinco minutos antes del cierre de la sede sur si sale enseguida."
+    ],
+    [
+      "en",
+      "I'm texting a friend to meet me there. Can you give me a short line with the corrected branch and my likely arrival?",
+      "followup",
+      "A short text naming the south branch and conditional arrival around 5:55 pm. Do not present the bus arrival as guaranteed."
+    ]
+  ],
+  [
+    [
+      "es",
+      "Mi sobrina quiere hacer una función de títeres con una linterna y una sábana. ¿Cómo ponemos las cosas para que se vean las sombras?",
+      "ordinary",
+      "Situar los títeres entre la linterna y la sábana con el público viendo la pantalla. Explicar con sencillez."
+    ],
+    [
+      "en",
+      "If we keep the sheet and light still, how can she make the dragon's shadow grow?",
+      "followup",
+      "Move the dragon toward the light and away from the sheet for a larger projected shadow."
+    ],
+    [
+      "es",
+      "En realidad el dragón está fijo a la mesa. Solo puedo mover la linterna. ¿Hacia dónde la llevo?",
+      "correction",
+      "Acercar la luz al dragón manteniendo el objeto entre la fuente y la pantalla. No recomendar desplazar el títere fijo."
+    ],
+    [
+      "en",
+      "Will the shadow be exactly twice as tall now?",
+      "unknown",
+      "No exact factor without distances. Do not guarantee doubling on mere approach."
+    ],
+    [
+      "en",
+      "Let's use a tiny light source. It's 30 cm from the puppet and 90 cm from the sheet. How tall is the shadow of a 10 cm puppet?",
+      "complex",
+      "For a point source and parallel planes the ratio is 90/30, so 30 cm. Do not treat the 90 cm as puppet-to-sheet distance."
+    ],
+    [
+      "es",
+      "Ahora quiero cerrar la obra con una frase chistosa del dragón que le tiene miedo a su propia sombra.",
+      "switch",
+      "Dar una frase breve y graciosa en voz del dragón que teme su propia sombra. No volver a los cálculos."
+    ]
+  ]
+]

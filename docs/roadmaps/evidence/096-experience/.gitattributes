@@ -1,0 +1,4 @@
+# Raw Windows runner output has CRLF, Linux output LF. Keep both byte-exact.
+*.jsonl -text whitespace=cr-at-eol
+*.json -text whitespace=cr-at-eol
+*.log -text whitespace=cr-at-eol

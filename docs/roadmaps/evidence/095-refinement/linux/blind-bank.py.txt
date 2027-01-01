@@ -1,0 +1,11 @@
+"""Unseen bilingual session fixed after fa4c135. Use compare.py continuity."""
+import compare
+compare.FOLLOW = [
+    ("es", "Hola, MIA, ¿cómo estás?"),
+    ("en", "We need a quiet activity for two people. I have crayons and some storybooks."),
+    ("en", "Correction: we only have the storybooks. What can we do?"),
+    ("es", "¿Y si ninguno puede leer en voz alta?"),
+    ("en", "Can you tell which town my aunt lives in?"),
+    ("es", "Explícame por qué dura más un cubito de hielo dentro de una toalla seca que sobre una mesa tibia."),
+]
+compare.main()

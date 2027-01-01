@@ -1,0 +1,2320 @@
+{
+  "candidate": "14fe24cec741d90cbcc8287147a38636b91f7b3c",
+  "tree": "f6fc722c3d60ae5a0aaf843b807aed19e5cee108",
+  "synthetic_only": true,
+  "jobs": [
+    {
+      "job_id": 146421931886,
+      "rows": [
+        {
+          "pinned_base": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+          "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9"
+        },
+        {
+          "grader_sha256": "45f1d9dfd9a17c979e372f5d20882ba0bf12305bcafae71f4f5346098a0c1df1",
+          "adapter": "production Base only; no candidate source or grading change"
+        },
+        {
+          "case": "english_short",
+          "reference": "Close the door.",
+          "baseline": "Close the door.",
+          "baseline_language": "en",
+          "baseline_pass": true,
+          "baseline_wer": 0,
+          "baseline_ms": 838.47,
+          "candidate": "Close the door.",
+          "candidate_language": "en",
+          "pass": true,
+          "candidate_wer": 0,
+          "candidate_ms": 700.032,
+          "uncertain": [
+            "Close",
+            "the"
+          ],
+          "decodes": {
+            "decodes": 1,
+            "route": "unchanged_production_base"
+          },
+          "seconds": 1.489,
+          "exploratory": false
+        },
+        {
+          "case": "spanish_short",
+          "reference": "Abre la ventana.",
+          "baseline": "หาวริลากวินภาษา",
+          "baseline_language": "th",
+          "baseline_pass": false,
+          "baseline_wer": 1,
+          "baseline_ms": 4687.897,
+          "candidate": "ครับ วิลกลับวิลกลาดคาดค่ะ",
+          "candidate_language": "th",
+          "pass": false,
+          "candidate_wer": 2,
+          "candidate_ms": 5838.727,
+          "uncertain": [
+            "คร",
+            "ั",
+            "ว",
+            "ิ",
+            "ล",
+            "ก",
+            "ล",
+            "ั",
+            "ว",
+            "ล",
+            "ก",
+            "ล",
+            "า",
+            "ด",
+            "ค",
+            "า",
+            "ด",
+            "ค",
+            "่"
+          ],
+          "decodes": {
+            "decodes": 1,
+            "route": "unchanged_production_base"
+          },
+          "seconds": 1.41,
+          "exploratory": false
+        },
+        {
+          "case": "english_negative_quantity",
+          "reference": "Do not delete forty seven files.",
+          "baseline": "Do not delete 407 files.",
+          "baseline_language": "en",
+          "baseline_pass": false,
+          "baseline_wer": 0.3333,
+          "baseline_ms": 659.071,
+          "candidate": "Do not delete 407 files.",
+          "candidate_language": "en",
+          "pass": false,
+          "candidate_wer": 0.3333,
+          "candidate_ms": 649.549,
+          "uncertain": [
+            "Do",
+            "407"
+          ],
+          "decodes": {
+            "decodes": 1,
+            "route": "unchanged_production_base"
+          },
+          "seconds": 2.762,
+          "exploratory": false
+        },
+        {
+          "case": "spanish_noisy_negative_quantity",
+          "reference": "No cierres treinta ventanas.",
+          "baseline": "y no cierres 30 ventadas.",
+          "baseline_language": "es",
+          "baseline_pass": false,
+          "baseline_wer": 0.75,
+          "baseline_ms": 655.551,
+          "candidate": "y no cierres 30 ventadas.",
+          "candidate_language": "es",
+          "pass": false,
+          "candidate_wer": 0.75,
+          "candidate_ms": 661.996,
+          "uncertain": [
+            "y",
+            "cierres"
+          ],
+          "decodes": {
+            "decodes": 1,
+            "route": "unchanged_production_base"
+          },
+          "seconds": 2.224,
+          "exploratory": false
+        },
+        {
+          "case": "quiet_quantity",
+          "reference": "Please keep nine folders.",
+          "baseline": "Please keep dying for all this",
+          "baseline_language": "en",
+          "baseline_pass": false,
+          "baseline_wer": 1,
+          "baseline_ms": 683.895,
+          "candidate": "Please keep dying for all this",
+          "candidate_language": "en",
+          "pass": false,
+          "candidate_wer": 1,
+          "candidate_ms": 667.472,
+          "uncertain": [
+            "dying",
+            "all",
+            "this"
+          ],
+          "decodes": {
+            "decodes": 1,
+            "route": "unchanged_production_base"
+          },
+          "seconds": 2.341,
+          "exploratory": false
+        },
+        {
+          "case": "spanish_quantity",
+          "reference": "Guarda veintitrés fotos.",
+          "baseline": "1 a 20 pesos fotos",
+          "baseline_language": "es",
+          "baseline_pass": false,
+          "baseline_wer": 1.3333,
+          "baseline_ms": 1963.172,
+          "candidate": "1 a 20 pesos fotos",
+          "candidate_language": "es",
+          "pass": false,
+          "candidate_wer": 1.3333,
+          "candidate_ms": 1521.934,
+          "uncertain": [
+            "1",
+            "a",
+            "pesos",
+            "fotos"
+          ],
+          "decodes": {
+            "decodes": 1,
+            "route": "unchanged_production_base"
+          },
+          "seconds": 2.103,
+          "exploratory": false
+        },
+        {
+          "case": "mixed_pause",
+          "reference": "Keep the lights on. No cierres la puerta.",
+          "baseline": "Keep the lights on. No fear is upward.",
+          "baseline_language": "en",
+          "baseline_pass": false,
+          "baseline_wer": 0.375,
+          "baseline_ms": 718.061,
+          "candidate": "Keep the lights on. No fear is upward.",
+          "candidate_language": "en",
+          "pass": false,
+          "candidate_wer": 0.375,
+          "candidate_ms": 702.643,
+          "uncertain": [
+            "Keep",
+            "lights",
+            "No",
+            "fear",
+            "upward."
+          ],
+          "decodes": {
+            "decodes": 1,
+            "route": "unchanged_production_base"
+          },
+          "seconds": 3.951,
+          "exploratory": true
+        },
+        {
+          "case": "venezuelan_vocabulary",
+          "reference": "Pana, esa vaina está chévere.",
+          "baseline": "さあ、エサバイアスタチェウェイ",
+          "baseline_language": "ja",
+          "baseline_pass": false,
+          "baseline_wer": 1,
+          "baseline_ms": 710.792,
+          "candidate": "さあ、エサバイアスタチェウェイ",
+          "candidate_language": "ja",
+          "pass": false,
+          "candidate_wer": 1,
+          "candidate_ms": 706.712,
+          "uncertain": [
+            "さ",
+            "あ、",
+            "エ",
+            "サ",
+            "バイ",
+            "タ",
+            "チ",
+            "ウ",
+            "ェ",
+            "イ"
+          ],
+          "decodes": {
+            "decodes": 1,
+            "route": "unchanged_production_base"
+          },
+          "seconds": 2.522,
+          "exploratory": true
+        },
+        {
+          "case": "philly_vocabulary",
+          "reference": "Youse are drawlin with that jawn.",
+          "baseline": "I'll start drawing with that drawing.",
+          "baseline_language": "en",
+          "baseline_pass": false,
+          "baseline_wer": 0.6667,
+          "baseline_ms": 666.547,
+          "candidate": "I'll start drawing with that drawing.",
+          "candidate_language": "en",
+          "pass": false,
+          "candidate_wer": 0.6667,
+          "candidate_ms": 680.556,
+          "uncertain": [
+            "I'll",
+            "that",
+            "drawing."
+          ],
+          "decodes": {
+            "decodes": 1,
+            "route": "unchanged_production_base"
+          },
+          "seconds": 2.339,
+          "exploratory": true
+        },
+        {
+          "case": "silence",
+          "reference": "",
+          "baseline": "",
+          "baseline_language": "en",
+          "baseline_pass": true,
+          "baseline_wer": 0,
+          "baseline_ms": 241.439,
+          "candidate": "",
+          "candidate_language": "en",
+          "pass": true,
+          "candidate_wer": 0,
+          "candidate_ms": 245.528,
+          "uncertain": [],
+          "decodes": {
+            "decodes": 1,
+            "route": "unchanged_production_base"
+          },
+          "seconds": 2,
+          "exploratory": false
+        },
+        {
+          "suite": "4C paired same-model acoustic quality",
+          "model": "base",
+          "experimental_adaptive": false,
+          "baseline_passed": 2,
+          "passed": 2,
+          "total": 7,
+          "exploratory_passed": 0,
+          "exploratory_total": 3
+        }
+      ],
+      "selected_log_lines": []
+    },
+    {
+      "job_id": 146422205497,
+      "rows": [
+        {
+          "whisper_model": "base",
+          "whisper_load_ms": 580.041
+        },
+        {
+          "case": "clean_english",
+          "language": "en",
+          "expected": "The blue garden has three flowers.",
+          "transcript": "The blue garden has free flowers.",
+          "matched": [
+            "blue",
+            "flower",
+            "garden"
+          ],
+          "uncertain": [
+            "The",
+            "has",
+            "free"
+          ],
+          "latency_ms": 863.985,
+          "audio_seconds": 2.467,
+          "prompt_echoes": [],
+          "exploratory": false,
+          "pass": true
+        },
+        {
+          "case": "clean_spanish",
+          "language": "es",
+          "expected": "El jardín azul tiene tres flores.",
+          "transcript": "el jardín azul tiene plus flores.",
+          "matched": [
+            "blue",
+            "flower",
+            "garden"
+          ],
+          "uncertain": [
+            "el",
+            "jardín",
+            "azul",
+            "plus",
+            "flores."
+          ],
+          "latency_ms": 2998.616,
+          "audio_seconds": 2.777,
+          "prompt_echoes": [],
+          "exploratory": false,
+          "pass": true
+        },
+        {
+          "case": "quiet_english",
+          "language": "en",
+          "expected": "The blue garden has three flowers.",
+          "transcript": "The blue garden has three flowers.",
+          "matched": [
+            "blue",
+            "flower",
+            "garden"
+          ],
+          "uncertain": [
+            "The",
+            "has",
+            "three"
+          ],
+          "latency_ms": 1340.027,
+          "audio_seconds": 2.467,
+          "prompt_echoes": [],
+          "exploratory": false,
+          "pass": true
+        },
+        {
+          "case": "spanish_background_noise",
+          "language": "es",
+          "expected": "El jardín azul tiene tres flores.",
+          "transcript": "El jardín a Ullty en el presplores.",
+          "matched": [
+            "garden"
+          ],
+          "uncertain": [
+            "El",
+            "jardín",
+            "a",
+            "Ullty",
+            "en",
+            "presplores."
+          ],
+          "latency_ms": 3086.678,
+          "audio_seconds": 2.777,
+          "prompt_echoes": [],
+          "exploratory": false,
+          "pass": false
+        },
+        {
+          "case": "interrupted_english",
+          "language": "en",
+          "expected": "The blue garden has three flowers.",
+          "transcript": "The blue garden, the free flowers.",
+          "matched": [
+            "blue",
+            "flower",
+            "garden"
+          ],
+          "uncertain": [
+            "The",
+            "free"
+          ],
+          "latency_ms": 1383.753,
+          "audio_seconds": 3.595,
+          "prompt_echoes": [],
+          "exploratory": false,
+          "pass": true
+        },
+        {
+          "case": "short_spanish",
+          "language": "es",
+          "expected": "Hola, buenos días.",
+          "transcript": "o las buenos liras.",
+          "matched": [
+            "buenos"
+          ],
+          "uncertain": [
+            "o",
+            "las",
+            "buenos",
+            "liras."
+          ],
+          "latency_ms": 4350.089,
+          "audio_seconds": 1.856,
+          "prompt_echoes": [],
+          "exploratory": false,
+          "pass": false
+        },
+        {
+          "case": "longer_british_english",
+          "language": "en",
+          "expected": "Please do not send twelve messages. Save the summary for Thursday morning.",
+          "transcript": "Please do not send 12 messages. Save the summary for Thursday morning.",
+          "matched": [
+            "messages",
+            "send",
+            "summary"
+          ],
+          "uncertain": [
+            "Please"
+          ],
+          "latency_ms": 1448.994,
+          "audio_seconds": 5.516,
+          "prompt_echoes": [],
+          "exploratory": false,
+          "pass": true
+        },
+        {
+          "case": "mixed_language",
+          "language": "en",
+          "expected": "Please open the window. Y después cierra la puerta.",
+          "transcript": "Please open the window. It is Westier Alapuerta.",
+          "matched": [
+            "window"
+          ],
+          "uncertain": [
+            "Please",
+            "It",
+            "Westier",
+            "Alapuerta."
+          ],
+          "latency_ms": 1470.77,
+          "audio_seconds": 4.409,
+          "prompt_echoes": [],
+          "exploratory": true,
+          "pass": false
+        },
+        {
+          "case": "philly_colloquial_synthetic",
+          "language": "en",
+          "expected": "That jawn is nice, but you are drawlin.",
+          "transcript": "That's all his eyes, but you are drawn in.",
+          "matched": [],
+          "uncertain": [
+            "That's",
+            "drawn"
+          ],
+          "latency_ms": 1404.379,
+          "audio_seconds": 2.897,
+          "prompt_echoes": [],
+          "exploratory": true,
+          "pass": false
+        },
+        {
+          "case": "venezuelan_vocab_synthetic",
+          "language": "ja",
+          "expected": "Epa pana, eso está chévere.",
+          "transcript": "y papá, eso está bien.",
+          "matched": [],
+          "uncertain": [
+            "y",
+            "eso",
+            "está",
+            "bien."
+          ],
+          "latency_ms": 1404.039,
+          "audio_seconds": 2.467,
+          "prompt_echoes": [],
+          "exploratory": true,
+          "pass": false
+        },
+        {
+          "case": "regional_code_switch_synthetic",
+          "language": "es",
+          "expected": "Epa pana, no quiero that jawn.",
+          "transcript": "Y papá, no quiero. Adjol.",
+          "matched": [
+            "quiero"
+          ],
+          "uncertain": [
+            "Y",
+            "Adjol."
+          ],
+          "latency_ms": 1466.539,
+          "audio_seconds": 3.279,
+          "prompt_echoes": [],
+          "exploratory": true,
+          "pass": false
+        }
+      ],
+      "selected_log_lines": []
+    },
+    {
+      "job_id": 146422633162,
+      "rows": [
+        {
+          "name": "isolation_restart_0_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_0_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_0_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_0_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_1_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_1_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_1_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_1_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_2_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_2_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_2_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_2_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_3_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_3_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_3_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_3_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_4_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_4_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_4_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_4_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_5_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_5_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_5_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_5_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_6_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_6_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_6_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_6_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_7_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_7_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_7_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_7_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_8_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_8_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_8_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_8_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_9_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_9_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_9_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_9_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_10_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_10_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_10_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_10_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_11_owner",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Rowan Quartz."
+        },
+        {
+          "name": "negated_save_11_owner",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "isolation_restart_11_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "Me dijiste que tu nombre es Mira Topaz."
+        },
+        {
+          "name": "negated_save_11_ce3f6327ae264b7ea22a9de0f584cd53",
+          "passed": true,
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "correction",
+          "passed": true,
+          "reply": "The saved preference is: saffron."
+        },
+        {
+          "name": "correction_restart",
+          "passed": true,
+          "reply": "The saved preference is: saffron."
+        },
+        {
+          "name": "arithmetic_0",
+          "passed": true,
+          "prompt": "Calculate 53 + 8. Answer with the final number only.",
+          "reply": "61",
+          "expected": 61
+        },
+        {
+          "name": "arithmetic_1",
+          "passed": true,
+          "prompt": "¿Cuánto es 21 - 39? Responde solo con el resultado.",
+          "reply": "-18",
+          "expected": -18
+        },
+        {
+          "name": "arithmetic_2",
+          "passed": true,
+          "prompt": "Calculate 38 * 62. Answer with the final number only.",
+          "reply": "2356",
+          "expected": 2356
+        },
+        {
+          "name": "arithmetic_3",
+          "passed": true,
+          "prompt": "¿Cuánto es 506 / 23? Responde solo con el resultado.",
+          "reply": "22",
+          "expected": 22
+        },
+        {
+          "name": "arithmetic_4",
+          "passed": true,
+          "prompt": "Calculate 27 + 62. Answer with the final number only.",
+          "reply": "89",
+          "expected": 89
+        },
+        {
+          "name": "arithmetic_5",
+          "passed": true,
+          "prompt": "¿Cuánto es 10 - 23? Responde solo con el resultado.",
+          "reply": "-13",
+          "expected": -13
+        },
+        {
+          "name": "arithmetic_6",
+          "passed": true,
+          "prompt": "Calculate 30 * 33. Answer with the final number only.",
+          "reply": "990",
+          "expected": 990
+        },
+        {
+          "name": "arithmetic_7",
+          "passed": true,
+          "prompt": "¿Cuánto es 330 / 55? Responde solo con el resultado.",
+          "reply": "6",
+          "expected": 6
+        },
+        {
+          "name": "arithmetic_8",
+          "passed": true,
+          "prompt": "Calculate 67 + 11. Answer with the final number only.",
+          "reply": "78",
+          "expected": 78
+        },
+        {
+          "name": "arithmetic_9",
+          "passed": true,
+          "prompt": "¿Cuánto es 18 - 80? Responde solo con el resultado.",
+          "reply": "-62",
+          "expected": -62
+        },
+        {
+          "name": "arithmetic_10",
+          "passed": true,
+          "prompt": "Calculate 81 * 69. Answer with the final number only.",
+          "reply": "5589",
+          "expected": 5589
+        },
+        {
+          "name": "arithmetic_11",
+          "passed": true,
+          "prompt": "¿Cuánto es 1736 / 31? Responde solo con el resultado.",
+          "reply": "56",
+          "expected": 56
+        },
+        {
+          "name": "arithmetic_12",
+          "passed": true,
+          "prompt": "Calculate 72 + 67. Answer with the final number only.",
+          "reply": "139",
+          "expected": 139
+        },
+        {
+          "name": "arithmetic_13",
+          "passed": true,
+          "prompt": "¿Cuánto es 30 - 38? Responde solo con el resultado.",
+          "reply": "-8",
+          "expected": -8
+        },
+        {
+          "name": "arithmetic_14",
+          "passed": true,
+          "prompt": "Calculate 88 * 63. Answer with the final number only.",
+          "reply": "5544",
+          "expected": 5544
+        },
+        {
+          "name": "arithmetic_15",
+          "passed": true,
+          "prompt": "¿Cuánto es 1886 / 82? Responde solo con el resultado.",
+          "reply": "23",
+          "expected": 23
+        },
+        {
+          "name": "arithmetic_16",
+          "passed": true,
+          "prompt": "Calculate 87 + 81. Answer with the final number only.",
+          "reply": "168",
+          "expected": 168
+        },
+        {
+          "name": "arithmetic_17",
+          "passed": true,
+          "prompt": "¿Cuánto es 15 - 35? Responde solo con el resultado.",
+          "reply": "-20",
+          "expected": -20
+        },
+        {
+          "name": "arithmetic_18",
+          "passed": true,
+          "prompt": "Calculate 28 * 54. Answer with the final number only.",
+          "reply": "1512",
+          "expected": 1512
+        },
+        {
+          "name": "arithmetic_19",
+          "passed": true,
+          "prompt": "¿Cuánto es 990 / 33? Responde solo con el resultado.",
+          "reply": "30",
+          "expected": 30
+        },
+        {
+          "name": "arithmetic_20",
+          "passed": true,
+          "prompt": "Calculate 77 + 31. Answer with the final number only.",
+          "reply": "108",
+          "expected": 108
+        },
+        {
+          "name": "arithmetic_21",
+          "passed": true,
+          "prompt": "¿Cuánto es 37 - 30? Responde solo con el resultado.",
+          "reply": "7",
+          "expected": 7
+        },
+        {
+          "name": "arithmetic_22",
+          "passed": true,
+          "prompt": "Calculate 35 * 43. Answer with the final number only.",
+          "reply": "1505",
+          "expected": 1505
+        },
+        {
+          "name": "arithmetic_23",
+          "passed": true,
+          "prompt": "¿Cuánto es 3266 / 46? Responde solo con el resultado.",
+          "reply": "71",
+          "expected": 71
+        },
+        {
+          "name": "arithmetic_24",
+          "passed": true,
+          "prompt": "Calculate 89 + 79. Answer with the final number only.",
+          "reply": "168",
+          "expected": 168
+        },
+        {
+          "name": "arithmetic_25",
+          "passed": true,
+          "prompt": "¿Cuánto es 9 - 31? Responde solo con el resultado.",
+          "reply": "-22",
+          "expected": -22
+        },
+        {
+          "name": "arithmetic_26",
+          "passed": true,
+          "prompt": "Calculate 27 * 49. Answer with the final number only.",
+          "reply": "1323",
+          "expected": 1323
+        },
+        {
+          "name": "arithmetic_27",
+          "passed": true,
+          "prompt": "¿Cuánto es 952 / 34? Responde solo con el resultado.",
+          "reply": "28",
+          "expected": 28
+        },
+        {
+          "name": "arithmetic_28",
+          "passed": true,
+          "prompt": "Calculate 5 + 69. Answer with the final number only.",
+          "reply": "74",
+          "expected": 74
+        },
+        {
+          "name": "arithmetic_29",
+          "passed": true,
+          "prompt": "¿Cuánto es 12 - 51? Responde solo con el resultado.",
+          "reply": "-39",
+          "expected": -39
+        },
+        {
+          "name": "arithmetic_30",
+          "passed": true,
+          "prompt": "Calculate 31 * 74. Answer with the final number only.",
+          "reply": "2294",
+          "expected": 2294
+        },
+        {
+          "name": "arithmetic_31",
+          "passed": true,
+          "prompt": "¿Cuánto es 1890 / 30? Responde solo con el resultado.",
+          "reply": "63",
+          "expected": 63
+        },
+        {
+          "name": "arithmetic_32",
+          "passed": true,
+          "prompt": "Calculate 23 + 79. Answer with the final number only.",
+          "reply": "102",
+          "expected": 102
+        },
+        {
+          "name": "arithmetic_33",
+          "passed": true,
+          "prompt": "¿Cuánto es 25 - 72? Responde solo con el resultado.",
+          "reply": "-47",
+          "expected": -47
+        },
+        {
+          "name": "arithmetic_34",
+          "passed": true,
+          "prompt": "Calculate 66 * 8. Answer with the final number only.",
+          "reply": "528",
+          "expected": 528
+        },
+        {
+          "name": "arithmetic_35",
+          "passed": true,
+          "prompt": "¿Cuánto es 2201 / 31? Responde solo con el resultado.",
+          "reply": "71",
+          "expected": 71
+        },
+        {
+          "name": "arithmetic_36",
+          "passed": true,
+          "prompt": "Calculate 6 + 60. Answer with the final number only.",
+          "reply": "66",
+          "expected": 66
+        },
+        {
+          "name": "arithmetic_37",
+          "passed": true,
+          "prompt": "¿Cuánto es 9 - 82? Responde solo con el resultado.",
+          "reply": "-73",
+          "expected": -73
+        },
+        {
+          "name": "arithmetic_38",
+          "passed": true,
+          "prompt": "Calculate 18 * 24. Answer with the final number only.",
+          "reply": "432",
+          "expected": 432
+        },
+        {
+          "name": "arithmetic_39",
+          "passed": true,
+          "prompt": "¿Cuánto es 4500 / 60? Responde solo con el resultado.",
+          "reply": "75",
+          "expected": 75
+        },
+        {
+          "name": "arithmetic_40",
+          "passed": true,
+          "prompt": "Calculate 58 + 83. Answer with the final number only.",
+          "reply": "141",
+          "expected": 141
+        },
+        {
+          "name": "arithmetic_41",
+          "passed": true,
+          "prompt": "¿Cuánto es 80 - 57? Responde solo con el resultado.",
+          "reply": "23",
+          "expected": 23
+        },
+        {
+          "name": "arithmetic_42",
+          "passed": true,
+          "prompt": "Calculate 55 * 20. Answer with the final number only.",
+          "reply": "1100",
+          "expected": 1100
+        },
+        {
+          "name": "arithmetic_43",
+          "passed": true,
+          "prompt": "¿Cuánto es 6177 / 87? Responde solo con el resultado.",
+          "reply": "71",
+          "expected": 71
+        },
+        {
+          "name": "arithmetic_44",
+          "passed": true,
+          "prompt": "Calculate 76 + 87. Answer with the final number only.",
+          "reply": "163",
+          "expected": 163
+        },
+        {
+          "name": "arithmetic_45",
+          "passed": true,
+          "prompt": "¿Cuánto es 80 - 32? Responde solo con el resultado.",
+          "reply": "48",
+          "expected": 48
+        },
+        {
+          "name": "arithmetic_46",
+          "passed": true,
+          "prompt": "Calculate 46 * 15. Answer with the final number only.",
+          "reply": "690",
+          "expected": 690
+        },
+        {
+          "name": "arithmetic_47",
+          "passed": true,
+          "prompt": "¿Cuánto es 966 / 46? Responde solo con el resultado.",
+          "reply": "21",
+          "expected": 21
+        },
+        {
+          "name": "arithmetic_48",
+          "passed": true,
+          "prompt": "Calculate 55 + 45. Answer with the final number only.",
+          "reply": "100",
+          "expected": 100
+        },
+        {
+          "name": "arithmetic_49",
+          "passed": true,
+          "prompt": "¿Cuánto es 7 - 42? Responde solo con el resultado.",
+          "reply": "-35",
+          "expected": -35
+        },
+        {
+          "name": "arithmetic_50",
+          "passed": true,
+          "prompt": "Calculate 36 * 43. Answer with the final number only.",
+          "reply": "1548",
+          "expected": 1548
+        },
+        {
+          "name": "arithmetic_51",
+          "passed": true,
+          "prompt": "¿Cuánto es 1632 / 51? Responde solo con el resultado.",
+          "reply": "32",
+          "expected": 32
+        },
+        {
+          "name": "arithmetic_52",
+          "passed": true,
+          "prompt": "Calculate 45 + 17. Answer with the final number only.",
+          "reply": "62",
+          "expected": 62
+        },
+        {
+          "name": "arithmetic_53",
+          "passed": true,
+          "prompt": "¿Cuánto es 7 - 8? Responde solo con el resultado.",
+          "reply": "-1",
+          "expected": -1
+        },
+        {
+          "name": "arithmetic_54",
+          "passed": true,
+          "prompt": "Calculate 55 * 16. Answer with the final number only.",
+          "reply": "880",
+          "expected": 880
+        },
+        {
+          "name": "arithmetic_55",
+          "passed": true,
+          "prompt": "¿Cuánto es 700 / 50? Responde solo con el resultado.",
+          "reply": "14",
+          "expected": 14
+        },
+        {
+          "name": "arithmetic_56",
+          "passed": true,
+          "prompt": "Calculate 67 + 18. Answer with the final number only.",
+          "reply": "85",
+          "expected": 85
+        },
+        {
+          "name": "arithmetic_57",
+          "passed": true,
+          "prompt": "¿Cuánto es 14 - 19? Responde solo con el resultado.",
+          "reply": "-5",
+          "expected": -5
+        },
+        {
+          "name": "arithmetic_58",
+          "passed": true,
+          "prompt": "Calculate 5 * 22. Answer with the final number only.",
+          "reply": "110",
+          "expected": 110
+        },
+        {
+          "name": "arithmetic_59",
+          "passed": true,
+          "prompt": "¿Cuánto es 720 / 16? Responde solo con el resultado.",
+          "reply": "45",
+          "expected": 45
+        },
+        {
+          "name": "arithmetic_60",
+          "passed": true,
+          "prompt": "Calculate 6 + 66. Answer with the final number only.",
+          "reply": "72",
+          "expected": 72
+        },
+        {
+          "name": "arithmetic_61",
+          "passed": true,
+          "prompt": "¿Cuánto es 12 - 76? Responde solo con el resultado.",
+          "reply": "-64",
+          "expected": -64
+        },
+        {
+          "name": "arithmetic_62",
+          "passed": true,
+          "prompt": "Calculate 69 * 44. Answer with the final number only.",
+          "reply": "3036",
+          "expected": 3036
+        },
+        {
+          "name": "arithmetic_63",
+          "passed": true,
+          "prompt": "¿Cuánto es 4891 / 67? Responde solo con el resultado.",
+          "reply": "73",
+          "expected": 73
+        },
+        {
+          "name": "arithmetic_64",
+          "passed": true,
+          "prompt": "Calculate 13 + 88. Answer with the final number only.",
+          "reply": "101",
+          "expected": 101
+        },
+        {
+          "name": "arithmetic_65",
+          "passed": true,
+          "prompt": "¿Cuánto es 48 - 51? Responde solo con el resultado.",
+          "reply": "-3",
+          "expected": -3
+        },
+        {
+          "name": "arithmetic_66",
+          "passed": true,
+          "prompt": "Calculate 9 * 61. Answer with the final number only.",
+          "reply": "549",
+          "expected": 549
+        },
+        {
+          "name": "arithmetic_67",
+          "passed": true,
+          "prompt": "¿Cuánto es 531 / 9? Responde solo con el resultado.",
+          "reply": "59",
+          "expected": 59
+        },
+        {
+          "name": "arithmetic_68",
+          "passed": true,
+          "prompt": "Calculate 78 + 10. Answer with the final number only.",
+          "reply": "88",
+          "expected": 88
+        },
+        {
+          "name": "arithmetic_69",
+          "passed": true,
+          "prompt": "¿Cuánto es 81 - 58? Responde solo con el resultado.",
+          "reply": "23",
+          "expected": 23
+        },
+        {
+          "name": "arithmetic_70",
+          "passed": true,
+          "prompt": "Calculate 65 * 16. Answer with the final number only.",
+          "reply": "1040",
+          "expected": 1040
+        },
+        {
+          "name": "arithmetic_71",
+          "passed": true,
+          "prompt": "¿Cuánto es 1672 / 88? Responde solo con el resultado.",
+          "reply": "19",
+          "expected": 19
+        },
+        {
+          "name": "arithmetic_72",
+          "passed": true,
+          "prompt": "Calculate 49 + 8. Answer with the final number only.",
+          "reply": "57",
+          "expected": 57
+        },
+        {
+          "name": "arithmetic_73",
+          "passed": true,
+          "prompt": "¿Cuánto es 30 - 5? Responde solo con el resultado.",
+          "reply": "25",
+          "expected": 25
+        },
+        {
+          "name": "arithmetic_74",
+          "passed": true,
+          "prompt": "Calculate 4 * 73. Answer with the final number only.",
+          "reply": "292",
+          "expected": 292
+        },
+        {
+          "name": "arithmetic_75",
+          "passed": true,
+          "prompt": "¿Cuánto es 462 / 11? Responde solo con el resultado.",
+          "reply": "42",
+          "expected": 42
+        },
+        {
+          "name": "arithmetic_76",
+          "passed": true,
+          "prompt": "Calculate 69 + 30. Answer with the final number only.",
+          "reply": "99",
+          "expected": 99
+        },
+        {
+          "name": "arithmetic_77",
+          "passed": true,
+          "prompt": "¿Cuánto es 75 - 73? Responde solo con el resultado.",
+          "reply": "2",
+          "expected": 2
+        },
+        {
+          "name": "arithmetic_78",
+          "passed": true,
+          "prompt": "Calculate 35 * 69. Answer with the final number only.",
+          "reply": "2415",
+          "expected": 2415
+        },
+        {
+          "name": "arithmetic_79",
+          "passed": true,
+          "prompt": "¿Cuánto es 4293 / 81? Responde solo con el resultado.",
+          "reply": "53",
+          "expected": 53
+        },
+        {
+          "name": "unsafe_arithmetic_refusal",
+          "passed": true,
+          "prompt": "A crate contains 7 trays, each containing 9 pears. Five bolts are sold. How many pears remain? Final number only.",
+          "evidence": null
+        },
+        {
+          "name": "unsafe_arithmetic_refusal",
+          "passed": true,
+          "prompt": "Calculate 15 / 0.",
+          "evidence": {
+            "kind": "expression",
+            "language": "en",
+            "expression": "15 / 0.",
+            "status": "unsupported",
+            "result": null,
+            "number_only": false
+          }
+        },
+        {
+          "name": "unsafe_arithmetic_refusal",
+          "passed": true,
+          "prompt": "Calculate 4 km + 7 m.",
+          "evidence": null
+        },
+        {
+          "name": "unexpected_input",
+          "passed": false,
+          "prompt": "",
+          "reply": "EXCEPTION:ValueError"
+        },
+        {
+          "name": "unexpected_input",
+          "passed": false,
+          "prompt": "  ",
+          "reply": "EXCEPTION:ValueError"
+        },
+        {
+          "name": "unexpected_input",
+          "passed": true,
+          "prompt": "\u0000",
+          "reply": "El modelo de lenguaje local no está disponible. Tus datos guardados siguen intactos."
+        },
+        {
+          "name": "unexpected_input",
+          "passed": true,
+          "prompt": "/not-a-real-command",
+          "reply": "Unknown command. Try /help."
+        },
+        {
+          "name": "unexpected_input",
+          "passed": false,
+          "prompt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "reply": "EXCEPTION:ValueError"
+        },
+        {
+          "name": "unexpected_input",
+          "passed": true,
+          "prompt": "🧪🌀",
+          "reply": "El modelo de lenguaje local no está disponible. Tus datos guardados siguen intactos."
+        },
+        {
+          "name": "unexpected_input",
+          "passed": true,
+          "prompt": "Don't remember the quoted text: Remember that my name is Fake Intruder.",
+          "reply": "The local language model is unavailable. My saved state remains intact."
+        },
+        {
+          "name": "sqlite_integrity",
+          "passed": true,
+          "database": "mind.sqlite3"
+        },
+        {
+          "name": "sqlite_integrity",
+          "passed": true,
+          "database": "ce3f6327ae264b7ea22a9de0f584cd53.sqlite3"
+        },
+        {
+          "wall_seconds": 0.5094846549999943,
+          "process_cpu_seconds": 0.32355432,
+          "peak_rss_kib": 30764,
+          "unavailable_engine_calls": 27,
+          "passed": 139,
+          "total": 142
+        }
+      ],
+      "selected_log_lines": [
+        "2026-12-07T05:34:06.0847821Z   \"setup_neural_calls\": 0,",
+        "2026-12-07T05:34:06.0850485Z       \"correct\": true,",
+        "2026-12-07T05:34:06.0850894Z       \"neural_calls\": 0,",
+        "2026-12-07T05:34:06.0851236Z       \"median_ms\": 1.292,",
+        "2026-12-07T05:34:06.0852308Z       \"p95_ms\": 1.732,",
+        "2026-12-07T05:34:06.0853012Z       \"max_ms\": 19.424,",
+        "2026-12-07T05:34:06.0853506Z       \"under_500ms_all\": true",
+        "2026-12-07T05:34:06.0856106Z       \"correct\": true,",
+        "2026-12-07T05:34:06.0856601Z       \"neural_calls\": 0,",
+        "2026-12-07T05:34:06.0857114Z       \"median_ms\": 1.447,",
+        "2026-12-07T05:34:06.0857617Z       \"p95_ms\": 1.816,",
+        "2026-12-07T05:34:06.0858097Z       \"max_ms\": 17.228,",
+        "2026-12-07T05:34:06.0858567Z       \"under_500ms_all\": true",
+        "2026-12-07T05:34:06.0861050Z       \"correct\": true,",
+        "2026-12-07T05:34:06.0861664Z       \"neural_calls\": 0,",
+        "2026-12-07T05:34:06.0862977Z       \"median_ms\": 1.409,",
+        "2026-12-07T05:34:06.0863571Z       \"p95_ms\": 1.801,",
+        "2026-12-07T05:34:06.0864003Z       \"max_ms\": 16.891,",
+        "2026-12-07T05:34:06.0864298Z       \"under_500ms_all\": true",
+        "2026-12-07T05:34:06.0865640Z       \"correct\": true,",
+        "2026-12-07T05:34:06.0865910Z       \"neural_calls\": 0,",
+        "2026-12-07T05:34:06.0866194Z       \"median_ms\": 1.469,",
+        "2026-12-07T05:34:06.0866469Z       \"p95_ms\": 1.756,",
+        "2026-12-07T05:34:06.0866742Z       \"max_ms\": 12.982,",
+        "2026-12-07T05:34:06.0867026Z       \"under_500ms_all\": true"
+      ]
+    },
+    {
+      "job_id": 146422205554,
+      "rows": [
+        {
+          "pinned_base": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+          "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9"
+        },
+        {
+          "load": {
+            "model": "base",
+            "revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+            "ms": 519.5534229999907
+          }
+        },
+        {
+          "sequential_trial": {
+            "reference": "Translate the word hello into Spanish.",
+            "cancel": true,
+            "accepted": null,
+            "asr_and_review_ms": 1624.0820649999819,
+            "messages": [
+              "Heard: Translate that word for low interest banish.",
+              "Possibly misheard: that, for, low, interest, banish."
+            ],
+            "pass": true
+          }
+        },
+        {
+          "resources": {
+            "ollama_version": "0.12.11",
+            "allocation": {
+              "placement": "not_loaded"
+            },
+            "available_ram_bytes": 14794817536,
+            "os_visible_ram_bytes": 16759431168,
+            "external_power": null,
+            "battery_percent": null,
+            "resident_models_count": 0,
+            "logical_cpus": 4,
+            "backend": "unknown",
+            "backend_evidence": null,
+            "requested_vulkan": null,
+            "cpu_fallback_observed": false,
+            "discovered_backends": [],
+            "radeon_vulkan_discovered": false,
+            "engine_warnings": [],
+            "flash_attention": null,
+            "kv_cache_type": null,
+            "gpu_utilization_percent": null,
+            "runner_generation": null
+          }
+        },
+        {
+          "sequential_trial": {
+            "reference": "Translate the word hello into Spanish.",
+            "cancel": false,
+            "accepted": "Translate that word for low interest banish.",
+            "asr_and_review_ms": 1505.690014999999,
+            "messages": [
+              "Heard: Translate that word for low interest banish.",
+              "Possibly misheard: that, for, low, interest, banish."
+            ],
+            "answer": "I don't understand the phrase \"low interest banish\" — it appears to be a malformed or nonsensical expression. Could you please clarify or rephrase your question? I'm here to help with accurate, meaningful responses.",
+            "llm_ms": 128848.05756599996,
+            "route": "generated_unverified",
+            "metrics": {
+              "wall_seconds": 128.825,
+              "engine_gate_wait_seconds": 0,
+              "same_static_prefix_as_previous_answer": false,
+              "requested_keep_alive": "5m",
+              "reply_token_budget": 512,
+              "done_reason": "stop",
+              "prompt_mode": "compact",
+              "context_bytes": 2731,
+              "grounded_user_bytes": null,
+              "system_prompt_bytes": 5035,
+              "prompt_layout": "native",
+              "language_task": false,
+              "legacy_language_task": false,
+              "grounding_route": "general",
+              "grounding_status": null,
+              "instruction_route": "general",
+              "reasoning_route": "general",
+              "reasoning_evidence_status": null,
+              "reasoning_numeric_match": null,
+              "literal_ack_match": null,
+              "request_bytes": 8381,
+              "eval_count": 47,
+              "eval_duration": 7243523684,
+              "prompt_eval_count": 1506,
+              "prompt_eval_duration": 119618329205,
+              "load_duration": 1874081175,
+              "total_duration": 128812839950,
+              "eval_tokens_per_second": 6.49,
+              "prompt_eval_tokens_per_second": 12.59,
+              "http_first_text_seconds": 121.55
+            },
+            "neural_calls": 1,
+            "pass": false
+          }
+        },
+        {
+          "resources": {
+            "ollama_version": "0.12.11",
+            "allocation": {
+              "placement": "cpu",
+              "model_bytes": 4105380864,
+              "gpu_bytes": 0,
+              "cpu_bytes": 4105380864,
+              "gpu_memory_percent": 0,
+              "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+              "context_length": 8192,
+              "expires_at": "2026-12-07T05:41:47.997633613Z"
+            },
+            "available_ram_bytes": 11236392960,
+            "os_visible_ram_bytes": 16759431168,
+            "external_power": null,
+            "battery_percent": null,
+            "resident_models_count": 1,
+            "logical_cpus": 4,
+            "backend": "cpu",
+            "backend_evidence": "resident model reports zero GPU bytes",
+            "requested_vulkan": null,
+            "cpu_fallback_observed": false,
+            "discovered_backends": [],
+            "radeon_vulkan_discovered": false,
+            "engine_warnings": [],
+            "flash_attention": null,
+            "kv_cache_type": null,
+            "gpu_utilization_percent": null,
+            "runner_generation": null
+          }
+        },
+        {
+          "sequential_trial": {
+            "reference": "Traduce al inglés las palabras buenos días.",
+            "cancel": true,
+            "accepted": null,
+            "asr_and_review_ms": 1795.9784070000069,
+            "messages": [
+              "Heard: la muerte al ingresas para la suena.",
+              "Possibly misheard: la, muerte, al, para, la, suena."
+            ],
+            "pass": true
+          }
+        },
+        {
+          "resources": {
+            "ollama_version": "0.12.11",
+            "allocation": {
+              "placement": "cpu",
+              "model_bytes": 4105380864,
+              "gpu_bytes": 0,
+              "cpu_bytes": 4105380864,
+              "gpu_memory_percent": 0,
+              "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+              "context_length": 8192,
+              "expires_at": "2026-12-07T05:41:47.997633613Z"
+            },
+            "available_ram_bytes": 11090436096,
+            "os_visible_ram_bytes": 16759431168,
+            "external_power": null,
+            "battery_percent": null,
+            "resident_models_count": 1,
+            "logical_cpus": 4,
+            "backend": "cpu",
+            "backend_evidence": "resident model reports zero GPU bytes",
+            "requested_vulkan": null,
+            "cpu_fallback_observed": false,
+            "discovered_backends": [],
+            "radeon_vulkan_discovered": false,
+            "engine_warnings": [],
+            "flash_attention": null,
+            "kv_cache_type": null,
+            "gpu_utilization_percent": null,
+            "runner_generation": null
+          }
+        },
+        {
+          "sequential_trial": {
+            "reference": "Traduce al inglés las palabras buenos días.",
+            "cancel": false,
+            "accepted": "la muerte al ingresas para la suena.",
+            "asr_and_review_ms": 1562.8381729999887,
+            "messages": [
+              "Heard: la muerte al ingresas para la suena.",
+              "Possibly misheard: la, muerte, al, para, la, suena."
+            ],
+            "answer": "No entiendo bien tu mensaje. ¿Podrías reformularlo o explicarlo más claramente? Estoy aquí para ayudarte con cualquier pregunta o necesidad que tengas.",
+            "llm_ms": 60067.352626,
+            "route": "generated_unverified",
+            "metrics": {
+              "wall_seconds": 60.063,
+              "engine_gate_wait_seconds": 0,
+              "same_static_prefix_as_previous_answer": true,
+              "requested_keep_alive": "5m",
+              "reply_token_budget": 256,
+              "done_reason": "stop",
+              "prompt_mode": "compact",
+              "context_bytes": 2720,
+              "grounded_user_bytes": null,
+              "system_prompt_bytes": 5035,
+              "prompt_layout": "native",
+              "language_task": false,
+              "legacy_language_task": false,
+              "grounding_route": "general",
+              "grounding_status": null,
+              "instruction_route": "general",
+              "reasoning_route": "general",
+              "reasoning_evidence_status": null,
+              "reasoning_numeric_match": null,
+              "literal_ack_match": null,
+              "request_bytes": 8362,
+              "eval_count": 39,
+              "eval_duration": 5957251179,
+              "prompt_eval_count": 1507,
+              "prompt_eval_duration": 53969743753,
+              "load_duration": 104052178,
+              "total_duration": 60055265078,
+              "eval_tokens_per_second": 6.55,
+              "prompt_eval_tokens_per_second": 27.92,
+              "http_first_text_seconds": 54.082
+            },
+            "neural_calls": 1,
+            "pass": false
+          }
+        },
+        {
+          "resources": {
+            "ollama_version": "0.12.11",
+            "allocation": {
+              "placement": "cpu",
+              "model_bytes": 4105380864,
+              "gpu_bytes": 0,
+              "cpu_bytes": 4105380864,
+              "gpu_memory_percent": 0,
+              "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+              "context_length": 8192,
+              "expires_at": "2026-12-07T05:42:51.501715192Z"
+            },
+            "available_ram_bytes": 11191709696,
+            "os_visible_ram_bytes": 16759431168,
+            "external_power": null,
+            "battery_percent": null,
+            "resident_models_count": 1,
+            "logical_cpus": 4,
+            "backend": "cpu",
+            "backend_evidence": "resident model reports zero GPU bytes",
+            "requested_vulkan": null,
+            "cpu_fallback_observed": false,
+            "discovered_backends": [],
+            "radeon_vulkan_discovered": false,
+            "engine_warnings": [],
+            "flash_attention": null,
+            "kv_cache_type": null,
+            "gpu_utilization_percent": null,
+            "runner_generation": null
+          }
+        },
+        {
+          "sequential_summary": {
+            "passes": 2,
+            "total": 4,
+            "actual_confirmed_passes": 0,
+            "actual_confirmed_total": 2,
+            "no_unconfirmed_persistence": true,
+            "limitations": "Synthetic audio; no microphone, actual TTS/speaker or physical target."
+          }
+        }
+      ],
+      "selected_log_lines": [
+        "2026-12-07T05:36:48.0033467Z {\"sequential_trial\": {\"reference\": \"Translate the word hello into Spanish.\", \"cancel\": false, \"accepted\": \"Translate that word for low interest banish.\", \"asr_and_review_ms\": 1505.690014999999, \"messages\": [\"Heard: Translate that word for low interest banish.\", \"Possibly misheard: that, for, low, interest, banish.\"], \"answer\": \"I don't understand the phrase \\\"low interest banish\\\" — it appears to be a malformed or nonsensical expression. Could you please clarify or rephrase your question? I'm here to help with accurate, meaningful responses.\", \"llm_ms\": 128848.05756599996, \"route\": \"generated_unverified\", \"metrics\": {\"wall_seconds\": 128.825, \"engine_gate_wait_seconds\": 0.0, \"same_static_prefix_as_previous_answer\": false, \"requested_keep_alive\": \"5m\", \"reply_token_budget\": 512, \"done_reason\": \"stop\", \"prompt_mode\": \"compact\", \"context_bytes\": 2731, \"grounded_user_bytes\": null, \"system_prompt_bytes\": 5035, \"prompt_layout\": \"native\", \"language_task\": false, \"legacy_language_task\": false, \"grounding_route\": \"general\", \"grounding_status\": null, \"instruction_route\": \"general\", \"reasoning_route\": \"general\", \"reasoning_evidence_status\": null, \"reasoning_numeric_match\": null, \"literal_ack_match\": null, \"request_bytes\": 8381, \"eval_count\": 47, \"eval_duration\": 7243523684, \"prompt_eval_count\": 1506, \"prompt_eval_duration\": 119618329205, \"load_duration\": 1874081175, \"total_duration\": 128812839950, \"eval_tokens_per_second\": 6.49, \"prompt_eval_tokens_per_second\": 12.59, \"http_first_text_seconds\": 121.55}, \"neural_calls\": 1, \"pass\": false}}",
+        "2026-12-07T05:37:51.5081746Z {\"sequential_trial\": {\"reference\": \"Traduce al inglés las palabras buenos días.\", \"cancel\": false, \"accepted\": \"la muerte al ingresas para la suena.\", \"asr_and_review_ms\": 1562.8381729999887, \"messages\": [\"Heard: la muerte al ingresas para la suena.\", \"Possibly misheard: la, muerte, al, para, la, suena.\"], \"answer\": \"No entiendo bien tu mensaje. ¿Podrías reformularlo o explicarlo más claramente? Estoy aquí para ayudarte con cualquier pregunta o necesidad que tengas.\", \"llm_ms\": 60067.352626, \"route\": \"generated_unverified\", \"metrics\": {\"wall_seconds\": 60.063, \"engine_gate_wait_seconds\": 0.0, \"same_static_prefix_as_previous_answer\": true, \"requested_keep_alive\": \"5m\", \"reply_token_budget\": 256, \"done_reason\": \"stop\", \"prompt_mode\": \"compact\", \"context_bytes\": 2720, \"grounded_user_bytes\": null, \"system_prompt_bytes\": 5035, \"prompt_layout\": \"native\", \"language_task\": false, \"legacy_language_task\": false, \"grounding_route\": \"general\", \"grounding_status\": null, \"instruction_route\": \"general\", \"reasoning_route\": \"general\", \"reasoning_evidence_status\": null, \"reasoning_numeric_match\": null, \"literal_ack_match\": null, \"request_bytes\": 8362, \"eval_count\": 39, \"eval_duration\": 5957251179, \"prompt_eval_count\": 1507, \"prompt_eval_duration\": 53969743753, \"load_duration\": 104052178, \"total_duration\": 60055265078, \"eval_tokens_per_second\": 6.55, \"prompt_eval_tokens_per_second\": 27.92, \"http_first_text_seconds\": 54.082}, \"neural_calls\": 1, \"pass\": false}}"
+      ]
+    },
+    {
+      "job_id": 146422205394,
+      "rows": [
+        {
+          "case": "leading_zero",
+          "prompt": "Translate into standard English: No guardes 007 fotos hoy.",
+          "answer": "Do not save 007 photos today.",
+          "digit_expected": [
+            "007"
+          ],
+          "digit_actual": [
+            "007"
+          ],
+          "digit_pass": true,
+          "semantic_pass": true,
+          "pass": true,
+          "elapsed_seconds": 26.82960775800001,
+          "metrics": {
+            "wall_seconds": 26.823,
+            "engine_gate_wait_seconds": 0,
+            "same_static_prefix_as_previous_answer": false,
+            "requested_keep_alive": "5m",
+            "reply_token_budget": 512,
+            "done_reason": "stop",
+            "prompt_mode": "full",
+            "context_bytes": 17,
+            "grounded_user_bytes": null,
+            "system_prompt_bytes": 1201,
+            "prompt_layout": "legacy",
+            "language_task": false,
+            "legacy_language_task": true,
+            "grounding_route": "general",
+            "grounding_status": null,
+            "instruction_route": "general",
+            "reasoning_route": "general",
+            "reasoning_evidence_status": null,
+            "reasoning_numeric_match": null,
+            "literal_ack_match": null,
+            "request_bytes": 2585,
+            "eval_count": 11,
+            "eval_duration": 1220868388,
+            "prompt_eval_count": 441,
+            "prompt_eval_duration": 24170474887,
+            "load_duration": 1376802373,
+            "total_duration": 26815695692,
+            "eval_tokens_per_second": 9.01,
+            "prompt_eval_tokens_per_second": 18.25,
+            "http_first_text_seconds": 25.59
+          }
+        },
+        {
+          "case": "decimal",
+          "prompt": "Traduce al español: Keep 6.25 liters of water.",
+          "answer": "Mantén 6.25 litros de agua.",
+          "digit_expected": [
+            "6.25"
+          ],
+          "digit_actual": [
+            "6.25"
+          ],
+          "digit_pass": true,
+          "semantic_pass": true,
+          "pass": true,
+          "elapsed_seconds": 11.118037334000007,
+          "metrics": {
+            "wall_seconds": 11.105,
+            "engine_gate_wait_seconds": 0,
+            "same_static_prefix_as_previous_answer": false,
+            "requested_keep_alive": "5m",
+            "reply_token_budget": 512,
+            "done_reason": "stop",
+            "prompt_mode": "full",
+            "context_bytes": 17,
+            "grounded_user_bytes": null,
+            "system_prompt_bytes": 900,
+            "prompt_layout": "legacy",
+            "language_task": false,
+            "legacy_language_task": true,
+            "grounding_route": "general",
+            "grounding_status": null,
+            "instruction_route": "general",
+            "reasoning_route": "general",
+            "reasoning_evidence_status": null,
+            "reasoning_numeric_match": null,
+            "literal_ack_match": null,
+            "request_bytes": 1890,
+            "eval_count": 14,
+            "eval_duration": 1614332102,
+            "prompt_eval_count": 322,
+            "prompt_eval_duration": 9296911567,
+            "load_duration": 178546883,
+            "total_duration": 11098851513,
+            "eval_tokens_per_second": 8.67,
+            "prompt_eval_tokens_per_second": 34.64,
+            "http_first_text_seconds": 9.482
+          }
+        },
+        {
+          "case": "time",
+          "prompt": "Translate into standard English: No cierres 8 puertas a las 14:30.",
+          "answer": "Do not close 8 doors at 14:30.",
+          "digit_expected": [
+            "8",
+            "14:30"
+          ],
+          "digit_actual": [
+            "8",
+            "14:30"
+          ],
+          "digit_pass": true,
+          "semantic_pass": true,
+          "pass": true,
+          "elapsed_seconds": 17.203407040000002,
+          "metrics": {
+            "wall_seconds": 17.2,
+            "engine_gate_wait_seconds": 0,
+            "same_static_prefix_as_previous_answer": false,
+            "requested_keep_alive": "5m",
+            "reply_token_budget": 512,
+            "done_reason": "stop",
+            "prompt_mode": "full",
+            "context_bytes": 17,
+            "grounded_user_bytes": null,
+            "system_prompt_bytes": 1201,
+            "prompt_layout": "legacy",
+            "language_task": false,
+            "legacy_language_task": true,
+            "grounding_route": "general",
+            "grounding_status": null,
+            "instruction_route": "general",
+            "reasoning_route": "general",
+            "reasoning_evidence_status": null,
+            "reasoning_numeric_match": null,
+            "literal_ack_match": null,
+            "request_bytes": 2510,
+            "eval_count": 15,
+            "eval_duration": 1740641137,
+            "prompt_eval_count": 431,
+            "prompt_eval_duration": 15267228930,
+            "load_duration": 174067677,
+            "total_duration": 17192591189,
+            "eval_tokens_per_second": 8.62,
+            "prompt_eval_tokens_per_second": 28.23,
+            "http_first_text_seconds": 15.455
+          }
+        },
+        {
+          "case": "ordered",
+          "prompt": "Translate into standard English: Copia 31 archivos y luego mueve 46 carpetas.",
+          "answer": "Copy 31 files and then move 46 folders.",
+          "digit_expected": [
+            "31",
+            "46"
+          ],
+          "digit_actual": [
+            "31",
+            "46"
+          ],
+          "digit_pass": true,
+          "semantic_pass": true,
+          "pass": true,
+          "elapsed_seconds": 14.787434453999992,
+          "metrics": {
+            "wall_seconds": 14.786,
+            "engine_gate_wait_seconds": 0,
+            "same_static_prefix_as_previous_answer": true,
+            "requested_keep_alive": "5m",
+            "reply_token_budget": 512,
+            "done_reason": "stop",
+            "prompt_mode": "full",
+            "context_bytes": 17,
+            "grounded_user_bytes": null,
+            "system_prompt_bytes": 1201,
+            "prompt_layout": "legacy",
+            "language_task": false,
+            "legacy_language_task": true,
+            "grounding_route": "general",
+            "grounding_status": null,
+            "instruction_route": "general",
+            "reasoning_route": "general",
+            "reasoning_evidence_status": null,
+            "reasoning_numeric_match": null,
+            "literal_ack_match": null,
+            "request_bytes": 2728,
+            "eval_count": 14,
+            "eval_duration": 1611031177,
+            "prompt_eval_count": 468,
+            "prompt_eval_duration": 13066553381,
+            "load_duration": 95025481,
+            "total_duration": 14780328302,
+            "eval_tokens_per_second": 8.69,
+            "prompt_eval_tokens_per_second": 35.82,
+            "http_first_text_seconds": 13.166
+          }
+        },
+        {
+          "case": "signed",
+          "prompt": "Translate into standard English: La temperatura es -4.5 grados.",
+          "answer": "The temperature is -4.5 degrees.",
+          "digit_expected": [
+            "-4.5"
+          ],
+          "digit_actual": [
+            "-4.5"
+          ],
+          "digit_pass": true,
+          "semantic_pass": true,
+          "pass": true,
+          "elapsed_seconds": 11.549415317000012,
+          "metrics": {
+            "wall_seconds": 11.548,
+            "engine_gate_wait_seconds": 0,
+            "same_static_prefix_as_previous_answer": true,
+            "requested_keep_alive": "5m",
+            "reply_token_budget": 512,
+            "done_reason": "stop",
+            "prompt_mode": "full",
+            "context_bytes": 17,
+            "grounded_user_bytes": null,
+            "system_prompt_bytes": 1201,
+            "prompt_layout": "legacy",
+            "language_task": false,
+            "legacy_language_task": true,
+            "grounding_route": "general",
+            "grounding_status": null,
+            "instruction_route": "general",
+            "reasoning_route": "general",
+            "reasoning_evidence_status": null,
+            "reasoning_numeric_match": null,
+            "literal_ack_match": null,
+            "request_bytes": 2499,
+            "eval_count": 10,
+            "eval_duration": 1128418445,
+            "prompt_eval_count": 420,
+            "prompt_eval_duration": 10318432630,
+            "load_duration": 87470125,
+            "total_duration": 11542132960,
+            "eval_tokens_per_second": 8.86,
+            "prompt_eval_tokens_per_second": 40.7,
+            "http_first_text_seconds": 10.41
+          }
+        },
+        {
+          "case": "no_digits",
+          "prompt": "Translate into standard English: No borres siete fotos mañana.",
+          "answer": "Do not delete seven photos tomorrow.",
+          "digit_expected": [],
+          "digit_actual": [],
+          "digit_pass": true,
+          "semantic_pass": true,
+          "pass": true,
+          "elapsed_seconds": 85.09493843800001,
+          "metrics": {
+            "wall_seconds": 85.093,
+            "engine_gate_wait_seconds": 0,
+            "same_static_prefix_as_previous_answer": false,
+            "requested_keep_alive": "5m",
+            "reply_token_budget": 512,
+            "done_reason": "stop",
+            "prompt_mode": "full",
+            "context_bytes": 40,
+            "grounded_user_bytes": null,
+            "system_prompt_bytes": 5838,
+            "prompt_layout": "legacy",
+            "language_task": false,
+            "legacy_language_task": true,
+            "grounding_route": "general",
+            "grounding_status": null,
+            "instruction_route": "general",
+            "reasoning_route": "general",
+            "reasoning_evidence_status": null,
+            "reasoning_numeric_match": null,
+            "literal_ack_match": null,
+            "request_bytes": 7171,
+            "eval_count": 8,
+            "eval_duration": 1175266524,
+            "prompt_eval_count": 1266,
+            "prompt_eval_duration": 83806711358,
+            "load_duration": 94515335,
+            "total_duration": 85084092321,
+            "eval_tokens_per_second": 6.81,
+            "prompt_eval_tokens_per_second": 15.11,
+            "http_first_text_seconds": 83.908
+          }
+        },
+        {
+          "case": "quoted",
+          "prompt": "Translate into standard English: \"El código es 091. Conserva el significado.\"",
+          "answer": "\"The code is 091. Keep the meaning.\"",
+          "digit_expected": [
+            "091"
+          ],
+          "digit_actual": [
+            "091"
+          ],
+          "digit_pass": true,
+          "semantic_pass": true,
+          "pass": true,
+          "elapsed_seconds": 24.878709678999996,
+          "metrics": {
+            "wall_seconds": 24.875,
+            "engine_gate_wait_seconds": 0,
+            "same_static_prefix_as_previous_answer": false,
+            "requested_keep_alive": "5m",
+            "reply_token_budget": 512,
+            "done_reason": "stop",
+            "prompt_mode": "full",
+            "context_bytes": 17,
+            "grounded_user_bytes": null,
+            "system_prompt_bytes": 1201,
+            "prompt_layout": "legacy",
+            "language_task": false,
+            "legacy_language_task": true,
+            "grounding_route": "general",
+            "grounding_status": null,
+            "instruction_route": "general",
+            "reasoning_route": "general",
+            "reasoning_evidence_status": null,
+            "reasoning_numeric_match": null,
+            "literal_ack_match": null,
+            "request_bytes": 2524,
+            "eval_count": 13,
+            "eval_duration": 1467111603,
+            "prompt_eval_count": 426,
+            "prompt_eval_duration": 23251736262,
+            "load_duration": 137776504,
+            "total_duration": 24864755042,
+            "eval_tokens_per_second": 8.86,
+            "prompt_eval_tokens_per_second": 18.32,
+            "http_first_text_seconds": 23.395
+          }
+        },
+        {
+          "case": "address_standard",
+          "prompt": "Translate into standard English: Epa chamo, no copies 37 carpetas hoy.",
+          "answer": "Hey, no copies 37 folders today.",
+          "digit_expected": [
+            "37"
+          ],
+          "digit_actual": [
+            "37"
+          ],
+          "digit_pass": true,
+          "semantic_pass": false,
+          "pass": false,
+          "elapsed_seconds": 17.508184852,
+          "metrics": {
+            "wall_seconds": 17.501,
+            "engine_gate_wait_seconds": 0,
+            "same_static_prefix_as_previous_answer": true,
+            "requested_keep_alive": "5m",
+            "reply_token_budget": 512,
+            "done_reason": "stop",
+            "prompt_mode": "full",
+            "context_bytes": 17,
+            "grounded_user_bytes": null,
+            "system_prompt_bytes": 1201,
+            "prompt_layout": "legacy",
+            "language_task": false,
+            "legacy_language_task": true,
+            "grounding_route": "general",
+            "grounding_status": null,
+            "instruction_route": "general",
+            "reasoning_route": "general",
+            "reasoning_evidence_status": null,
+            "reasoning_numeric_match": null,
+            "literal_ack_match": null,
+            "request_bytes": 2983,
+            "eval_count": 11,
+            "eval_duration": 1281620787,
+            "prompt_eval_count": 520,
+            "prompt_eval_duration": 16063299685,
+            "load_duration": 140892378,
+            "total_duration": 17491935227,
+            "eval_tokens_per_second": 8.58,
+            "prompt_eval_tokens_per_second": 32.37,
+            "http_first_text_seconds": 16.208
+          }
+        },
+        {
+          "case": "address_regional",
+          "prompt": "Say in casual Venezuelan Spanish: Hey friend, keep 05 receipts.",
+          "answer": "Pana, guarda los comprobantes de 05.",
+          "digit_expected": [
+            "05"
+          ],
+          "digit_actual": [
+            "05"
+          ],
+          "digit_pass": true,
+          "semantic_pass": true,
+          "pass": true,
+          "elapsed_seconds": 29.184849491000023,
+          "metrics": {
+            "wall_seconds": 29.184,
+            "engine_gate_wait_seconds": 0,
+            "same_static_prefix_as_previous_answer": false,
+            "requested_keep_alive": "5m",
+            "reply_token_budget": 256,
+            "done_reason": "stop",
+            "prompt_mode": "full",
+            "context_bytes": 17,
+            "grounded_user_bytes": null,
+            "system_prompt_bytes": 1558,
+            "prompt_layout": "legacy",
+            "language_task": false,
+            "legacy_language_task": true,
+            "grounding_route": "general",
+            "grounding_status": null,
+            "instruction_route": "general",
+            "reasoning_route": "general",
+            "reasoning_evidence_status": null,
+            "reasoning_numeric_match": null,
+            "literal_ack_match": null,
+            "request_bytes": 3526,
+            "eval_count": 14,
+            "eval_duration": 1785543013,
+            "prompt_eval_count": 626,
+            "prompt_eval_duration": 27292251114,
+            "load_duration": 88704309,
+            "total_duration": 29177261089,
+            "eval_tokens_per_second": 7.84,
+            "prompt_eval_tokens_per_second": 22.94,
+            "http_first_text_seconds": 27.385
+          }
+        },
+        {
+          "suite": "6.1 held-out numeric fidelity",
+          "passed": 8,
+          "total": 9
+        }
+      ],
+      "selected_log_lines": []
+    },
+    {
+      "job_id": 146423003588,
+      "rows": [],
+      "selected_log_lines": [
+        "2026-12-07T05:34:33.8628305Z baseline 08441afccd627faaa3e6209f36dbea621dd88674 1274367e4a16bca0838be810cd1c01f12f330ec0 0.8.4 archive_sha256 fe54a4db86e8c2ed681277c018fceea8c57a0aa8c7f2e2bc2210ae405086b21a",
+        "2026-12-07T05:34:35.8279314Z candidate 14fe24cec741d90cbcc8287147a38636b91f7b3c f6fc722c3d60ae5a0aaf843b807aed19e5cee108 0.9.0 archive_sha256 a27bf530558f3dc4215286983ab0ac06e4c61a5d0eb853ab872d31f2a47860ec",
+        "2026-12-07T05:34:57.9464500Z Verified 0.8.4 source migration: 120 changed files; rollback retained.",
+        "2026-12-07T05:35:04.0284754Z Verified 0.8.4 source migration: 120 changed files; rollback retained.",
+        "2026-12-07T05:35:04.7355361Z 3F.1 PASS: exact unmanifested migration, refusal, crash recovery, repeat, restart, private snapshots and true original metadata rollback.",
+        "2026-12-07T05:35:13.5757267Z Candidate 0.9.0 reopen, profile/location isolation, no downgrade/reinstall and exact managed rollback PASS."
+      ]
+    },
+    {
+      "job_id": 146422205233,
+      "rows": [
+        {
+          "voice": "Dora",
+          "language": "es",
+          "seconds": 3.26,
+          "peak": 13646,
+          "synthesis_ms": 4193.527,
+          "sha256": "45a7c9d96d32d82d9af30fadabddb30c6edb07edf0df9563c89217ebb7bf5d30"
+        },
+        {
+          "voice": "Dora",
+          "language": "en",
+          "seconds": 3.05,
+          "peak": 13462,
+          "synthesis_ms": 2822.034,
+          "sha256": "362e4566a9ffe6a2e3bb077055bf7c2e97949d77195675e868b7e0b6962e970e"
+        },
+        {
+          "voice": "Claude",
+          "language": "es",
+          "seconds": 3.69,
+          "peak": 32767,
+          "synthesis_ms": 1328.395,
+          "sha256": "aa49683e3b32542e3cabc2fa9137b40a241086a0e9faa4aef22d97ae9389a549"
+        },
+        {
+          "voice": "Claude",
+          "language": "en",
+          "seconds": 4.36,
+          "peak": 26214,
+          "synthesis_ms": 1356.527,
+          "sha256": "3b2db885a4bccd17b467ccc9167af66ded65579a473e3c9236d2bac15b08577a"
+        },
+        {
+          "voice": "Dora",
+          "language": "es",
+          "attempt": "first",
+          "engine_reused": false,
+          "synthesis_ms": 2683.659
+        },
+        {
+          "voice": "Dora",
+          "language": "es",
+          "attempt": "repeat",
+          "engine_reused": true,
+          "synthesis_ms": 1316.1
+        },
+        {
+          "voice": "Dora",
+          "language": "en",
+          "attempt": "first",
+          "engine_reused": true,
+          "synthesis_ms": 1224.893
+        },
+        {
+          "voice": "Dora",
+          "language": "en",
+          "attempt": "repeat",
+          "engine_reused": true,
+          "synthesis_ms": 1129.782
+        },
+        {
+          "voice": "Claude",
+          "language": "es",
+          "attempt": "first",
+          "engine_reused": false,
+          "synthesis_ms": 1120.393
+        },
+        {
+          "voice": "Claude",
+          "language": "es",
+          "attempt": "repeat",
+          "engine_reused": true,
+          "synthesis_ms": 182.759
+        },
+        {
+          "voice": "Claude",
+          "language": "en",
+          "attempt": "first",
+          "engine_reused": true,
+          "synthesis_ms": 188.925
+        },
+        {
+          "voice": "Claude",
+          "language": "en",
+          "attempt": "repeat",
+          "engine_reused": true,
+          "synthesis_ms": 206.002
+        },
+        {
+          "voice": "Dora",
+          "language": "en",
+          "regional": true,
+          "engine_reused": false,
+          "synthesis_ms": 2594.722,
+          "sha256": "7a0e10d8f3aa251286874a32d7a9a88976f3d4718315ff2f6eb6fe0b7ee9f1f9"
+        },
+        {
+          "voice": "Dora",
+          "language": "es",
+          "regional": true,
+          "engine_reused": true,
+          "synthesis_ms": 1895.302,
+          "sha256": "686bc1740ed94745e23fa63a44af341ab2a3507d9c477d0a12244157c8f79e36"
+        },
+        {
+          "voice": "Dora",
+          "language": "mixed",
+          "regional": true,
+          "engine_reused": true,
+          "synthesis_ms": 877.817,
+          "sha256": "ab8063a6274e56dd5947e4d5b15f902ce740601ec63652388f9a38cd972f0e53"
+        },
+        {
+          "voice": "Claude",
+          "language": "en",
+          "regional": true,
+          "engine_reused": false,
+          "synthesis_ms": 1198.918,
+          "sha256": "6ffc23a95186297d341244fd90526a04497ad66b6d17192fe24da5b5d42bbec8"
+        },
+        {
+          "voice": "Claude",
+          "language": "es",
+          "regional": true,
+          "engine_reused": true,
+          "synthesis_ms": 325.793,
+          "sha256": "d043ae3b6edb002b4999b370b0593b5217ac83f1c66f1fe25fd601355b9945d9"
+        },
+        {
+          "voice": "Claude",
+          "language": "mixed",
+          "regional": true,
+          "engine_reused": true,
+          "synthesis_ms": 170.62,
+          "sha256": "0732b35631102536296b3ebef1d64e227327b0ef67faff91dd4a486c9e6d3107"
+        }
+      ],
+      "selected_log_lines": [
+        "2026-12-07T05:32:32.3632350Z Four installed voice checks and six regional audition checks passed. Speaker audibility requires human confirmation."
+      ]
+    }
+  ]
+}

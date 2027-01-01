@@ -1,0 +1,381 @@
+{
+  "job": 148969240858,
+  "rows": [
+    {
+      "persona": "Dora",
+      "language": "es",
+      "attempt": "first",
+      "wall_ms": 1721.8795,
+      "before": [],
+      "after": [
+        {
+          "pid": 8272,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0.015625
+        },
+        {
+          "pid": 6460,
+          "rss_bytes": 7221248,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 6124,
+          "rss_bytes": 470917120,
+          "cpu_seconds": 1.859375
+        }
+      ],
+      "peak_sampled_tree_rss": 482164736,
+      "sampled_max_processes": 3,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 266.312,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 1449.369,
+        "Dora_viseme_ms": 2.204
+      },
+      "gpu_utilization": null,
+      "scope": "sum of sampled Windows process-tree working sets; shared pages can be double-counted; not GPU memory"
+    },
+    {
+      "persona": "Dora",
+      "language": "es",
+      "attempt": "repeat",
+      "wall_ms": 793.3642000000134,
+      "before": [
+        {
+          "pid": 8272,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0.015625
+        },
+        {
+          "pid": 6460,
+          "rss_bytes": 7221248,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 6124,
+          "rss_bytes": 470917120,
+          "cpu_seconds": 1.859375
+        }
+      ],
+      "after": [
+        {
+          "pid": 8272,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0.015625
+        },
+        {
+          "pid": 6460,
+          "rss_bytes": 7221248,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 6124,
+          "rss_bytes": 518066176,
+          "cpu_seconds": 2.890625
+        }
+      ],
+      "peak_sampled_tree_rss": 529313792,
+      "sampled_max_processes": 3,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 279.557,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 507.042,
+        "Dora_viseme_ms": 2.24
+      },
+      "gpu_utilization": null,
+      "scope": "sum of sampled Windows process-tree working sets; shared pages can be double-counted; not GPU memory"
+    },
+    {
+      "persona": "Dora",
+      "language": "en",
+      "attempt": "first",
+      "wall_ms": 796.6260000000034,
+      "before": [
+        {
+          "pid": 8272,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0.015625
+        },
+        {
+          "pid": 6460,
+          "rss_bytes": 7221248,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 6124,
+          "rss_bytes": 518066176,
+          "cpu_seconds": 2.890625
+        }
+      ],
+      "after": [
+        {
+          "pid": 8272,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0.015625
+        },
+        {
+          "pid": 6460,
+          "rss_bytes": 7221248,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 6124,
+          "rss_bytes": 519499776,
+          "cpu_seconds": 3.84375
+        }
+      ],
+      "peak_sampled_tree_rss": 530747392,
+      "sampled_max_processes": 3,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 282.822,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 507.698,
+        "Dora_viseme_ms": 1.705
+      },
+      "gpu_utilization": null,
+      "scope": "sum of sampled Windows process-tree working sets; shared pages can be double-counted; not GPU memory"
+    },
+    {
+      "persona": "Dora",
+      "language": "en",
+      "attempt": "repeat",
+      "wall_ms": 691.6178000000173,
+      "before": [
+        {
+          "pid": 8272,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0.015625
+        },
+        {
+          "pid": 6460,
+          "rss_bytes": 7221248,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 6124,
+          "rss_bytes": 519499776,
+          "cpu_seconds": 3.84375
+        }
+      ],
+      "after": [
+        {
+          "pid": 8272,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0.015625
+        },
+        {
+          "pid": 6460,
+          "rss_bytes": 7221248,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 6124,
+          "rss_bytes": 519499776,
+          "cpu_seconds": 4.671875
+        }
+      ],
+      "peak_sampled_tree_rss": 530747392,
+      "sampled_max_processes": 3,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 278.239,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 407.126,
+        "Dora_viseme_ms": 1.766
+      },
+      "gpu_utilization": null,
+      "scope": "sum of sampled Windows process-tree working sets; shared pages can be double-counted; not GPU memory"
+    },
+    {
+      "persona": "Claude",
+      "language": "es",
+      "attempt": "first",
+      "wall_ms": 781.7766000000006,
+      "before": [],
+      "after": [
+        {
+          "pid": 10100,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 10112,
+          "rss_bytes": 7204864,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 8332,
+          "rss_bytes": 192962560,
+          "cpu_seconds": 0.8125
+        }
+      ],
+      "peak_sampled_tree_rss": 204193792,
+      "sampled_max_processes": 3,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 48.917,
+        "voice_engine_reused": false,
+        "Claude_synthesis_ms": 727.599,
+        "Claude_viseme_ms": 2.136
+      },
+      "gpu_utilization": null,
+      "scope": "sum of sampled Windows process-tree working sets; shared pages can be double-counted; not GPU memory"
+    },
+    {
+      "persona": "Claude",
+      "language": "es",
+      "attempt": "repeat",
+      "wall_ms": 141.1741999999947,
+      "before": [
+        {
+          "pid": 10100,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 10112,
+          "rss_bytes": 7204864,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 8332,
+          "rss_bytes": 192962560,
+          "cpu_seconds": 0.8125
+        }
+      ],
+      "after": [
+        {
+          "pid": 10100,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 10112,
+          "rss_bytes": 7204864,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 8332,
+          "rss_bytes": 215363584,
+          "cpu_seconds": 1
+        }
+      ],
+      "peak_sampled_tree_rss": 226594816,
+      "sampled_max_processes": 3,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 49.396,
+        "voice_engine_reused": true,
+        "Claude_synthesis_ms": 85.141,
+        "Claude_viseme_ms": 2.131
+      },
+      "gpu_utilization": null,
+      "scope": "sum of sampled Windows process-tree working sets; shared pages can be double-counted; not GPU memory"
+    },
+    {
+      "persona": "Claude",
+      "language": "en",
+      "attempt": "first",
+      "wall_ms": 127.23440000002029,
+      "before": [
+        {
+          "pid": 10100,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 10112,
+          "rss_bytes": 7204864,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 8332,
+          "rss_bytes": 215363584,
+          "cpu_seconds": 1.015625
+        }
+      ],
+      "after": [
+        {
+          "pid": 10100,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 10112,
+          "rss_bytes": 7204864,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 8332,
+          "rss_bytes": 216317952,
+          "cpu_seconds": 1.171875
+        }
+      ],
+      "peak_sampled_tree_rss": 227549184,
+      "sampled_max_processes": 3,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 49.149,
+        "voice_engine_reused": true,
+        "Claude_synthesis_ms": 70.585,
+        "Claude_viseme_ms": 2.844
+      },
+      "gpu_utilization": null,
+      "scope": "sum of sampled Windows process-tree working sets; shared pages can be double-counted; not GPU memory"
+    },
+    {
+      "persona": "Claude",
+      "language": "en",
+      "attempt": "repeat",
+      "wall_ms": 122.70230000001447,
+      "before": [
+        {
+          "pid": 10100,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 10112,
+          "rss_bytes": 7204864,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 8332,
+          "rss_bytes": 216317952,
+          "cpu_seconds": 1.171875
+        }
+      ],
+      "after": [
+        {
+          "pid": 10100,
+          "rss_bytes": 4026368,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 10112,
+          "rss_bytes": 7204864,
+          "cpu_seconds": 0
+        },
+        {
+          "pid": 8332,
+          "rss_bytes": 219254784,
+          "cpu_seconds": 1.34375
+        }
+      ],
+      "peak_sampled_tree_rss": 230486016,
+      "sampled_max_processes": 3,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 49.866,
+        "voice_engine_reused": true,
+        "Claude_synthesis_ms": 66.094,
+        "Claude_viseme_ms": 1.746
+      },
+      "gpu_utilization": null,
+      "scope": "sum of sampled Windows process-tree working sets; shared pages can be double-counted; not GPU memory"
+    }
+  ]
+}

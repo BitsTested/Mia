@@ -1,0 +1,6 @@
+set -e
+export PYTHONPATH="$PWD/tests:$PWD"
+export HOME="$TMPDIR/light_tests"
+mkdir -p "$HOME"
+python -m unittest test_voice test_stream_speech test_speech_recovery_096 test_review_first test_lipsync test_playtest_refinement test_physical_095 test_bilingual_voice test_voice_identity test_speech_policy_and_segments test_pipeline_timings_1ea test_speech_boundary_095 test_neural_voice test_desktop_session > "$TMPDIR/light_tests.log" 2>&1
+tail -15 "$TMPDIR/light_tests.log"

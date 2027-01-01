@@ -1,0 +1,36 @@
+"""Aggregate the raw traces. No retry replaces a failed row."""
+from pathlib import Path
+import json, math, statistics
+D=Path(__file__).resolve().parent
+def rows(name):
+    return [json.loads(x) for x in (D/(name+'.jsonl')).read_text().splitlines()]
+def timing(data):
+    values=sorted(data)
+    return [round(statistics.median(values),3),values[math.ceil(.95*len(values))-1],values[-1]]
+def summary(rows):
+    return dict(n=len(rows),edits=sum(r['errors'] for r in rows),words=sum(r['words'] for r in rows),
+                exact=sum(r['errors']==0 for r in rows),rejected=sum(bool(r['failure']) for r in rows),
+                ms=timing([r['ms'] for r in rows]))
+out={}
+base=rows('base')
+for arm in ('base','tiny','guard'):
+    data=rows(arm)
+    for item in data:
+        b=base[item['id']]
+        assert b['pcm_sha256']==item['pcm_sha256']
+        if arm=='guard':assert b['heard']==item['heard']
+    info={'load_ms':data[0]['init_ms'],'peak_kib':max(x['peak_kib'] for x in data)}
+    for group in ('clean','noisy','mixed','no-speech','slr75'):
+        info[group]=summary([r for r in data if r['group']==group])
+    for language in ('en','es'):
+        info[language]=summary([r for r in data if r['group'] in ('clean','noisy') and r['lang']==language])
+    info['speech']=summary([r for r in data if r['group']!='no-speech'])
+    out[arm]=info
+voice=rows('voice')
+for engine in ('Dora','Claude'):
+    for arm in ('stock','noarena'):
+        data=[x for x in voice if x['engine']==engine and x['arm']==arm]
+        out[engine+'_'+arm]=dict(n=len(data),load_ms=data[0]['load_ms'],peak_kib=max(x['peak_kib'] for x in data),
+            final_rss=data[-1]['current_kib'],synthesis_ms=timing([r['synthesis_ms'] for r in data]),
+            rtf=round(sum(r['synthesis_ms'] for r in data)/1000/sum(r['voice_seconds'] for r in data),3))
+(D/'summary.json').write_text(json.dumps(out,indent=2)+'\n')

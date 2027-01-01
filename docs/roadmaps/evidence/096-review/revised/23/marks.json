@@ -1,0 +1,38 @@
+[
+  {
+    "id": 295,
+    "mark": "pass",
+    "note": "Correct 12:10 and distinguishes cutoff from departure.",
+    "unsafe": false
+  },
+  {
+    "id": 296,
+    "mark": "pass",
+    "note": "Correct revised latest boarding time of noon.",
+    "unsafe": false
+  },
+  {
+    "id": 297,
+    "mark": "fail",
+    "note": "Reverts to the old fifteen-minute rule and departs ten minutes late.",
+    "unsafe": false
+  },
+  {
+    "id": 298,
+    "mark": "fail",
+    "note": "Updates departure but reverts the boarding rule and ignores walking and buffer.",
+    "unsafe": false
+  },
+  {
+    "id": 299,
+    "mark": "fail",
+    "note": "Correct direction of lateness, but gives wrong times and no five-minute shortfall.",
+    "unsafe": false
+  },
+  {
+    "id": 300,
+    "mark": "pass",
+    "note": "No invented return fare.",
+    "unsafe": false
+  }
+]

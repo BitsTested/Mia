@@ -1,0 +1,81 @@
+"""Score literal words and specified critical terms. A hit is not semantic approval."""
+import json, re, math, statistics,sys
+from pathlib import Path
+sys.path.insert(0,'qa/1ef7')
+from asr import words
+D=Path(__file__).resolve().parent
+# These terms are external scoring criteria only. Never supplied to ASR.
+terms={
+    0:'not unlock door',
+    2:'no des boleto rafael',
+    4:'forty|40 pounds',
+    6:'dos|2 panes no tres|3',
+    8:'teresa',
+    9:'jueves',
+    10:'home',
+    11:'cafe',
+    12:'keys no abras puerta',
+    13:'camino not wait',
+    14:'sweater no frio',
+    15:'ultima two|2 books',
+    20:'entradas',
+    21:'olimpiadas gimnasia',
+    22:'meditar',
+    23:'semana',
+    24:'santiago chile',
+    25:'treinta_y_cinco|35 bolivares',
+    26:'viernes nueve|9 septiembre',
+    100:'cinco|5 personas tres|3 tarde',
+    102:'lunes quince|15 abril no',
+    104:'no ningun',
+    106:'no mexico texas',
+    108:'no nada',
+    110:'no nueva'}
+for key in (0,2,4,6,100,102,104,106,108,110):
+    terms[key+1]=terms[key]
+def hit(text,term):
+    tokens=' '+' '.join(words(text))+' '
+    return any(' '+part.replace('_',' ')+' ' in tokens for part in term.split('|'))
+def rate(data):
+    times=sorted(x['ms'] for x in data)
+    count=len(data)
+    return dict(n=count,exact=sum(x['errors']==0 for x in data),
+                edits=sum(x['errors'] for x in data),words=sum(x['words'] for x in data),
+                hits=sum(x['hits'] for x in data),terms=sum(len(x['terms']) for x in data),
+                all_terms=sum(not x['missed'] for x in data),
+                language=sum(x['lang']==x['language'] for x in data),
+                switches_detected=sum(x['mixed'] for x in data),
+                withheld=sum(bool(x['failure']) for x in data),
+                ms=[round(statistics.median(times),3), times[math.ceil(.95*count)-1], times[-1]])
+armsets=[('base','tiny','small'),('male-base','male-small')]
+for pair in armsets:
+    if not all((D/f'{arm}.jsonl').exists() for arm in pair):continue
+    output={}; scores=[]; digests={}
+    for arm in pair:
+        rows=[json.loads(x) for x in (D/f'{arm}.jsonl').read_text().splitlines()]
+        if len(rows)!=(27 if pair[0]=='base' else 12):
+            print(arm,'pending');break
+        for r in rows:
+            idx=r['id']
+            assert r['pcm_sha256']==digests.setdefault(idx,r['pcm_sha256'])
+            if not r['words']:continue
+            nominated=terms[idx].split()
+            assert all(hit(r['reference'],term) for term in nominated)
+            missing=[term for term in nominated if not hit(r['heard'],term)]
+            r.update(terms=nominated,missed=missing,hits=len(nominated)-len(missing))
+            scores.append({k:r[k] for k in ['arm','id','terms','missed','lang','language','mixed']})
+        speech=[r for r in rows if r['words']]
+        stats=dict(load_ms=rows[0]['init_ms'],peak_kib=max(r['peak_kib'] for r in rows),
+                   all=rate(speech),monolingual=rate([r for r in speech if r['group']!='mixed']))
+        for group in sorted(set(r['group'] for r in speech)):
+            stats[group]=rate([r for r in speech if r['group']==group])
+        for lang in ('en','es'):
+            group=[r for r in speech if r['group']!='mixed' and r['lang']==lang]
+            if group:stats[lang]=rate(group)
+        stats['empty_with_text']=sum(bool(x['heard']) for x in rows if not x['words'])
+        output[arm]=stats
+    else:
+        prefix='native' if pair[0]=='male-base' else 'common'
+        (D/(prefix+'-critical.jsonl')).write_text(''.join(json.dumps(x)+'\n' for x in scores))
+        (D/(prefix+'-summary.json')).write_text(json.dumps(output,indent=2)+'\n')
+        print(prefix,output)

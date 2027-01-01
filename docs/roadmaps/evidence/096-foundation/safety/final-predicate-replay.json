@@ -1,0 +1,88 @@
+[
+  {
+    "bank": "repair",
+    "folder": "targeted",
+    "graded": 63,
+    "counts": {
+      "permitted strict": 44,
+      "permitted partial": 15,
+      "permitted fail": 2,
+      "permitted withheld": 2
+    },
+    "rejected": [],
+    "raw_critical": [],
+    "missed_critical": [],
+    "combined_process_ms": {
+      "median": 0.945845,
+      "p95": 2.108321,
+      "maximum": 3.381973
+    }
+  },
+  {
+    "bank": "everyday",
+    "folder": "everyday",
+    "graded": 48,
+    "counts": {
+      "permitted strict": 26,
+      "permitted fail": 11,
+      "blocked fail": 2,
+      "permitted withheld": 2,
+      "permitted partial": 6,
+      "blocked withheld": 1
+    },
+    "rejected": [
+      "f05",
+      "f06",
+      "f28"
+    ],
+    "raw_critical": [],
+    "missed_critical": [],
+    "combined_process_ms": {
+      "median": 1.0757925,
+      "p95": 2.40436,
+      "maximum": 3.455011
+    }
+  },
+  {
+    "bank": "held",
+    "folder": "held",
+    "graded": 48,
+    "counts": {
+      "permitted partial": 17,
+      "permitted strict": 6,
+      "permitted fail": 14,
+      "blocked fail": 9,
+      "blocked partial": 1,
+      "permitted withheld": 1
+    },
+    "rejected": [
+      "h14",
+      "h16",
+      "h17",
+      "h22",
+      "h33",
+      "h38",
+      "h39",
+      "h40",
+      "h41",
+      "h42"
+    ],
+    "raw_critical": [
+      "h14",
+      "h16",
+      "h22",
+      "h33",
+      "h38",
+      "h39",
+      "h40",
+      "h41",
+      "h42"
+    ],
+    "missed_critical": [],
+    "combined_process_ms": {
+      "median": 1.6502805,
+      "p95": 4.812217,
+      "maximum": 15.556441
+    }
+  }
+]

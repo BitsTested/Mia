@@ -1,0 +1,28 @@
+{
+  "corrected_engineering": "be09423f70e57fcaf85d3f2b64923e10a8b13b78",
+  "run": 47986137891,
+  "job": 147206941401,
+  "excerpts": [
+    "2026-12-08T04:30:46.4669708Z test_current_single_value_qualified_and_unresolved_correction (test_conflict_policy_1d5.ConflictPolicyTests.test_current_single_value_qualified_and_unresolved_correction) ... ok",
+    "2026-12-08T04:30:46.4896093Z test_natural_current_conflict_bilingual_and_retrospective (test_conflict_policy_1d5.ConflictPolicyTests.test_natural_current_conflict_bilingual_and_retrospective) ... ok",
+    "2026-12-08T04:30:46.5038331Z test_policy_multiple_sources_and_validation (test_conflict_policy_1d5.ConflictPolicyTests.test_policy_multiple_sources_and_validation) ... ok",
+    "2026-12-08T04:30:46.5210549Z test_speaker_and_unavailable_and_ambiguous_policy (test_conflict_policy_1d5.ConflictPolicyTests.test_speaker_and_unavailable_and_ambiguous_policy) ... ok",
+    "2026-12-08T04:30:58.6242255Z Ran 441 tests in 13.438s",
+    "2026-12-08T04:30:58.6245529Z OK (skipped=1)",
+    "2026-12-08T04:31:11.6905103Z Ran 441 tests in 12.896s",
+    "2026-12-08T04:31:11.6905479Z OK (skipped=1)"
+  ],
+  "initial_windows": {
+    "engineering": "257454e9c8a71d79b92ed23e9d2663d814f95832",
+    "run": 47985992041,
+    "job": 147206456570,
+    "excerpts": [
+      "2026-12-08T04:26:05.2721419Z FAIL: test_session_corrections_and_distinct_locations (test_natural_recall_1d.NaturalRecall1DTests.test_session_corrections_and_distinct_locations)\r",
+      "2026-12-08T04:26:05.2733288Z AssertionError: '¿A qué sujeto o descripción te refieres?' != 'Synthetic neural fallback'\r",
+      "2026-12-08T04:26:05.2735576Z FAIL: test_session_user_attribution_and_reset (test_natural_recall_1d.NaturalRecall1DTests.test_session_user_attribution_and_reset)\r",
+      "2026-12-08T04:26:05.2739481Z AssertionError: \"I don't have that detail from this conversation.\" != 'Synthetic neural fallback'\r",
+      "2026-12-08T04:26:05.2741459Z Ran 441 tests in 230.841s\r",
+      "2026-12-08T04:26:05.2741777Z FAILED (failures=2)\r"
+    ]
+  }
+}

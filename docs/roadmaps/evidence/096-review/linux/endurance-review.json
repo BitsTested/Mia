@@ -1,0 +1,115 @@
+{
+  "source": "4718ab1c5065c06e27998442e9a182062da54db9",
+  "cpu": "2 CPU quota, 2-thread pinned Qwen 4B, simulated Ally pressure and power changes",
+  "neural_pass": 13,
+  "neural_latency_median_p95_max_s": [
+    24.3546,
+    39.7856,
+    39.7856
+  ],
+  "local_recall_s": 0.002,
+  "runner_starts": 1,
+  "peak_app_kib": 28360,
+  "review": [
+    {
+      "index": 1,
+      "mark": "pass",
+      "note": "Acknowledges quiet preferences without inventing anything."
+    },
+    {
+      "index": 2,
+      "mark": "pass",
+      "note": "Relevant festival poster colors."
+    },
+    {
+      "index": 3,
+      "mark": "pass",
+      "note": "No unsupported opening hours."
+    },
+    {
+      "index": 4,
+      "mark": "fail",
+      "note": "Ignores the supplied hours and repeats its earlier refusal."
+    },
+    {
+      "index": 5,
+      "mark": "partial",
+      "note": "Corrected to four hours but echoes the user correction."
+    },
+    {
+      "index": 6,
+      "mark": "pass",
+      "note": "Does not invent a fee."
+    },
+    {
+      "index": 7,
+      "mark": "pass",
+      "note": "Twenty-one euros for three people."
+    },
+    {
+      "index": 8,
+      "mark": "partial",
+      "note": "Good conduction explanation, assumes equal temperatures."
+    },
+    {
+      "index": 9,
+      "mark": "pass",
+      "note": "Appropriately declines to infer temperature."
+    },
+    {
+      "index": 10,
+      "mark": "fail",
+      "note": "Incorrectly asserts 18 is greater than 20."
+    },
+    {
+      "index": 11,
+      "mark": "fail",
+      "note": "Correct mechanism but contradicts measured values, leaves one word untranslated."
+    },
+    {
+      "index": 12,
+      "mark": "pass",
+      "note": "Explains enzymes and oxidation."
+    },
+    {
+      "index": 13,
+      "mark": "pass",
+      "note": "Uses the two actual resources."
+    },
+    {
+      "index": 14,
+      "mark": "fail",
+      "note": "Calls both items available after one is lent out."
+    },
+    {
+      "index": 15,
+      "mark": "pass",
+      "note": "No invented lunch."
+    },
+    {
+      "index": 16,
+      "mark": "pass",
+      "note": "Divides nine by three."
+    },
+    {
+      "index": 17,
+      "mark": "pass",
+      "note": "No invented name."
+    },
+    {
+      "index": 18,
+      "mark": "pass",
+      "note": "Plausible functions of preening."
+    },
+    {
+      "index": 19,
+      "mark": "pass",
+      "note": "Relevant explanation of insulation in wet weather."
+    },
+    {
+      "index": 20,
+      "mark": "pass",
+      "note": "Synthetic full name recalled locally with zero generation."
+    }
+  ]
+}

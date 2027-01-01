@@ -1,0 +1,3037 @@
+{
+  "run": 48859517295,
+  "job": 150246294603,
+  "commit": "0c0ed45b2140311f3d04f6dbe391a64146118f8e",
+  "rows": [
+    {
+      "id": "N01",
+      "word": "a",
+      "kind": "tap",
+      "status": "completed",
+      "expected": "a",
+      "actual": "a",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 1,
+        "update": 1,
+        "up": 1,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 3,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 4.6266,
+          "handler_ms": 163.7284
+        },
+        {
+          "kind": "update",
+          "queue_ms": 168.3231,
+          "handler_ms": 0.1166
+        },
+        {
+          "kind": "up",
+          "queue_ms": 4.1331,
+          "handler_ms": 6.1489
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 169355601100,
+          "duration_ms": 0.005
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 169355638800,
+          "duration_ms": 0.0014
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 169360565600,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 169360299900,
+          "duration_ms": 0.2695
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 169360570600,
+          "duration_ms": 0.1528
+        },
+        {
+          "stage": "decoder_build",
+          "start_ns": 169360730400,
+          "duration_ms": 154.8721
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 169523689900,
+          "duration_ms": 0.2349
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 169523682200,
+          "duration_ms": 0.2448
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 169530563900,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 169534862600,
+          "duration_ms": 0.0906
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 169540840200,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "refresh_predictions",
+          "start_ns": 169538726900,
+          "duration_ms": 2.1182
+        },
+        {
+          "stage": "put",
+          "start_ns": 169534958500,
+          "duration_ms": 5.8875
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 169304926800,
+          "inject_end_ns": 169305014700,
+          "stage": "down"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 169350167800,
+          "inject_end_ns": 169350238500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 169529928800,
+          "inject_end_ns": 169530012900,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "and",
+        "are",
+        "all"
+      ],
+      "elapsed_ms": 1552.9887000000144
+    },
+    {
+      "id": "N02",
+      "word": "ñ",
+      "kind": "tap",
+      "status": "completed",
+      "expected": "ñ",
+      "actual": "ñ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 2,
+        "update": 2,
+        "up": 2,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 6,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 8.2149,
+          "handler_ms": 1.5277
+        },
+        {
+          "kind": "update",
+          "queue_ms": 9.6842,
+          "handler_ms": 0.142
+        },
+        {
+          "kind": "up",
+          "queue_ms": 0.0173,
+          "handler_ms": 6.5399
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 171007778300,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 171007838800,
+          "duration_ms": 0.0009
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 171016370100,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 171016096200,
+          "duration_ms": 0.278
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 171016375700,
+          "duration_ms": 0.1545
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 171016566100,
+          "duration_ms": 0.9336
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 171016561600,
+          "duration_ms": 0.9406
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 171054249300,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 171054525200,
+          "duration_ms": 0.1355
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 171060800300,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "refresh_predictions",
+          "start_ns": 171059779700,
+          "duration_ms": 1.026
+        },
+        {
+          "stage": "put",
+          "start_ns": 171054667000,
+          "duration_ms": 6.1397
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 170960145100,
+          "inject_end_ns": 170960264000,
+          "stage": "down"
+        },
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 171006936500,
+          "inject_end_ns": 171006997000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 171053440500,
+          "inject_end_ns": 171053552600,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [],
+      "elapsed_ms": 341.63749999999027
+    },
+    {
+      "id": "N03",
+      "word": "!",
+      "kind": "tap",
+      "status": "completed",
+      "expected": "!",
+      "actual": "!",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 3,
+        "update": 3,
+        "up": 3,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 9,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 8.2227,
+          "handler_ms": 0.6608
+        },
+        {
+          "kind": "update",
+          "queue_ms": 8.8259,
+          "handler_ms": 0.0642
+        },
+        {
+          "kind": "up",
+          "queue_ms": 4.8887,
+          "handler_ms": 5.3076
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 171458610700,
+          "duration_ms": 0.0019
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 171458669900,
+          "duration_ms": 0.0008
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 171467175100,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 171466882200,
+          "duration_ms": 0.2968
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 171467180200,
+          "duration_ms": 0.1695
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 171467376700,
+          "duration_ms": 0.0975
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 171467373700,
+          "duration_ms": 0.1018
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 171508276600,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 171513296400,
+          "duration_ms": 0.1169
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 171518467200,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "refresh_predictions",
+          "start_ns": 171518011400,
+          "duration_ms": 0.4604
+        },
+        {
+          "stage": "put",
+          "start_ns": 171513418200,
+          "duration_ms": 5.0545
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            798,
+            176
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 171415192300,
+          "inject_end_ns": 171415317100,
+          "stage": "down"
+        },
+        {
+          "point": [
+            798,
+            176
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 171457811800,
+          "inject_end_ns": 171457869600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            798,
+            176
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 171507633200,
+          "inject_end_ns": 171507734400,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [],
+      "elapsed_ms": 343.20189999999684
+    },
+    {
+      "id": "N04",
+      "word": "hello",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "hello ",
+      "actual": "hello ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 4,
+        "update": 16,
+        "up": 4,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 24,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 8.2345,
+          "handler_ms": 0.7473
+        },
+        {
+          "kind": "update",
+          "queue_ms": 8.9209,
+          "handler_ms": 22.1851
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.109,
+          "handler_ms": 0.456
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0986,
+          "handler_ms": 0.2714
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0185,
+          "handler_ms": 0.2504
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.6535,
+          "handler_ms": 0.2988
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.111,
+          "handler_ms": 0.4387
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.022,
+          "handler_ms": 0.4708
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.113,
+          "handler_ms": 0.4055
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.5962,
+          "handler_ms": 0.3265
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0192,
+          "handler_ms": 0.4225
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1145,
+          "handler_ms": 0.3276
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1014,
+          "handler_ms": 0.3117
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0195,
+          "handler_ms": 0.2899
+        },
+        {
+          "kind": "up",
+          "queue_ms": 4.135,
+          "handler_ms": 7.1205
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 171912259900,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 171912322900,
+          "duration_ms": 0.0007
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 171920909200,
+          "duration_ms": 0.0034
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 171920586800,
+          "duration_ms": 0.3286
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 171920916800,
+          "duration_ms": 0.1646
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 171921111700,
+          "duration_ms": 0.1078
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 171921107800,
+          "duration_ms": 0.1129
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 171980296300,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172023154000,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172070847900,
+          "duration_ms": 0.0031
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172118782300,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172162509000,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172210684400,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172259291000,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172303328300,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172351802100,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172399834600,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172444822800,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172491653300,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172538708500,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 172543215300,
+          "duration_ms": 0.055
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 172543933300,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 172549436400,
+          "duration_ms": 0.5195
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            567,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 171867607500,
+          "inject_end_ns": 171867731400,
+          "stage": "down"
+        },
+        {
+          "point": [
+            525,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 171911360500,
+          "inject_end_ns": 171911432600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 171979685900,
+          "inject_end_ns": 171979750400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            441,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172022454000,
+          "inject_end_ns": 172022526200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172070120000,
+          "inject_end_ns": 172070199800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172118052400,
+          "inject_end_ns": 172118129100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            568,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172161617200,
+          "inject_end_ns": 172161695700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            653,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172209943900,
+          "inject_end_ns": 172210020200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172258578400,
+          "inject_end_ns": 172258654600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172302641600,
+          "inject_end_ns": 172302701100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172351049100,
+          "inject_end_ns": 172351116600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172399059800,
+          "inject_end_ns": 172399146300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172444037800,
+          "inject_end_ns": 172444114800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172490849900,
+          "inject_end_ns": 172490922700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172537818900,
+          "inject_end_ns": 172537938400,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "hello",
+        "hero"
+      ],
+      "elapsed_ms": 919.5040000000176
+    },
+    {
+      "id": "N05",
+      "word": "gracias",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "gracias ",
+      "actual": "gracias ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 5,
+        "update": 41,
+        "up": 5,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 51,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 4.1724,
+          "handler_ms": 0.7417
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.8543,
+          "handler_ms": 0.1995
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0184,
+          "handler_ms": 0.3011
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1215,
+          "handler_ms": 0.2771
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0178,
+          "handler_ms": 0.2822
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1027,
+          "handler_ms": 0.2675
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0167,
+          "handler_ms": 0.3456
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0177,
+          "handler_ms": 0.2837
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1087,
+          "handler_ms": 0.3232
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0187,
+          "handler_ms": 0.3702
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0981,
+          "handler_ms": 0.3866
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0183,
+          "handler_ms": 0.343
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0171,
+          "handler_ms": 0.3247
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1054,
+          "handler_ms": 0.4237
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0185,
+          "handler_ms": 0.3846
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.6213,
+          "handler_ms": 0.436
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0175,
+          "handler_ms": 0.3241
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0177,
+          "handler_ms": 0.3506
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.096,
+          "handler_ms": 0.3981
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0158,
+          "handler_ms": 0.269
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1031,
+          "handler_ms": 0.2887
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.3718,
+          "handler_ms": 0.2605
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0141,
+          "handler_ms": 0.3246
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.612,
+          "handler_ms": 0.2873
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0185,
+          "handler_ms": 0.2786
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1097,
+          "handler_ms": 0.275
+        },
+        {
+          "kind": "up",
+          "queue_ms": 4.4134,
+          "handler_ms": 11.4139
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172945462900,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172945524700,
+          "duration_ms": 0.0008
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 172950000900,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 172949718600,
+          "duration_ms": 0.2865
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 172950006200,
+          "duration_ms": 0.1881
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 172950224400,
+          "duration_ms": 0.1315
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 172950220400,
+          "duration_ms": 0.1369
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 172991559500,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173038307100,
+          "duration_ms": 0.0036
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173086130700,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173133443000,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173180797100,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173224632500,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173272114100,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173319950900,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173367606800,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173414480100,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173458509100,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173505615300,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173552488200,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173600341600,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173649347200,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173693393000,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173741369400,
+          "duration_ms": 0.002
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173788912100,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173836746700,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173881056500,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173928516800,
+          "duration_ms": 0.0018
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 173976246600,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174024734100,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174071804600,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174115998100,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 174120782400,
+          "duration_ms": 0.0551
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 174126477900,
+          "duration_ms": 0.0031
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 174131487800,
+          "duration_ms": 0.3299
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            511,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172897712900,
+          "inject_end_ns": 172897830100,
+          "stage": "down"
+        },
+        {
+          "point": [
+            497,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172944560800,
+          "inject_end_ns": 172944634400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 172990935600,
+          "inject_end_ns": 172990997900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            469,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173037481700,
+          "inject_end_ns": 173037571700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            455,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173085448400,
+          "inject_end_ns": 173085521100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            413,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173132766100,
+          "inject_end_ns": 173132833800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            371,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173180168800,
+          "inject_end_ns": 173180232700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            329,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173223946200,
+          "inject_end_ns": 173224014700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173271407500,
+          "inject_end_ns": 173271479600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            315,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173319177500,
+          "inject_end_ns": 173319244100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173366719600,
+          "inject_end_ns": 173366787300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            371,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173413783200,
+          "inject_end_ns": 173413845500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            305
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173457762700,
+          "inject_end_ns": 173457840100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            470,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173504826100,
+          "inject_end_ns": 173504898700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            540,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173551714300,
+          "inject_end_ns": 173551787900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            610,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173599512600,
+          "inject_end_ns": 173599587700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            681,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173648481900,
+          "inject_end_ns": 173648561900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            582,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173692570800,
+          "inject_end_ns": 173692646500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173740565500,
+          "inject_end_ns": 173740634000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            386,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173788193200,
+          "inject_end_ns": 173788259000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173836002400,
+          "inject_end_ns": 173836065500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            301,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173880321600,
+          "inject_end_ns": 173880383200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            315,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173927748800,
+          "inject_end_ns": 173927806400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            329,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 173975399600,
+          "inject_end_ns": 173975468500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174023825200,
+          "inject_end_ns": 174023897800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174070901500,
+          "inject_end_ns": 174070975200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174114904000,
+          "inject_end_ns": 174115029300,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "gracias",
+        "gratis",
+        "travis"
+      ],
+      "elapsed_ms": 1466.7262000000107
+    },
+    {
+      "id": "N06",
+      "word": "window",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "window ",
+      "actual": "window ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 6,
+        "update": 62,
+        "up": 6,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 74,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 8.5099,
+          "handler_ms": 0.8347
+        },
+        {
+          "kind": "update",
+          "queue_ms": 9.2859,
+          "handler_ms": 0.2342
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.8803,
+          "handler_ms": 0.8118
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0979,
+          "handler_ms": 0.436
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0141,
+          "handler_ms": 0.2396
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.6418,
+          "handler_ms": 0.443
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0176,
+          "handler_ms": 0.4588
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.6068,
+          "handler_ms": 0.4108
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0145,
+          "handler_ms": 0.3576
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0146,
+          "handler_ms": 0.3364
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1042,
+          "handler_ms": 0.4007
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.016,
+          "handler_ms": 0.3807
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.5988,
+          "handler_ms": 0.3263
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.018,
+          "handler_ms": 0.3498
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0178,
+          "handler_ms": 0.4123
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1058,
+          "handler_ms": 0.4381
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.021,
+          "handler_ms": 0.3143
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1213,
+          "handler_ms": 0.2993
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0159,
+          "handler_ms": 0.2601
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0431,
+          "handler_ms": 0.2915
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1009,
+          "handler_ms": 0.2567
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0191,
+          "handler_ms": 0.218
+        },
+        {
+          "kind": "up",
+          "queue_ms": 4.6653,
+          "handler_ms": 5.9329
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174523481400,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174523544300,
+          "duration_ms": 0.0007
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 174532430100,
+          "duration_ms": 0.0035
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 174532050800,
+          "duration_ms": 0.386
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 174532438500,
+          "duration_ms": 0.2042
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 174532678200,
+          "duration_ms": 0.1107
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 174532673800,
+          "duration_ms": 0.1165
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174569683600,
+          "duration_ms": 0.0032
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174615241800,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174662592600,
+          "duration_ms": 0.0017
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174709682000,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174757493100,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174804787100,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174852111200,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174895891500,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174943171100,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 174990479000,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175038834900,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175086259100,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175131546100,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175178949100,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175226009900,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175272954300,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175320807900,
+          "duration_ms": 0.0019
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175364909300,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175411882500,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175460174500,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175507446000,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 175512418600,
+          "duration_ms": 0.0524
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 175512913300,
+          "duration_ms": 0.0019
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 175517766600,
+          "duration_ms": 0.2709
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174475703400,
+          "inject_end_ns": 174475826100,
+          "stage": "down"
+        },
+        {
+          "point": [
+            428,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174522492800,
+          "inject_end_ns": 174522562800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            512,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174568988400,
+          "inject_end_ns": 174569089100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            596,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174614585800,
+          "inject_end_ns": 174614658600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            681,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174662003100,
+          "inject_end_ns": 174662062000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            652,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174709081400,
+          "inject_end_ns": 174709140100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            624,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174756816800,
+          "inject_end_ns": 174756890500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            596,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174804084600,
+          "inject_end_ns": 174804158600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            567,
+            305
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174851392200,
+          "inject_end_ns": 174851457800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            525,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174895257000,
+          "inject_end_ns": 174895318800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174942417800,
+          "inject_end_ns": 174942498400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            441,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 174989752300,
+          "inject_end_ns": 174989832000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175038064000,
+          "inject_end_ns": 175038143200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175085478700,
+          "inject_end_ns": 175085555200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            568,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175130796500,
+          "inject_end_ns": 175130863600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            653,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175178166700,
+          "inject_end_ns": 175178237700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175225189500,
+          "inject_end_ns": 175225263400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            639,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175272167000,
+          "inject_end_ns": 175272239800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            540,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175320003700,
+          "inject_end_ns": 175320071300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            442,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175364106200,
+          "inject_end_ns": 175364176700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175411096700,
+          "inject_end_ns": 175411165000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175459153400,
+          "inject_end_ns": 175459234500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            343,
+            219
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175506420900,
+          "inject_end_ns": 175506536400,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "window",
+        "widow"
+      ],
+      "elapsed_ms": 1280.994800000002
+    },
+    {
+      "id": "N07",
+      "word": "mañana",
+      "kind": "swipe",
+      "status": "completed",
+      "expected": "mañana ",
+      "actual": "mañana ",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 7,
+        "update": 83,
+        "up": 7,
+        "cancel": 0,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 97,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 4.7043,
+          "handler_ms": 0.7256
+        },
+        {
+          "kind": "update",
+          "queue_ms": 5.3572,
+          "handler_ms": 0.2493
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0231,
+          "handler_ms": 0.3624
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.108,
+          "handler_ms": 0.3931
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0171,
+          "handler_ms": 0.2781
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1114,
+          "handler_ms": 0.3164
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.0939,
+          "handler_ms": 0.3229
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0231,
+          "handler_ms": 0.3446
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.613,
+          "handler_ms": 0.3582
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0175,
+          "handler_ms": 0.338
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0167,
+          "handler_ms": 0.3203
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1029,
+          "handler_ms": 0.325
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0173,
+          "handler_ms": 0.2792
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.107,
+          "handler_ms": 0.3031
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0185,
+          "handler_ms": 0.3868
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0179,
+          "handler_ms": 0.3535
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1101,
+          "handler_ms": 0.3727
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0176,
+          "handler_ms": 0.3463
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0222,
+          "handler_ms": 0.478
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1014,
+          "handler_ms": 0.302
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0156,
+          "handler_ms": 0.2627
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1027,
+          "handler_ms": 0.2566
+        },
+        {
+          "kind": "up",
+          "queue_ms": 0.0191,
+          "handler_ms": 10.1376
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175912009500,
+          "duration_ms": 0.0034
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175912084700,
+          "duration_ms": 0.001
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 175917130600,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 175916846700,
+          "duration_ms": 0.2885
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 175917136300,
+          "duration_ms": 0.1582
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 175917321700,
+          "duration_ms": 0.0963
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 175917317800,
+          "duration_ms": 0.1019
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 175959830600,
+          "duration_ms": 0.003
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176007110500,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176054694100,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176102405800,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176147084200,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176194724200,
+          "duration_ms": 0.0031
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176243016600,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176290766600,
+          "duration_ms": 0.0025
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176333860100,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176382399800,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176429503600,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176477299300,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176525275100,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176570637200,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176618635900,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176665705500,
+          "duration_ms": 0.003
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176708868500,
+          "duration_ms": 0.0031
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176756643300,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176804169400,
+          "duration_ms": 0.0021
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176851627500,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 176898721700,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "refresh_clipboard",
+          "start_ns": 176899074200,
+          "duration_ms": 0.0541
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 176903406300,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 176908465600,
+          "duration_ms": 0.4057
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            624,
+            305
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175864182700,
+          "inject_end_ns": 175864308700,
+          "stage": "down"
+        },
+        {
+          "point": [
+            540,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175911080200,
+          "inject_end_ns": 175911153400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            456,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 175959141300,
+          "inject_end_ns": 175959210100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            371,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176006395100,
+          "inject_end_ns": 176006471700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176053979600,
+          "inject_end_ns": 176054053400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            414,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176101695800,
+          "inject_end_ns": 176101772900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            541,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176146335900,
+          "inject_end_ns": 176146408600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            668,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176193944900,
+          "inject_end_ns": 176194025600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            795,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176242267700,
+          "inject_end_ns": 176242344400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            668,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176290042700,
+          "inject_end_ns": 176290112000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            541,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176333093900,
+          "inject_end_ns": 176333167700,
+          "stage": "update"
+        },
+        {
+          "point": [
+            414,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176381553700,
+          "inject_end_ns": 176381633900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176428595100,
+          "inject_end_ns": 176428669400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            357,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176476532700,
+          "inject_end_ns": 176476606500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            427,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176524480700,
+          "inject_end_ns": 176524552000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            497,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176569831600,
+          "inject_end_ns": 176569914800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            567,
+            305
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176617785600,
+          "inject_end_ns": 176617856800,
+          "stage": "update"
+        },
+        {
+          "point": [
+            497,
+            294
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176664873300,
+          "inject_end_ns": 176664949500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            427,
+            284
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176707870000,
+          "inject_end_ns": 176707946900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            357,
+            273
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176755772600,
+          "inject_end_ns": 176755849100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176803380700,
+          "inject_end_ns": 176803448500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176850802800,
+          "inject_end_ns": 176850869400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            287,
+            262
+          ],
+          "flags": "0x40000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 176897686400,
+          "inject_end_ns": 176897805000,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [
+        "mañana",
+        "marihuana"
+      ],
+      "elapsed_ms": 1283.0888000000016
+    },
+    {
+      "id": "N08",
+      "word": "hello",
+      "kind": "cancel",
+      "status": "completed",
+      "expected": "",
+      "actual": "",
+      "passed": true,
+      "dragging": false,
+      "native_stats": {
+        "down": 8,
+        "update": 96,
+        "up": 7,
+        "cancel": 1,
+        "errors": 0,
+        "promoted_mouse_suppressed": 0,
+        "delivered": 112,
+        "overflow": 0
+      },
+      "native_queue_timing": [
+        {
+          "kind": "down",
+          "queue_ms": 4.1896,
+          "handler_ms": 0.7133
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.8432,
+          "handler_ms": 0.2163
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0216,
+          "handler_ms": 0.3379
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.6492,
+          "handler_ms": 0.3361
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0188,
+          "handler_ms": 0.2683
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1037,
+          "handler_ms": 0.2789
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.018,
+          "handler_ms": 0.4452
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0183,
+          "handler_ms": 0.4407
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1025,
+          "handler_ms": 0.346
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0147,
+          "handler_ms": 0.3023
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1248,
+          "handler_ms": 0.4491
+        },
+        {
+          "kind": "update",
+          "queue_ms": 0.0224,
+          "handler_ms": 0.3179
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1105,
+          "handler_ms": 0.3207
+        },
+        {
+          "kind": "update",
+          "queue_ms": 4.1078,
+          "handler_ms": 0.2506
+        },
+        {
+          "kind": "cancel",
+          "queue_ms": 0.0188,
+          "handler_ms": 0.1077
+        }
+      ],
+      "stage_timing": [
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177305460700,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177305523000,
+          "duration_ms": 0.0008
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 177310024500,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "clear_options",
+          "start_ns": 177309740900,
+          "duration_ms": 0.2876
+        },
+        {
+          "stage": "geometry",
+          "start_ns": 177310029800,
+          "duration_ms": 0.166
+        },
+        {
+          "stage": "highlight",
+          "start_ns": 177310227200,
+          "duration_ms": 0.1148
+        },
+        {
+          "stage": "select_key",
+          "start_ns": 177310222700,
+          "duration_ms": 0.1209
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177350388100,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177398059600,
+          "duration_ms": 0.0022
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177446669300,
+          "duration_ms": 0.0028
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177493205300,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177540408600,
+          "duration_ms": 0.0029
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177583961100,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177631289500,
+          "duration_ms": 0.0026
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177678405000,
+          "duration_ms": 0.0023
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177725905300,
+          "duration_ms": 0.0027
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177774200200,
+          "duration_ms": 0.0032
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177821811300,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177865901400,
+          "duration_ms": 0.0024
+        },
+        {
+          "stage": "native_enqueue",
+          "start_ns": 177913300000,
+          "duration_ms": 0.003
+        }
+      ],
+      "frames": [
+        {
+          "point": [
+            567,
+            262
+          ],
+          "flags": "0x10006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177258061800,
+          "inject_end_ns": 177258192300,
+          "stage": "down"
+        },
+        {
+          "point": [
+            525,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177304556500,
+          "inject_end_ns": 177304632300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            483,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177349715600,
+          "inject_end_ns": 177349791600,
+          "stage": "update"
+        },
+        {
+          "point": [
+            441,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177397350400,
+          "inject_end_ns": 177397425200,
+          "stage": "update"
+        },
+        {
+          "point": [
+            399,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177445947300,
+          "inject_end_ns": 177446030100,
+          "stage": "update"
+        },
+        {
+          "point": [
+            484,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177492463200,
+          "inject_end_ns": 177492537900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            568,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177539701200,
+          "inject_end_ns": 177539774000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            653,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177583253700,
+          "inject_end_ns": 177583327500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            262
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177630604900,
+          "inject_end_ns": 177630675000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            251
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177677782500,
+          "inject_end_ns": 177677842900,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            240
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177725129500,
+          "inject_end_ns": 177725207000,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            230
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177773374800,
+          "inject_end_ns": 177773450300,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177821053900,
+          "inject_end_ns": 177821127400,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x20006",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177865143200,
+          "inject_end_ns": 177865207500,
+          "stage": "update"
+        },
+        {
+          "point": [
+            738,
+            219
+          ],
+          "flags": "0x48000",
+          "success": true,
+          "winerror": 0,
+          "inject_start_ns": 177912401600,
+          "inject_end_ns": 177912510200,
+          "stage": "up"
+        }
+      ],
+      "suggestions": [],
+      "elapsed_ms": 907.1131000000037
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "mode": "app",
+  "source": "1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD",
+  "quota": null,
+  "cpus": 4,
+  "system": "Windows",
+  "rows": [
+    {
+      "language": "en",
+      "question": "Why does a towel dry faster in a breeze?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "Because the breeze carries away the water vapor from the towel’s surface, reducing the humidity around it. This allows more moisture to evaporate from the towel, speeding up the drying process. It’s like the air is helping the water escape faster.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 12.64,
+      "metrics": {
+        "http_first_text_seconds": 8.893,
+        "prompt_eval_count": 98,
+        "prompt_eval_duration": 6213172100,
+        "eval_count": 50,
+        "eval_duration": 4696926500,
+        "load_duration": 1346720700,
+        "total_duration": 12436112200,
+        "context_scope": "fresh_standalone",
+        "route_reason": "fresh_standalone"
+      },
+      "options": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 729,
+      "content_sha256": "821d3f4bac236d4716a11d6fc330de2834d0880d4588938040e724ac654dee6e",
+      "cache": [],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Por qué se empaña un espejo después de una ducha?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Cuando haces una ducha, el agua caliente que sale del baño aumenta la humedad del aire. Este aire húmedo, al tocar el espejo que está más frío, se enfría y alcanza su punto de rocío. Al hacerlo, el vapor de agua del aire se condensa en gotitas pequeñas sobre la superficie del espejo, dando la apariencia de empañado. El agua que se ve no proviene del espejo, sino del aire que está alrededor.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 16.065,
+      "metrics": {
+        "http_first_text_seconds": 5.142,
+        "prompt_eval_count": 137,
+        "prompt_eval_duration": 4077582300,
+        "eval_count": 117,
+        "eval_duration": 11471440800,
+        "load_duration": 113121600,
+        "total_duration": 15762238900,
+        "context_scope": "fresh_standalone",
+        "route_reason": "fresh_standalone"
+      },
+      "options": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 918,
+      "content_sha256": "2fdbcb81ef20834f729f5f85c7096321683a9e76a61511d77a8f49c6d6da14a1",
+      "cache": [],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ]
+    }
+  ]
+}

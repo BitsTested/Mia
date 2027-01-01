@@ -1,0 +1,45 @@
+name: MIA 1D natural and forced memory comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'evaluate_1d_memory.py'
+      - '.github/workflows/092-memory-conversation.yml'
+permissions:
+  contents: read
+jobs:
+  paired:
+    name: ${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [compact, scoped]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Recover immutable approved baseline
+        run: git worktree add --detach "$RUNNER_TEMP/mia-baseline" 68b81f9b894b4d1c5fb540de0839bbe33e5c75f3
+      - name: Start isolated pinned CPU runtime
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Pull approved model into isolated hosted server
+        run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Matched natural and forced memory evaluation
+        run: python3 evaluate_1d_memory.py --baseline-root "$RUNNER_TEMP/mia-baseline" --mode ${{ matrix.mode }} --output memory-1d.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: memory-1d-${{ matrix.mode }}
+          path: memory-1d.json
+          if-no-files-found: warn
+      - name: Clean up isolated server
+        if: always()
+        run: docker rm -f mia-ollama || true

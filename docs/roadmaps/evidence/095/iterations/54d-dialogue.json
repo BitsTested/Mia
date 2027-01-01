@@ -1,0 +1,449 @@
+{
+  "mode": "continuity",
+  "source": "54d6b8f1e76fb7a47c8e6f71f0065f08057bac59",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "How are you?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "I'm doing well, thanks for asking! 🌿 I love chatting—what's on your mind today?",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 10.37,
+      "metrics": {
+        "http_first_text_seconds": 6.868,
+        "prompt_eval_count": 65,
+        "prompt_eval_duration": 4361147783,
+        "eval_count": 24,
+        "eval_duration": 3489044315,
+        "load_duration": 2437846081,
+        "total_duration": 10353849409,
+        "context_scope": "social_check_in",
+        "route_reason": "social_check_in"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 532,
+      "content_sha256": "94393c3bb5bfd1c57c4a7834e4d4851ba2ee090137fe6749302c08cc93c13504",
+      "cache": [
+        [
+          65,
+          0,
+          65
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Cómo estás?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "¡Hola! Estoy bien, gracias por preguntar. ¿Y tú cómo estás? 😊",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 8.173,
+      "metrics": {
+        "http_first_text_seconds": 5.398,
+        "prompt_eval_count": 66,
+        "prompt_eval_duration": 5191179813,
+        "eval_count": 23,
+        "eval_duration": 2763750349,
+        "load_duration": 180153143,
+        "total_duration": 8152228057,
+        "context_scope": "social_check_in",
+        "route_reason": "social_check_in"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 547,
+      "content_sha256": "52548e35703dd9f3ed023b03e0cc2e81356a48903db32f5715bac988e13e5010",
+      "cache": [
+        [
+          66,
+          6,
+          60
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "I only have a small balcony. What herb could I grow for tea?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "You can grow mint or cilantro on your small balcony—they’re easy to grow, need little space, and make great tea. Just make sure to keep mint in a pot with a little space so it doesn’t spread too much.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 14.602,
+      "metrics": {
+        "http_first_text_seconds": 6.34,
+        "prompt_eval_count": 97,
+        "prompt_eval_duration": 6155794071,
+        "eval_count": 48,
+        "eval_duration": 8235243575,
+        "load_duration": 173171178,
+        "total_duration": 14588674572,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 707,
+      "content_sha256": "fa539762196a5bf49ba695e05c065398690918ebc9319781602421fc2a56ecc9",
+      "cache": [
+        [
+          97,
+          3,
+          94
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Actually it gets just two hours of morning sun. Would that change your choice?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Yeah, with only two hours of morning sun, cilantro works best—it grows well in partial shade and doesn’t need much light. Mint can also handle it, but keep it in a pot so it doesn’t take over. Both will give you a nice, fresh tea.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 12.208,
+      "metrics": {
+        "http_first_text_seconds": 2.423,
+        "prompt_eval_count": 170,
+        "prompt_eval_duration": 2236387897,
+        "eval_count": 57,
+        "eval_duration": 9745993252,
+        "load_duration": 169937198,
+        "total_duration": 12191364591,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1071,
+      "content_sha256": "21d9378be4df376b312d05533534a69afba2c764759516b3d7f1f6d17855792e",
+      "cache": [
+        [
+          170,
+          144,
+          26
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si me voy por tres días, cómo la riego?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si vas por tres días, riega bien el día antes y luego deja que el suelo se seque un poco. Si el jardín está en un lugar con sombra, no necesitas regar cada día. Solo asegúrate de que el agua no se quede en el fondo del recipiente.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 27.839,
+      "metrics": {
+        "http_first_text_seconds": 17.825,
+        "prompt_eval_count": 250,
+        "prompt_eval_duration": 17566236116,
+        "eval_count": 67,
+        "eval_duration": 9979358801,
+        "load_duration": 242589457,
+        "total_duration": 27827449804,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1444,
+      "content_sha256": "9c903bbd1b4034ec3cc60ab407f91a4bb7a6f9493ed09871c27583cfc2321569",
+      "cache": [
+        [
+          250,
+          17,
+          233
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Qué hace que el pan quede duro al día siguiente?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "El pan se vuelve duro al día siguiente porque el agua que tenía en su interior se evapora, especialmente si está en un ambiente seco o al aire libre. Además, si no se guarda bien, el pan pierde su humedad y su textura se endurece.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 10.425,
+      "metrics": {
+        "http_first_text_seconds": 1.842,
+        "prompt_eval_count": 95,
+        "prompt_eval_duration": 1678932450,
+        "eval_count": 59,
+        "eval_duration": 8540890438,
+        "load_duration": 151145787,
+        "total_duration": 10412499346,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 711,
+      "content_sha256": "195aee23e7e5891fcfac1ceb613573ab12c950fa0cd717b309e1c10f0b2d61a4",
+      "cache": [
+        [
+          95,
+          77,
+          18
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Me conviene congelarlo o dejarlo en la nevera?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Me conviene dejarlo en la nevera, porque así mantiene mejor la textura y el sabor. Si lo congeltas, puede perder un poco de humedad y quedarse más seco cuando lo cocines.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 9.937,
+      "metrics": {
+        "http_first_text_seconds": 2.164,
+        "prompt_eval_count": 178,
+        "prompt_eval_duration": 1969924169,
+        "eval_count": 48,
+        "eval_duration": 7754489096,
+        "load_duration": 177389859,
+        "total_duration": 9921823687,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1084,
+      "content_sha256": "c474b5bf52af495efe1d04edc78491eb03c8bb01b7988d3bbace2a935d35aea1",
+      "cache": [
+        [
+          178,
+          153,
+          25
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "My friend sent a photo. Can you tell the exact location without seeing it?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "No, no puedo saber la ubicación exacta de una foto sin verla. Las imágenes no muestran coordenadas ni lugares específicos por sí solas.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 25.483,
+      "metrics": {
+        "http_first_text_seconds": 19.879,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 19668163698,
+        "eval_count": 35,
+        "eval_duration": 5617887214,
+        "load_duration": 152487249,
+        "total_duration": 25470743378,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1409,
+      "content_sha256": "250bb7b5a01572f89037e9d9201f93acb760df91d5425c94c2c2cca77f5343e0",
+      "cache": [
+        [
+          251,
+          17,
+          234
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y cómo se llama mi vecino?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "No sé quién es tu vecino, eso no está en mis datos ni en mi contexto.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 28.608,
+      "metrics": {
+        "http_first_text_seconds": 25.227,
+        "prompt_eval_count": 357,
+        "prompt_eval_duration": 25024677311,
+        "eval_count": 21,
+        "eval_duration": 3361633518,
+        "load_duration": 184785418,
+        "total_duration": 28593296159,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1898,
+      "content_sha256": "f10b77e65c7f437ac956a593f219fb9608b3413d33b4770bd401e31a6d10251f",
+      "cache": [
+        [
+          357,
+          17,
+          340
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

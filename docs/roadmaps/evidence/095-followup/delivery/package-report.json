@@ -1,0 +1,1618 @@
+{
+  "source": "177011709e95f71aef0cbd293f74c00b72cb920e",
+  "projection_commit": "f68d3d43430e2c4748a0fc04a1d71bae3a041b48",
+  "projection_tree": "e1f7967c6325a44ddd4f5d8b026d046d9c88e22f",
+  "archive_sha256": "c122acb845b33646e5e705ececa857664b38fc7827f7d7fdd8beaacd7a06a84c",
+  "archive_bytes": 24738790,
+  "expanded_bytes": 27371943,
+  "legacy_download_limit": 41943040,
+  "legacy_expanded_limit": 104857600,
+  "full_source_archive_bytes": 91575129,
+  "full_source_groups": {
+    "other_source_tools": {
+      "files": 120,
+      "compressed": 951115,
+      "expanded": 2037975
+    },
+    "development_tests_ci": {
+      "files": 239,
+      "compressed": 449030,
+      "expanded": 1400010
+    },
+    "runtime_assets": {
+      "files": 54,
+      "compressed": 17012305,
+      "expanded": 17826734
+    },
+    "historical_development_documents": {
+      "files": 218,
+      "compressed": 7551982,
+      "expanded": 9824957
+    },
+    "engineering_evidence": {
+      "files": 901,
+      "compressed": 65141227,
+      "expanded": 78979112
+    }
+  },
+  "package_groups": {
+    "other_source_tools": {
+      "files": 120,
+      "compressed": 948764,
+      "expanded": 2010935
+    },
+    "runtime_assets": {
+      "files": 54,
+      "compressed": 17010171,
+      "expanded": 17805900
+    },
+    "historical_development_documents": {
+      "files": 80,
+      "compressed": 6720553,
+      "expanded": 7555108
+    }
+  },
+  "kept_files": 254,
+  "excluded_files": 1278,
+  "ordinary_git_export_bytes": 24752112,
+  "ordinary_git_export_mismatch_count": 155,
+  "ordinary_git_export_mismatches": [
+    {
+      "path": ".gitattributes",
+      "expected_blob": "660ad9dc4c068a388026ab1b49621e4045edb31e",
+      "actual_blob": "abed3f992b191fa510d2ce680fc5f4acb908fb12",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 607,
+      "actual_bytes": 625,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": ".gitignore",
+      "expected_blob": "28780e39b8756a32b9d0b8e428a7509926f8b0ac",
+      "actual_blob": "ce93c7e56b4f4157d835304c5d660b548193b896",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 97,
+      "actual_bytes": 108,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "AGENTS.md",
+      "expected_blob": "7f7629d887febb1f86571af0550478b6a802a5a5",
+      "actual_blob": "8518198290263f3dfad6b524f4c054b35a08bfb2",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 15902,
+      "actual_bytes": 15984,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "MIA-VERSION.txt",
+      "expected_blob": "b0bb878545dc6dc410a02b0df8b7ea9fd5705960",
+      "actual_blob": "ce0ab66508708843227cfb5bb4d08e035b367728",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 6,
+      "actual_bytes": 7,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "README.md",
+      "expected_blob": "99bfcdee6d126cbb65099e6b15bd225b725042b7",
+      "actual_blob": "20bb78032601b85451439d842b8cd786f6687b03",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 34710,
+      "actual_bytes": 35031,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "START-HERE-ALLY.md",
+      "expected_blob": "8f2cb2ecd97301da95ec8d7217f14f82201c8482",
+      "actual_blob": "d6392faffde5e70ac4548fd925a573323bc0c372",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2952,
+      "actual_bytes": 2978,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "assets/keyboard/ATTRIBUTION.md",
+      "expected_blob": "8fc92f1e06097cc6120ce8f4430b51ee875bff40",
+      "actual_blob": "fd37d92d38a071e21fdbcd1b80460696a745eaa4",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1599,
+      "actual_bytes": 1612,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "assets/keyboard/en_10000.txt",
+      "expected_blob": "36cec7d29823052583e00dccc32739d44738f842",
+      "actual_blob": "b9f1a1e1bc24fbec85f957884eff01032b18dba7",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 127244,
+      "actual_bytes": 137244,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "assets/keyboard/es_10000.txt",
+      "expected_blob": "daece208c5fb8b787d890fe354136f374742a4d6",
+      "actual_blob": "a04ad5be8c1a159b263c2b538475b8cc034d2ff6",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 133537,
+      "actual_bytes": 143537,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "assets/sprites/character/gym-walk-1ef2.json",
+      "expected_blob": "0a49a5c21bf95650bdf3abb32be019df8360b5fd",
+      "actual_blob": "23bb6a3f00e58917155aae1812f9828feef9d296",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 19409,
+      "actual_bytes": 20228,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "assets/sprites/mia-portrait.png.b64",
+      "expected_blob": "871323cf2c6fc8e2c98321a5010cfa60e5f23deb",
+      "actual_blob": "fe299e5b82b8961f7089964574b73f96f7272010",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4765,
+      "actual_bytes": 4766,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "assets/sprites/mia-walk.png.b64",
+      "expected_blob": "05e9ae5214226b09601cf1622fc7d68459aa32cc",
+      "actual_blob": "e15dedd80e9f4552a2f68d3db9f027124d749474",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4585,
+      "actual_bytes": 4586,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "build_voice_pack.py",
+      "expected_blob": "bfe272b03f7c6fe45bee14a55068e0898c25b25d",
+      "actual_blob": "6cf8a51268f10ae403ceb99f1f0c1bd3b396a5ca",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1568,
+      "actual_bytes": 1605,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/approved-arm-training-2026-12-04.md",
+      "expected_blob": "5fb2ddee6a05821d9ab115d66b7b544cd289ccb2",
+      "actual_blob": "0c96d74e6c08a6b99d1ad160221bedfc35d6373a",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 865,
+      "actual_bytes": 870,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/approved-side-walking-2026-12-04.md",
+      "expected_blob": "035666fd559fed2a17e2a961e117ec77aec12295",
+      "actual_blob": "0f36338eeaca8bfc97cf4d9c497778a6208159b8",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1293,
+      "actual_bytes": 1300,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/avatar-awareness-0.8.2.md",
+      "expected_blob": "52c16dd7c2259f2154e845d16be7b79c4e954f80",
+      "actual_blob": "d83e7b1dd27fb392c7092bc7ead7d6762ec6e8e2",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1175,
+      "actual_bytes": 1181,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/benchmark-evidence/gpu-0.8.2-cpu-batch.jsonl",
+      "expected_blob": "61349c433dd76ab82616663871a2797c693bdd95",
+      "actual_blob": "a5fe259c4a4f3e6c05e6bb2b637837f358c11b9e",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 51244,
+      "actual_bytes": 51277,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/benchmark-evidence/gpu-0.8.2-cpu-preload.json",
+      "expected_blob": "61893ce8a0c13b32a7ee4c3e757f1eede7986ad4",
+      "actual_blob": "8c6edb4b0af7252f8a6fff7556ffe88f0dd10180",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1766,
+      "actual_bytes": 1829,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/benchmark-evidence/gpu-0.8.2-cpu-vulkan-fallback.jsonl",
+      "expected_blob": "dbe3e964aefad34e17b3620dbfde071cda8f661f",
+      "actual_blob": "503fd42899243cf612e340291c727f5d7fc52186",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 11508,
+      "actual_bytes": 11516,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/face-consistency-review.md",
+      "expected_blob": "8370e1e17066df4c7f77ec3de5b93e7300ee9605",
+      "actual_blob": "7d384792168729a3a1e71e00d717285f5e353e6d",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2493,
+      "actual_bytes": 2507,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/front-walk-restoration.md",
+      "expected_blob": "432d43ac7f6f4e6dd5ad6a37d3278ca6770f7543",
+      "actual_blob": "2e969e371065437ed2eed8f5e9d1ea03b838b534",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1045,
+      "actual_bytes": 1050,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/gait-qa-0.8.5.md",
+      "expected_blob": "ecef9270b6171401106ff6c28bdd9389786c61e0",
+      "actual_blob": "6e7b929641b0eef65129c7b57d53962a1e2edf29",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3406,
+      "actual_bytes": 3426,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/gba-art-upgrade.md",
+      "expected_blob": "d7eebfe61fdd0447ac41ec02c4f0c3c5fc31c178",
+      "actual_blob": "31da564b19e702dc8b676be23addcf928b5b5e5f",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 952,
+      "actual_bytes": 958,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/gpu-vulkan-0.8.2-dev.md",
+      "expected_blob": "0a0193a809898c1fe9dae1b96318288e56a2a46f",
+      "actual_blob": "b09588ebcb482163944ab5672343e12b13481b4c",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 19951,
+      "actual_bytes": 20078,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/handheld-cognitive-optimization.md",
+      "expected_blob": "40c488861affe3b2737db06a239d8756d31908b7",
+      "actual_blob": "3eecdb3d1daf9d45de0c9390b3aebb01c59f68ef",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 9900,
+      "actual_bytes": 9970,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/hardware-feedback-0.7.3.md",
+      "expected_blob": "877c89cb512a72524adc789425732f13f2260b42",
+      "actual_blob": "60a9baa13f05e5d2ee8a1268e756bcdff5e69439",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1067,
+      "actual_bytes": 1072,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/hardware-validation-2026-12-02.md",
+      "expected_blob": "542acf87dddeafb6624f7e4cf33c48e37cec9132",
+      "actual_blob": "120a5b13e766b340de13d935809a01faff850343",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3280,
+      "actual_bytes": 3314,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/idle-exercise-0.8.3.md",
+      "expected_blob": "9b9c4f08162a26ea083641eda8c863df877e39ae",
+      "actual_blob": "cd13b5bc7ed81cee03123e4d22ed80db053dffdb",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1261,
+      "actual_bytes": 1264,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/keyboard-0.8.3-acceptance.md",
+      "expected_blob": "55d2b1f316dad51dccb4dbea8eb204ade3e3ac6b",
+      "actual_blob": "33853fcd6e890410f4fff382f0bf434620e5d820",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 890,
+      "actual_bytes": 893,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/managed-runtime-packaging.md",
+      "expected_blob": "25c26b3ffaa1896acb294cbb87803881e9a2008a",
+      "actual_blob": "ba2ba0e8134d87c776f75c2590f50846b07ede23",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3900,
+      "actual_bytes": 3925,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/memory-architecture.md",
+      "expected_blob": "8d5bfde6504168953d87307679c9a5a9012ac815",
+      "actual_blob": "e375cee5ffdc0c149492f6f8b86d9d6bb31b956a",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 5060,
+      "actual_bytes": 5088,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/memory-live-recall-0.8.3.md",
+      "expected_blob": "5ef20db2fe9c4608ec194487eca143023fc1e0bd",
+      "actual_blob": "328855405b6b617115aec1d07b98f982fcb8d3ce",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1075,
+      "actual_bytes": 1081,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/memory-routing-0.8.3.md",
+      "expected_blob": "81fec0669b667ccb7bf38a6cc6c030943215adf4",
+      "actual_blob": "7f8b5c90e047915362db64e0b65ff3ee809cd69a",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1073,
+      "actual_bytes": 1087,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/recovery-0.8.5.md",
+      "expected_blob": "14379cb4cd4755d82cc4b8c9b0975e8bae50a9e8",
+      "actual_blob": "c2210b4fc76b0d56ced5e99a3a4951d1db878b2e",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4315,
+      "actual_bytes": 4335,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/release-notes-0.8.0-dev.md",
+      "expected_blob": "d512edcd1527017c566b21f32cf48f9bd12e48b8",
+      "actual_blob": "9923b4bde6d55feb20eabc6e58d9af55e3080919",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 20738,
+      "actual_bytes": 20847,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/release-notes-0.8.1-dev.md",
+      "expected_blob": "d76cee5616d79ef06fc9f42a87cf19378bb663af",
+      "actual_blob": "997d37f883ab9258cbfe7372f4a6ca8cfc13bff3",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2992,
+      "actual_bytes": 3020,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/release-notes-0.8.2.md",
+      "expected_blob": "0a270bd39d96a31c954195571e0efcd2cd46961e",
+      "actual_blob": "5d03140423f5c86212e14bf0df08cd4585615173",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 821,
+      "actual_bytes": 824,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/release-notes-0.8.3-dev.md",
+      "expected_blob": "3ba7e205722667a83617e0d2934205f63831809a",
+      "actual_blob": "0ee23f927b588fa65d6958522857517fe8c8a6d5",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4520,
+      "actual_bytes": 4554,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/release-notes-0.8.3.md",
+      "expected_blob": "80021d78416e1982af870fa434a3fe439ef028d2",
+      "actual_blob": "f6702b6a82cd9703e352ee8097a83b7274c23663",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2279,
+      "actual_bytes": 2297,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/release-notes-0.8.4.md",
+      "expected_blob": "70a26fc596dbe440f1a173feafe7bf470274c063",
+      "actual_blob": "e42e4ef909f9061690e88099f1580fa5a30fde1e",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1175,
+      "actual_bytes": 1179,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/release-reconciliation-0.8.3.md",
+      "expected_blob": "b18fd3c4bed65c53bac49596f6d577dbf35f8174",
+      "actual_blob": "d255a518fb86b4e10dfab881ec745ba2db7bcbfd",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2702,
+      "actual_bytes": 2718,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/spritework-0.8.2-dev.md",
+      "expected_blob": "d3494f2312464250d20f620ccc457cee79399c38",
+      "actual_blob": "e4d4171dfeac562bc0f29ee14fd3a3f674ebea32",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 9032,
+      "actual_bytes": 9098,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/venezuelan-voice-reconciliation.md",
+      "expected_blob": "10828f3feba146056bf30307c9c7deff1e2c1acd",
+      "actual_blob": "7c1d6275d452977fc4eb77335758221bc5c8e262",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 6628,
+      "actual_bytes": 6649,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/visual-evidence/animation-candidates-0.8.3/curl-approval.md",
+      "expected_blob": "30c898e848e59e9e786fe483cc97fb72c2edf52a",
+      "actual_blob": "72641b5b5461ebc67d31de95ad3ffdcf59420192",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 479,
+      "actual_bytes": 482,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/visual-evidence/animation-candidates-0.8.3/cycling-approval.md",
+      "expected_blob": "6f463eb8a1893c32ea59b6f44e35b5c4c7933309",
+      "actual_blob": "b84cd5f97ee05f8b835eaa712042cf50bfcbfe0f",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1738,
+      "actual_bytes": 1745,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/visual-evidence/animation-candidates-0.8.3/final-arm-approval.md",
+      "expected_blob": "143d40cd236348e8b583b272affaa6ee4a711bea",
+      "actual_blob": "dc07b473e4dd3719c57bf6f919280ba72c1a8dcf",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 794,
+      "actual_bytes": 797,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/visual-evidence/animation-candidates-0.8.3/squat-approval.md",
+      "expected_blob": "2e9b07ec741130861619e03250b4ee57539e69d8",
+      "actual_blob": "9e3574697987a77971851581efe2dcd75532463b",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 938,
+      "actual_bytes": 941,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/voice-evidence/0.8.2/claude-pronunciation-probe.jsonl",
+      "expected_blob": "d86b15e898835ca9f6e18a7b24825751c3952f13",
+      "actual_blob": "0553b4ad8177416ce213a8fda88b8c5b71686f06",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 648,
+      "actual_bytes": 652,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/voice-evidence/0.8.2/synthesis-report.json",
+      "expected_blob": "c692e85fccf0b92a34a6e2daca60318e09e026e0",
+      "actual_blob": "b24b11cb96cb5de7f8d826c544839afe5fefc555",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 10946,
+      "actual_bytes": 11185,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/voice-evidence/0.8.2/transcription-checks.jsonl",
+      "expected_blob": "a295e151f26d1cd3e705f362207f1848ef156261",
+      "actual_blob": "ffb6faf6b3b4bf28df0639d4635f1245c5491861",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4800,
+      "actual_bytes": 4827,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/voice-identity-evaluation.md",
+      "expected_blob": "87d7fd4d329331d124b7cbc533a6dfa8dacde31f",
+      "actual_blob": "a040ba432a284a40883c1f0676cba2adf8df6283",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 11582,
+      "actual_bytes": 11654,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "docs/wardrobe-acceptance.md",
+      "expected_blob": "e7a86dae61e2f4ab49de4f7909b006d56a8e9488",
+      "actual_blob": "5601162849e7e3d41dcaaebff496a301ce08569b",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2943,
+      "actual_bytes": 2965,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_084_bridge.py",
+      "expected_blob": "40714b36702643de2320fcfa876a34d6919ae55a",
+      "actual_blob": "776326365148812ee1d155a98b03083ac0ca42e1",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 12960,
+      "actual_bytes": 13216,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_084_migration.py",
+      "expected_blob": "60a17b99b80aea0c347f7438e5eece25068dbdc6",
+      "actual_blob": "d31eba4294fc54fa91329c45aef046980ac4b866",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 7924,
+      "actual_bytes": 8096,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_090_release.py",
+      "expected_blob": "abc53aa940fec1268fbff01ad2670ef37a3bdec9",
+      "actual_blob": "d5e753ac1b86f7044d9cd8f5341f8f5ec24a7974",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 7843,
+      "actual_bytes": 7991,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_1c_scoped.py",
+      "expected_blob": "edb05e910e8d6bbb3151a6ea299b0ec970c089f4",
+      "actual_blob": "ef23aad91736f0010c3fac233d77ddf175f0f893",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 9904,
+      "actual_bytes": 10090,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_1d1_validation.py",
+      "expected_blob": "0c8b55152a103ba97ce8d878054abbdd6e592060",
+      "actual_blob": "814a1eaab945ce521a51eac862befd64af3eaee4",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 6534,
+      "actual_bytes": 6646,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_1d2_validation.py",
+      "expected_blob": "01e660ee2325c279314210d95495333d5d3581be",
+      "actual_blob": "6562364cf57f106a3626e03bae095bbf4f9169fb",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 21202,
+      "actual_bytes": 21478,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_1d_memory.py",
+      "expected_blob": "55d5b1b1f09568864fddb74caea015562d409242",
+      "actual_blob": "34ec65bf5e99c89cccaf9a35224d77fc5a96df0a",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 7735,
+      "actual_bytes": 7870,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_1ea_pipeline.py",
+      "expected_blob": "1913a4061facd18b49f99adfd81cd73678069161",
+      "actual_blob": "596678401cdef73eeff99ca8d70eada6aef1f9b7",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 8442,
+      "actual_bytes": 8583,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_1eb2_attribution.py",
+      "expected_blob": "4572bfa875b0f069b5121c25344712111f4740d9",
+      "actual_blob": "848c4c95452d6c7ac127be1ae33e27b73381a791",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 7136,
+      "actual_bytes": 7230,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_1eb2a_bidirectional.py",
+      "expected_blob": "382fed63fe07e2013dbd422daacc8a40193ea37a",
+      "actual_blob": "7c5495fbc76d0cfa4261aa8dcde30af423a8366b",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 8636,
+      "actual_bytes": 8761,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_1eb_acceleration.py",
+      "expected_blob": "dc8dbd74d5ee2c7ef9fc882becb3893ac370132f",
+      "actual_blob": "ba877e064376a28933f18a578486dde68042b881",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 18576,
+      "actual_bytes": 18868,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_animation_cells.py",
+      "expected_blob": "35f7aabe589b8a83de3c07e61448d4e04c94b492",
+      "actual_blob": "d7083bc075354a9fd7224f3ac3cf700ef22589fa",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4323,
+      "actual_bytes": 4398,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_cognitive_refresh.py",
+      "expected_blob": "3e610ca35fdffdb4d99147620221094d6438098e",
+      "actual_blob": "2166fe3c65608bdf1caeeb3a15972f2af10be0d6",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 8212,
+      "actual_bytes": 8364,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_context.py",
+      "expected_blob": "1188e4a521692f5b95de5d9db2da3edea6dd8c62",
+      "actual_blob": "6c77bad5366b1c2ba6518edd98fd8ebf383ea211",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 9201,
+      "actual_bytes": 9350,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_contextual_language_quality.py",
+      "expected_blob": "6db2140abe66aba263b145f1dbf977ef62d93238",
+      "actual_blob": "4f559b7fc84c874411120a65c75d79fc7e931cfa",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 5744,
+      "actual_bytes": 5826,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_desktop.py",
+      "expected_blob": "53be697b73f446f9c1d8e8700fb892708dbddb41",
+      "actual_blob": "801590d88181f086a76b300bf4d07b0d892ff428",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 79777,
+      "actual_bytes": 81274,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_environment.py",
+      "expected_blob": "a34e24aabcd5d28724d84c340bc2929b8f8a2b2a",
+      "actual_blob": "f993f120b18a29947cfcc8eff20bfde8cd08ecd6",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1183,
+      "actual_bytes": 1203,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_gpu.py",
+      "expected_blob": "a8ea2a4db60212c2a3211dbdd888be4f2672a3c2",
+      "actual_blob": "cfbc0faf37b5cdf59236d2bfcaaa9cec13343f97",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 21630,
+      "actual_bytes": 22024,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_grounding_quality.py",
+      "expected_blob": "bf094e3ae40e43325a448719f6f05238f3e3925c",
+      "actual_blob": "4bc3d4de10bdaab58b3ad5243115f8597629afc9",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 5930,
+      "actual_bytes": 6034,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_handheld.py",
+      "expected_blob": "e1613f8abd6021caceae4bbc9055e3ba1b981d86",
+      "actual_blob": "1dc69ccd316875dac9473336db12a7005ad66b29",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 7077,
+      "actual_bytes": 7188,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_installed_update.py",
+      "expected_blob": "e466080803afa256538041e0dce6187fdd617886",
+      "actual_blob": "0432a4676c863fa5a7edebeabc7082cb8208aa20",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 10579,
+      "actual_bytes": 10807,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_integrated_speech.py",
+      "expected_blob": "04ea2f7449e2c9139bc3321b173de674769ebac8",
+      "actual_blob": "7cb541a85a4fa49b83a7295be84f191aeda87a11",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2463,
+      "actual_bytes": 2504,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_legacy_update.py",
+      "expected_blob": "360d5570c1d4cfd2b92733fda27cca5dd85a4129",
+      "actual_blob": "acd7e586ca516764895b5c34f035a3c74da1e4a2",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4174,
+      "actual_bytes": 4269,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_local_routes.py",
+      "expected_blob": "66be0e8a849bfa8a9414c23e46a352171b439f8b",
+      "actual_blob": "e82c98c95ddf858b0a242387e9e9abce7235f521",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3286,
+      "actual_bytes": 3367,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_matched_text_61.py",
+      "expected_blob": "43ed72d7d82ed77de346450116f4da62725c7fa1",
+      "actual_blob": "285cc24824a748956fd426b1e10cc3321db1bd88",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3899,
+      "actual_bytes": 3958,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_model.py",
+      "expected_blob": "34cbe2b33793fa47e98c82c1d311f0efb4e8e41a",
+      "actual_blob": "ac63489f9091cf112c7da895bd8dfbadec10cdfe",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 12080,
+      "actual_bytes": 12296,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_neural_voice.py",
+      "expected_blob": "398edfbc265adab641e8caa41c5241b4129adb27",
+      "actual_blob": "e190038e18a12e6e41f99eeecbe27cd340240aa9",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 6333,
+      "actual_bytes": 6454,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_numeric_fidelity_61.py",
+      "expected_blob": "39b381fd3e567c00a966e820f865602ec5d96221",
+      "actual_blob": "5ec3ba24f7098460f5c37b9494b8fb596455a42e",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3418,
+      "actual_bytes": 3463,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_reasoning_quality.py",
+      "expected_blob": "a075796e774d54a25bd3ca5acf54547c644a83c5",
+      "actual_blob": "71f38f261fa87853dd2a1449e59f33e75c7f2638",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 5088,
+      "actual_bytes": 5155,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_sequential_voice_6.py",
+      "expected_blob": "82aa2e2671bf2c28f5c4e599e3a03bc6d3ec2bd1",
+      "actual_blob": "d034bcf4a6e52fc37e986ea9be01f3f3f9d26a6a",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4865,
+      "actual_bytes": 4944,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_voice.py",
+      "expected_blob": "21d1b8ca4735475f838da39a1608d9477f06f0ce",
+      "actual_blob": "05afd1c474ce82852f434be8eb9c1f09d620727f",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 5743,
+      "actual_bytes": 5844,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "evaluate_voice_identity.py",
+      "expected_blob": "b06fbd382cde2257c7d159269fae2c036dfa0c57",
+      "actual_blob": "6da4aad1c3aecb95c788e699c287352d2691aa3e",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 11821,
+      "actual_bytes": 12077,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "index.html",
+      "expected_blob": "5fe88325ec92d37e5ed912e569d65903b1c56a1a",
+      "actual_blob": "700780bf87eaa577ff1d3542e29c484feb02909f",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 8003,
+      "actual_bytes": 8041,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia-core.js",
+      "expected_blob": "99a0248f60b30a022e5f50aaea889c34245e3c59",
+      "actual_blob": "f258649a0d3ad7b89d8eb68e1520bebcc6008124",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 6494,
+      "actual_bytes": 6543,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia-dependencies.json",
+      "expected_blob": "1a94ebb0ae099a914059c9e0d1f590fb07511f04",
+      "actual_blob": "42e170979915ef2fbdfe923d0e8276ab065f4ef7",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1053,
+      "actual_bytes": 1077,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_084_bridge.py",
+      "expected_blob": "ffbda3e36e621b011a92c4ae931b9b47e62261a2",
+      "actual_blob": "12d1527fd51877a4b3adc3abcac2d53abc8b4804",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 11773,
+      "actual_bytes": 11994,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_acceleration.py",
+      "expected_blob": "72d9cf9d42728661ad59d03c3637147e900bfb96",
+      "actual_blob": "a1321d75d8a6f8e8e179f63ea778e5c9a2c1f477",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 20448,
+      "actual_bytes": 20843,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_animation_084.py",
+      "expected_blob": "09e94260321ec970e939a336e0786d5cdd686b43",
+      "actual_blob": "a8c093cb2b65a24d2711fcd626cd765219b2fcf3",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2384,
+      "actual_bytes": 2436,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_app_icon.py",
+      "expected_blob": "0028e0dc92a5caab2e45c87fb682381e01dfaa90",
+      "actual_blob": "81806b6c22dcd9425a58d99fbe2e372d3a8e8dae",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2701,
+      "actual_bytes": 2770,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_atlas_cleanup.py",
+      "expected_blob": "05cd3c3144fd0dcccd5c8527eeead141b78b7404",
+      "actual_blob": "f21215a8d8eb15c1bd70bbaca93ef3fa88a98f58",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4303,
+      "actual_bytes": 4412,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_auto_segments.py",
+      "expected_blob": "cb1fc89db84f1d99460ba5ae5dd50359f28c7e4a",
+      "actual_blob": "7e7c3c76a172da6b698cac383a95ff81c5d4debd",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2863,
+      "actual_bytes": 2908,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_avatar_context.py",
+      "expected_blob": "1dd430ef541e50f87071cc8d9820a559c418f867",
+      "actual_blob": "1c82395f0820c49bfcac28d3df86bef5b0d9ec53",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 8156,
+      "actual_bytes": 8301,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_awareness.py",
+      "expected_blob": "5d3f98daf2306f21bfe7bbca72decc899be12809",
+      "actual_blob": "a280edb5995c49e483edf341c8daecc68d106cc0",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 24620,
+      "actual_bytes": 25075,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_bilingual_barrier.py",
+      "expected_blob": "729936ebc275ffc952877a0de627482d9e98c3a4",
+      "actual_blob": "a4a25b6202476dc69bb5d450c3cd031747cd90a3",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4750,
+      "actual_bytes": 4846,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_bilingual_voice.py",
+      "expected_blob": "546aa9bc977686e8de8e000a140ed8ec1551ede9",
+      "actual_blob": "7898faf8ea91351e7f0d1eba1de395e21776afca",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3020,
+      "actual_bytes": 3077,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_character.py",
+      "expected_blob": "3bed3f28ea49eeb4865f32a2875df4c3061e1358",
+      "actual_blob": "94f2fc31bf9d994e7cb5e2e78ec38b044b615ee0",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 7353,
+      "actual_bytes": 7483,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_clean_install.py",
+      "expected_blob": "7e1ae0e774bd48b970c4af17712c07f45f3647fa",
+      "actual_blob": "a72b35718c7ebe254b27b717ea1af9868bde6a67",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3551,
+      "actual_bytes": 3626,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_cognition.py",
+      "expected_blob": "22379cdec46980bade3cd627529f965d39d1e3a5",
+      "actual_blob": "c5eebf4bde4b8ae90b0a90a2057290d7e76363a4",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 152471,
+      "actual_bytes": 154636,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_context.py",
+      "expected_blob": "9a268a3f9078f05691f75757abffbb855fde7cb3",
+      "actual_blob": "33805f7bbce9ae0fc683d8b129b39b3a05233292",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 49186,
+      "actual_bytes": 50081,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_dependency_download.py",
+      "expected_blob": "7bf1af9abe773864933c87e56fccbd9dc574a361",
+      "actual_blob": "418d2ad7fcc17e833e9215ab55605d2fd0473de2",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3895,
+      "actual_bytes": 3993,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_desktop.pyw",
+      "expected_blob": "e2e7b6577e014e3bea47e00fde4b98535894e33a",
+      "actual_blob": "214faa9e296ee1f39c2a109df722160566c34ca9",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 127499,
+      "actual_bytes": 129567,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_desktop_session.py",
+      "expected_blob": "1c6ea7bcbddba52e78e472079b2b25af8e80cef4",
+      "actual_blob": "e67c47ccc759b93d4ccf3bb6d94720f934567caf",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 34496,
+      "actual_bytes": 35102,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_diagnostics.py",
+      "expected_blob": "8f983484ce465fc16bdfc4b488a47ed4cb5d613f",
+      "actual_blob": "c60a4412f71235408d07c1cb0801fa18d0058c3f",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 14712,
+      "actual_bytes": 14977,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_gesture_decoder.py",
+      "expected_blob": "75f036c16f80815d645cc2acf609123055dd9bf3",
+      "actual_blob": "6856a46907e6276c7abe1d382edf0eba79f911a4",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 7807,
+      "actual_bytes": 7961,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_gpu.py",
+      "expected_blob": "d13d9e3af65b42c7ad10de669abe4d222c5f0b15",
+      "actual_blob": "530df130e1d4e842c7facc121888a7f2cdd5db57",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 14311,
+      "actual_bytes": 14581,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_inference_http.py",
+      "expected_blob": "8b168736e7257b80c748283776e88c3edf4d5f9b",
+      "actual_blob": "6c774714c36250927a8bc781fb4744c3cdb06084",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2650,
+      "actual_bytes": 2723,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_installation.py",
+      "expected_blob": "62d916107dcae50452d8b8c8e87ba00dfd3fd522",
+      "actual_blob": "812770c59f27c265c3a9df510c7223f6e579bc0c",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 12193,
+      "actual_bytes": 12468,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_legacy_install.py",
+      "expected_blob": "2d70b8fa312cc761ee6265e8501217e00a647ca3",
+      "actual_blob": "31f7c9fc5af826c9ea13377826c38d8dd259e6e9",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1319,
+      "actual_bytes": 1360,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_lipsync.py",
+      "expected_blob": "6a4297d648c29ffc674b4123b19d375cb47ea826",
+      "actual_blob": "ab82d271325de77d8e19babaf3178a1038f61de2",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 7750,
+      "actual_bytes": 7938,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_maintenance.py",
+      "expected_blob": "ecd364a5c9ee28b769ce774f11c13d3dc3ee9279",
+      "actual_blob": "416db2f43c2bddd41a7b3e1eb25d0c169203c50b",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 20840,
+      "actual_bytes": 21255,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_memory.py",
+      "expected_blob": "d8e0b6a0de343088fd2dce9fdfe1917521b7b166",
+      "actual_blob": "f68652d24bfd953657002df5e494418b1206170d",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 16795,
+      "actual_bytes": 17130,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_mind.py",
+      "expected_blob": "622563cae0ae47602b2889d7bec29cb6b5cd5588",
+      "actual_blob": "cf34afb516485a99c5682103a6397503c1d706ba",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 144802,
+      "actual_bytes": 146881,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_native_touch.py",
+      "expected_blob": "81bbf24267f5407b58ecf03e847f1c95ecfe7d3d",
+      "actual_blob": "2f451b57bf40eb8f133bc524571ac2d13c3a5945",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 9260,
+      "actual_bytes": 9456,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_neural_voice.py",
+      "expected_blob": "ba633aeabab5961bbd9c4d800d5ab6f06f18943c",
+      "actual_blob": "ef8fdd84651bdeaaa5f94068aae9c293705262b9",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 35084,
+      "actual_bytes": 35848,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_output_contract.py",
+      "expected_blob": "1f82a139fc180e2cd15332f24685f979b02102fc",
+      "actual_blob": "ccac4c1196da8cd30dd2b06a4e98749919c4ec6b",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 10266,
+      "actual_bytes": 10408,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_physics.py",
+      "expected_blob": "b43282a7dbf0cb3c330401170c68ce38ae95b38c",
+      "actual_blob": "cf52add19bcb525b1ea1096fec7de0322be7c912",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 10721,
+      "actual_bytes": 10881,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_plan_testimony.py",
+      "expected_blob": "e05db391205c7ae8d50288a9bab3c8a2ccb108ed",
+      "actual_blob": "4aa187dd3d6b7299f888e8dd14dac6ba084139ea",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 9538,
+      "actual_bytes": 9690,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_profiles.py",
+      "expected_blob": "33bd5c0eae4a842b76edcdee86f5d7880fd63388",
+      "actual_blob": "a0fd8e94b140d561d4ad5a6f2b6cf9dd8e978c5b",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3689,
+      "actual_bytes": 3773,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_prompt_prefix.py",
+      "expected_blob": "0bcf9200c6be0e7734ee7c22faad01ee00ac1714",
+      "actual_blob": "4527b6436bbe5784b9055ada6403d4abbc9db7fa",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2094,
+      "actual_bytes": 2127,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_release.py",
+      "expected_blob": "51d0624a1c97326e6db94f0fbbe6d79fff747502",
+      "actual_blob": "327d2d6e26183d39ab401ad446b573bc3beb43f8",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3649,
+      "actual_bytes": 3738,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_runtime.py",
+      "expected_blob": "8e60db6a2404076bcf672006deeb00642479afbd",
+      "actual_blob": "13ff086ce4e247622edc4aca434bef5e9ad32b48",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 55650,
+      "actual_bytes": 56685,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_runtime_probe.py",
+      "expected_blob": "36ab40c36026bbff64ede004179cfd70295d8962",
+      "actual_blob": "1eee5128204cc8a848ab91aaedae6a9689e20b96",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 11585,
+      "actual_bytes": 11828,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_speech_policy.py",
+      "expected_blob": "8cd813b71d6093f0345c59eccff24b746994acd4",
+      "actual_blob": "69991b471e7e4bb0811932ee0ef8c95304d24278",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2377,
+      "actual_bytes": 2419,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_speech_rate.py",
+      "expected_blob": "ab10494e924c6855f6044ffb808028d59f3ef52e",
+      "actual_blob": "acb0410946a094d8a03f204fc4d645b2668afcbc",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3079,
+      "actual_bytes": 3155,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_sprite.py",
+      "expected_blob": "e7171182d18114d1fcf34ad55dc0f848450a0bb4",
+      "actual_blob": "c90f2a0c61bf2682bc6fa1399086ca6f0c205087",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 33802,
+      "actual_bytes": 34526,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_start.py",
+      "expected_blob": "3e9dff486c12fbb12d1711cec1ca44c1dd12454b",
+      "actual_blob": "db6060d3aa4641f8976950a3d64b091f5cc532ce",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 7959,
+      "actual_bytes": 8135,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_stream_speech.py",
+      "expected_blob": "cb77a86276b3e9214267335068b1bc346cc5c1a7",
+      "actual_blob": "284773b668b3f2e8792557b99eff80d4ec487f7f",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 5266,
+      "actual_bytes": 5405,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_touch_keyboard.py",
+      "expected_blob": "0400608b9a5377a49aad6e02e2baae48653e1c22",
+      "actual_blob": "75c3dadddaa023e8a878c347c0fbc349fad4ec38",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 43502,
+      "actual_bytes": 44507,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_update.py",
+      "expected_blob": "0e8a0a73e7dd4a22b85a4ddfa21852306b90c41b",
+      "actual_blob": "6932ebb6ca9453fb3d51355fa7b1f8cef3f576c0",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 17710,
+      "actual_bytes": 18155,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_update_window.py",
+      "expected_blob": "8c13219c9473892e2f1992c15586101cb53aea1e",
+      "actual_blob": "7e16413fce3fe96de614b0f2db00bc25861ecbd7",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 6721,
+      "actual_bytes": 6902,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_venezuelan_accent.py",
+      "expected_blob": "6ef553f1ceaa6ed6af57db7ce5e18c24f7b107e0",
+      "actual_blob": "06b8c785f85d0bfeb49f5f4253769d3707e58ff0",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2646,
+      "actual_bytes": 2701,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_voice.py",
+      "expected_blob": "f1db43bff7c1ce7bfcf74e42b130539aa86c0415",
+      "actual_blob": "c11ef564bf4c1f4e5df936db30b66baa1a9bb2e4",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 27852,
+      "actual_bytes": 28454,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_walk_1ef2.py",
+      "expected_blob": "9cbdf00fd3bbd4799bbb10092890509436cf57b9",
+      "actual_blob": "70f0ea37e1b4fd6aca37c51ea60ad50b25d42867",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1836,
+      "actual_bytes": 1881,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_walk_1ef7.py",
+      "expected_blob": "e6f4448da53be5920ebbc1ba85a52f7b9df588cc",
+      "actual_blob": "8374a177090da2822d3981a5b3cb4a19a591bf50",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1516,
+      "actual_bytes": 1562,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "mia_wardrobe.py",
+      "expected_blob": "dd46d03a706e9efa5d206d3507af3f53fb550851",
+      "actual_blob": "e1bfc42e609da344eb0324b02642b89b433a68cb",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4843,
+      "actual_bytes": 4960,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "models/mia-neural-manifest.json",
+      "expected_blob": "881d77db0ec3c64d61b1ab525de30af8774efc23",
+      "actual_blob": "6851ebf72d5cf30335f65e71332a331c7d706e5a",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 984,
+      "actual_bytes": 1004,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "requirements-voice.txt",
+      "expected_blob": "24bcf22ef7847a05e241a9cc6575d3b10474f7a8",
+      "actual_blob": "a77c8c9fdf90b683caf47d024192311f2d32d6b5",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 56,
+      "actual_bytes": 59,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/acquire_pinned_model.py",
+      "expected_blob": "de356260a972b157d45d1b1a54a470f95d35ed58",
+      "actual_blob": "dc59827dfe921696b3f8210486c95aecfaa65ab0",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3710,
+      "actual_bytes": 3785,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/analyze_venezuelan_reference.py",
+      "expected_blob": "b5c888f8a319121d936af4ab24e2bb70d130e100",
+      "actual_blob": "5aba8470a898e9d80cc5122d6000a5842b990c78",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 3809,
+      "actual_bytes": 3881,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/approved_side_walk.py",
+      "expected_blob": "3bdb0311820826732688c9a64e0ae0e5186bd7c2",
+      "actual_blob": "3f5b5c778e918712eb81a7c93f4226fd3473ddb0",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2269,
+      "actual_bytes": 2322,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/audition_venezuelan_voice.py",
+      "expected_blob": "c9f81f6486c554013701aab5bea2694403fe4a56",
+      "actual_blob": "c4a963359a067d4ab6b36568d84000c4c9d8756d",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4158,
+      "actual_bytes": 4228,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/benchmark_ally.ps1",
+      "expected_blob": "5d3f6d39f326a330ae2bd62b4a5c0691e4ffb325",
+      "actual_blob": "4e59af82c814186788a5a1eb6172112c3baa8ffa",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 1623,
+      "actual_bytes": 1664,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/build_application_archive.py",
+      "expected_blob": "d54f3fd11ca83d104b254d5cdfd8bd869f0c1b6d",
+      "actual_blob": "f5a52e68a499ecf465f1acae131f8d26a4e826bc",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 10180,
+      "actual_bytes": 10360,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/build_character_art.py",
+      "expected_blob": "fd7ccc5117a9052e38872f8b5cab08fbc58b04ea",
+      "actual_blob": "d394a5b4a3db6e57a704a3441e7a3bfb9017435a",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 18861,
+      "actual_bytes": 19249,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/install_managed_ollama.py",
+      "expected_blob": "01765112834136b86ca03668b1452372be4b39bc",
+      "actual_blob": "91f351f69d188d21f146a17b6b0113daf7d4f670",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 6621,
+      "actual_bytes": 6776,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/mia_exercise_limb.py",
+      "expected_blob": "6ec2339a7012d0e7d32d0a8c96b2f9f3fa5eabda",
+      "actual_blob": "6284886264859bea5427ca5d73b688fe15101e19",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 6056,
+      "actual_bytes": 6193,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/mia_exercise_pixels.py",
+      "expected_blob": "99cffba045cb1ea16f5d3ed4faaf4c0cf090a9c7",
+      "actual_blob": "16dba405afc01714699846b8f28dba207e8f2bc3",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 2073,
+      "actual_bytes": 2131,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/mia_walk_gait.py",
+      "expected_blob": "0629244f4bd88f670a698a1a898e87976b989f9e",
+      "actual_blob": "bcc1dd33f2fcbc2f7635cd8c9c14af46a2d8ad35",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 5785,
+      "actual_bytes": 5908,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/mia_weight_grips.py",
+      "expected_blob": "09ea51f2d3fe91caaec3e6e6ec017a104ad0c51d",
+      "actual_blob": "c601ba46debc792e033fe1e92648a0c1829ce3b0",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 6928,
+      "actual_bytes": 7098,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/qa_face_consistency.py",
+      "expected_blob": "6d38eddf12c9bd0b7be2e3d7fc2841d1979c6062",
+      "actual_blob": "28fd9519eb92e68949346e27c05130a852308a64",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 7731,
+      "actual_bytes": 7857,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/reconcile_gym_art.py",
+      "expected_blob": "3bfa7ecddb8daa15d4ce8fd0f959a1bcb30341e5",
+      "actual_blob": "2efdeda09d1968d2562baa876f9cc92178a46e7a",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 6192,
+      "actual_bytes": 6336,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/review_gym_art.py",
+      "expected_blob": "364882223906ba4dfb2937b63dc29d0fb871ee53",
+      "actual_blob": "82ce7c6b9bdbe66c57c6dfb7897815e8a9b671a0",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 13044,
+      "actual_bytes": 13290,
+      "crlf_to_lf_matches": true
+    },
+    {
+      "path": "tools/windows-setup/main.go",
+      "expected_blob": "ac41fbc9810bc438b10c0dc82ba7b573f99bd29d",
+      "actual_blob": "2d7199df17bc17880ca5392b8c84f08f3eb88f0d",
+      "expected_mode": "100644",
+      "actual_mode": "100644",
+      "expected_bytes": 4117,
+      "actual_bytes": 4252,
+      "crlf_to_lf_matches": true
+    }
+  ],
+  "canonical_blob_mode_verification": true,
+  "policy": "No ref update, release, publication or evidence deletion; local projection commit only.",
+  "excluded_inventory_summary": {
+    "count": 1278,
+    "scope": "Excluded file list available in Windows evidence artifact",
+    "canonical_json_sha256": "8977da0546f4b21480ff96d2d2ab890ee1d3d8dca5c78fe0eaacea297aca5da0"
+  }
+}

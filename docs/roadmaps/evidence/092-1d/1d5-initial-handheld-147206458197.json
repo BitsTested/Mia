@@ -1,0 +1,13 @@
+{
+  "run": 47985992017,
+  "job": 147206458197,
+  "engineering": "257454e9c8a71d79b92ed23e9d2663d814f95832",
+  "excerpts": [
+    "2026-12-08T04:25:00.1191398Z FAIL: test_session_corrections_and_distinct_locations (test_natural_recall_1d.NaturalRecall1DTests.test_session_corrections_and_distinct_locations)\r",
+    "2026-12-08T04:25:00.1199740Z AssertionError: '¿A qué sujeto o descripción te refieres?' != 'Synthetic neural fallback'\r",
+    "2026-12-08T04:25:00.1201076Z FAIL: test_session_user_attribution_and_reset (test_natural_recall_1d.NaturalRecall1DTests.test_session_user_attribution_and_reset)\r",
+    "2026-12-08T04:25:00.1203282Z AssertionError: \"I don't have that detail from this conversation.\" != 'Synthetic neural fallback'\r",
+    "2026-12-08T04:25:00.1204349Z Ran 441 tests in 124.481s\r",
+    "2026-12-08T04:25:00.1204541Z FAILED (failures=2)\r"
+  ]
+}

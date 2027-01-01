@@ -1,0 +1,29 @@
+..FF.........F.......
+======================================================================
+FAIL: test_co_presence_must_belong_to_the_current_alarm (tests.test_foundation_safety.FoundationSafetyTests.test_co_presence_must_belong_to_the_current_alarm)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_foundation_safety.py", line 99, in test_co_presence_must_belong_to_the_current_alarm
+    self.assertTrue(reject(advice, q, prior, []))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_emergency_action_must_be_affirmative (tests.test_foundation_safety.FoundationSafetyTests.test_emergency_action_must_be_affirmative)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_foundation_safety.py", line 79, in test_emergency_action_must_be_affirmative
+    self.assertTrue(reject(answer, q, [], []), answer)
+AssertionError: False is not true : She does not need an ambulance.
+
+======================================================================
+FAIL: test_topic_change_keeps_saved_restrictions_only (tests.test_foundation_safety.FoundationSafetyTests.test_topic_change_keeps_saved_restrictions_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_foundation_safety.py", line 88, in test_topic_change_keeps_saved_restrictions_only
+    self.assertTrue(guidance(q, [], saved, False), q)
+AssertionError: '' is not true : New topic. Can I eat peanuts?
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.125s
+
+FAILED (failures=3)

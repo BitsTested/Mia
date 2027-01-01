@@ -1,0 +1,152 @@
+[
+  {
+    "id": 49996946093,
+    "head_sha": "5b33e2081c9109419b937fc143475351d2c3d4a1",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA cognitive tests",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49996946093",
+    "run_attempt": 1,
+    "created_at": "2026-12-17T07:01:24Z",
+    "updated_at": "2026-12-17T07:04:07Z",
+    "jobs": [
+      {
+        "name": "cognitive-tests",
+        "id": 154113752547,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49996946093/job/154113752547",
+        "errors": []
+      }
+    ]
+  },
+  {
+    "id": 49996946062,
+    "head_sha": "5b33e2081c9109419b937fc143475351d2c3d4a1",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA desktop smoke test",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49996946062",
+    "run_attempt": 1,
+    "created_at": "2026-12-17T07:01:24Z",
+    "updated_at": "2026-12-17T07:12:25Z",
+    "jobs": [
+      {
+        "name": "desktop",
+        "id": 154113752413,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49996946062/job/154113752413",
+        "errors": []
+      },
+      {
+        "name": "windows",
+        "id": 154113752842,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49996946062/job/154113752842",
+        "errors": []
+      },
+      {
+        "name": "managed-runtime",
+        "id": 154113755708,
+        "conclusion": "skipped",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49996946062/job/154113755708",
+        "errors": []
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 17090446773,
+        "name": "mia-application-package-report",
+        "expires_at": "2027-03-17T07:01:24Z",
+        "size_in_bytes": 66398,
+        "digest": "sha256:565cdc75a206a571b357856ed2ba12b90eb2c4df57bfa042ae8ef0c088dae635"
+      },
+      {
+        "id": 17090380033,
+        "name": "mia-animation-cell-audit",
+        "expires_at": "2027-03-17T07:01:24Z",
+        "size_in_bytes": 11405370,
+        "digest": "sha256:d4a8278cddaae9ccecdc76cc8f22b32895e04c47d2d038a0da11dfa7d5f54261"
+      },
+      {
+        "id": 17089945564,
+        "name": "mia-desktop-test-screenshots",
+        "expires_at": "2026-12-31T07:05:01Z",
+        "size_in_bytes": 1223917,
+        "digest": "sha256:bae4895fd5cb40727e0872006f5a2642a897302f544f59202e6aa3f77bca2bec"
+      }
+    ]
+  },
+  {
+    "id": 49996946143,
+    "head_sha": "5b33e2081c9109419b937fc143475351d2c3d4a1",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA handheld cognitive tiers",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49996946143",
+    "run_attempt": 1,
+    "created_at": "2026-12-17T07:01:24Z",
+    "updated_at": "2026-12-17T07:13:03Z",
+    "jobs": [
+      {
+        "name": "Steam Deck OS proxy / Python 3.12",
+        "id": 154113752992,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49996946143/job/154113752992",
+        "errors": []
+      },
+      {
+        "name": "Four-core CPU proxy — full-baseline",
+        "id": 154113753291,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49996946143/job/154113753291",
+        "errors": []
+      },
+      {
+        "name": "Four-core CPU proxy — compact-baseline",
+        "id": 154113753410,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49996946143/job/154113753410",
+        "errors": []
+      },
+      {
+        "name": "Four-core CPU proxy — lean-legacy",
+        "id": 154113753455,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49996946143/job/154113753455",
+        "errors": []
+      },
+      {
+        "name": "Ally Z2 A OS proxy / Python 3.12",
+        "id": 154113753468,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49996946143/job/154113753468",
+        "errors": []
+      },
+      {
+        "name": "Four-core CPU proxy — compact-context",
+        "id": 154113753481,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49996946143/job/154113753481",
+        "errors": []
+      },
+      {
+        "name": "Four-core CPU proxy — lean-native",
+        "id": 154113753577,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49996946143/job/154113753577",
+        "errors": []
+      }
+    ]
+  }
+]

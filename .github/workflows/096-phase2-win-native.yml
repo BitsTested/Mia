@@ -1,0 +1,44 @@
+name: MIA Windows native runtime and cancellation
+on:
+  push:
+    branches: [mia/experimental-cognitive-architecture]
+    paths: ['.github/workflows/096-phase2-win-native.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/experimental-cognitive-architecture'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify upstream x64 libraries and enumerate available backends
+        run: |
+          New-Item -ItemType Directory win-results
+          foreach ($kind in 'cpu','vulkan') {
+            $expected = if ($kind -eq 'cpu') { '5d91f747a77f5418ba825ec7f6b7a51c31fdbada720a51ad6ba3c3982525fbef' } else { '71436f810fce3195ce5f90603184cc14da31f5401c60d1624ef8c723ff74a0cd' }
+            $path = "$env:RUNNER_TEMP/$kind.zip"
+            curl.exe --retry 2 -fLsS "https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-$kind-x64.zip" -o $path
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $path).Hash -ne $expected) { throw 'Archive verification failed' }
+            $dest = if ($kind -eq 'cpu') { "$env:RUNNER_TEMP/native" } else { "$env:RUNNER_TEMP/vulkan" }
+            Expand-Archive $path $dest
+            $tool = (Get-ChildItem -Recurse $dest -Filter llama-server.exe).FullName
+            & $tool --list-devices *> "win-results/$kind.txt"
+            Add-Content "win-results/$kind.txt" "exit=$LASTEXITCODE"
+            if ($kind -eq 'cpu' -and $LASTEXITCODE -ne 0) { throw 'CPU binary cannot run' }
+          }
+          exit 0
+      - name: Disposable verified dependency setup and one native CPU session
+        run: python qa/cognitive/phase2_windows.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase2-windows-native
+          path: win-results/

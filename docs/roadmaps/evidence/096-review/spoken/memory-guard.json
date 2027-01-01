@@ -1,0 +1,213 @@
+{
+  "scope": "Hosted Linux CPU, 2 vCPU quota. Two synthetic eSpeak NG 16 kHz inputs. Auto detection. Explicit harness confirmation only for exact reference matches. Real local Ollama and Dora WAV readiness. No live mic, human review delay or physical playback.",
+  "source": "4718ab1c5065c06e27998442e9a182062da54db9",
+  "package_sha256": "638420d6e365c90a06af48c8b4a594253be2b492a030a4491ce154e1a9f48643",
+  "runtime": "0.15.6",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "asr_sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9",
+  "asr_snapshot": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+  "voice_assets": {
+    "kokoro-v1.0.onnx": [
+      325505369,
+      "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
+    ],
+    "voices-v1.0.bin": [
+      28214398,
+      "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+    ]
+  },
+  "libraries": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.3",
+    "kokoro-onnx": "0.6.1",
+    "onnxruntime": "1.32.0"
+  },
+  "preferences": {
+    "language": "auto",
+    "voice": "Dora",
+    "regional_voice": true,
+    "speech_rate": "1×"
+  },
+  "configured": {
+    "cpu_threads": 2,
+    "context": 2048,
+    "gpu_layers": 0,
+    "asr_threads": 2
+  },
+  "turns": [
+    {
+      "id": 36,
+      "reference": "Good morning, are you ready?",
+      "lang": "en",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "utc_start": 1798003936.6568804,
+      "input_sha256": "a295b9a3872f3951eca74973e5499174e3b981abebf2833c3f6a9fece5df18d2",
+      "input_seconds": 2.1441,
+      "resident_before": [],
+      "review": {
+        "original": "Good morning, are you ready?",
+        "recognition_retry": false,
+        "suggestion": "Good morning, are you ready?",
+        "uncertain": [],
+        "question_option": null,
+        "language": "en",
+        "language_probability": 0.7071125507354736,
+        "model_suggested": false,
+        "interface_suggested": false,
+        "transcription_ready_ms": 2168.0892700005643
+      },
+      "confirmed": true,
+      "answer": "The local AI ran out of available memory. Free some system memory before retrying.",
+      "text_ms": 4320.367,
+      "language": "en",
+      "expected_speech": false,
+      "outcome": "memory_exhausted",
+      "pipeline": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          2164.383
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": true,
+        "asr_init_ms": 1801.15,
+        "record_return_ms": 1801.225,
+        "record_total_ms": 0.005,
+        "unsupported_language_decode_skipped": false,
+        "asr_setup_vad_ms": 1686.405,
+        "asr_decode_ms": 477.885,
+        "asr_total_ms": 2164.41,
+        "transcript_suggestion_ms": 0.327,
+        "repair_policy": "selective",
+        "repair_deferred": false,
+        "transcript_repair_ms": 0.0,
+        "review_backend_ready_ms": 3969.309,
+        "confirmation_queue_ms": 0.0,
+        "backend_review_to_confirmation_submit_ms": 0.024,
+        "routing_context_and_reply_ms": 349.876,
+        "neural_answer_attempts": 1,
+        "context_ms": 3.29,
+        "retrieval_ms": 1.354,
+        "reply_ready_from_input_ms": 4320.304
+      },
+      "speech": {
+        "transcription_ms": 2164.41,
+        "transcript_repair_attempted": false,
+        "transcript_repair_ms": 0.0,
+        "reply_generation_ms": 349.876,
+        "neural_answer_calls": 1,
+        "reply_route": "neural_attempt"
+      },
+      "wav_count": 0,
+      "resident_after": [],
+      "metrics": {
+        "http_first_text_seconds": null,
+        "wall_seconds": null,
+        "eval_duration": null,
+        "eval_count": null,
+        "prompt_eval_count": null,
+        "prompt_eval_duration": null,
+        "load_duration": null,
+        "system_prompt_bytes": null,
+        "prompt_content_bytes": null,
+        "request_build_ms": null
+      },
+      "peak_self_kib": 354620,
+      "utc_stop": 1798003940.9813523
+    },
+    {
+      "id": 37,
+      "reference": "Hola, muy buenos días.",
+      "lang": "es",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "utc_start": 1798003940.9816947,
+      "input_sha256": "bd84e311c7daf09b766cf81e50978a66dddb4c5de484a65445d0dc6f708b4150",
+      "input_seconds": 2.1351,
+      "resident_before": [],
+      "review": {
+        "original": "Hola, muy buenos días.",
+        "recognition_retry": false,
+        "suggestion": "Hola, muy buenos días.",
+        "uncertain": [
+          "Hola,"
+        ],
+        "question_option": null,
+        "language": "es",
+        "language_probability": 0.6798901557922363,
+        "model_suggested": false,
+        "interface_suggested": false,
+        "transcription_ready_ms": 1284.9533399985376
+      },
+      "confirmed": true,
+      "answer": "La IA local se quedó sin memoria disponible. Libera memoria del sistema antes de volver a intentarlo.",
+      "text_ms": 1644.508,
+      "language": "es",
+      "expected_speech": false,
+      "outcome": "memory_exhausted",
+      "pipeline": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          1283.303
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": false,
+        "asr_init_ms": 0.0,
+        "record_return_ms": 0.069,
+        "record_total_ms": 0.002,
+        "unsupported_language_decode_skipped": false,
+        "asr_setup_vad_ms": 942.319,
+        "asr_decode_ms": 340.695,
+        "asr_total_ms": 1283.326,
+        "transcript_suggestion_ms": 1.119,
+        "repair_policy": "selective",
+        "repair_deferred": true,
+        "transcript_repair_ms": 0.0,
+        "review_backend_ready_ms": 1284.671,
+        "confirmation_queue_ms": 0.0,
+        "backend_review_to_confirmation_submit_ms": 0.46,
+        "routing_context_and_reply_ms": 358.75,
+        "neural_answer_attempts": 1,
+        "context_ms": 1.852,
+        "retrieval_ms": 0.118,
+        "reply_ready_from_input_ms": 1644.348
+      },
+      "speech": {
+        "transcription_ms": 1283.326,
+        "transcript_repair_attempted": false,
+        "transcript_repair_ms": 0.0,
+        "reply_generation_ms": 358.75,
+        "neural_answer_calls": 1,
+        "reply_route": "neural_attempt"
+      },
+      "wav_count": 0,
+      "resident_after": [],
+      "metrics": {
+        "http_first_text_seconds": null,
+        "wall_seconds": null,
+        "eval_duration": null,
+        "eval_count": null,
+        "prompt_eval_count": null,
+        "prompt_eval_duration": null,
+        "load_duration": null,
+        "system_prompt_bytes": null,
+        "prompt_content_bytes": null,
+        "request_build_ms": null
+      },
+      "peak_self_kib": 360744,
+      "utc_stop": 1798003942.6299262
+    }
+  ],
+  "voice_peak_kib": 0
+}

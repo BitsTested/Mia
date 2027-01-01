@@ -1,0 +1,204 @@
+{
+  "scope": "New fixed engineering examples, not natural conversation samples. Expected null is deliberate abstention on ambiguous/structured/intra-clause text.",
+  "cases": [
+    {
+      "id": "A01",
+      "text": "Please keep the folder on your desk. La puerta está abierta.",
+      "expected": [
+        "en",
+        "es"
+      ]
+    },
+    {
+      "id": "A02",
+      "text": "Gracias por tu ayuda. We can meet tomorrow.",
+      "expected": [
+        "es",
+        "en"
+      ]
+    },
+    {
+      "id": "A03",
+      "text": "The total is $17.25; la cantidad es de diecisiete dólares.",
+      "expected": [
+        "en",
+        "es"
+      ]
+    },
+    {
+      "id": "A04",
+      "text": "Mi hermano se llama Rafael. His appointment is at eight.",
+      "expected": [
+        "es",
+        "en"
+      ]
+    },
+    {
+      "id": "A05",
+      "text": "You should leave the window open, pero no tienes que salir.",
+      "expected": [
+        "en",
+        "es"
+      ]
+    },
+    {
+      "id": "A06",
+      "text": "¿Puedes abrir la puerta? Then we can leave.",
+      "expected": [
+        "es",
+        "en"
+      ]
+    },
+    {
+      "id": "A07",
+      "text": "I will call Lucía tomorrow. Ella está en la oficina. We have time.",
+      "expected": [
+        "en",
+        "es",
+        "en"
+      ]
+    },
+    {
+      "id": "A08",
+      "text": "Hoy tenemos una reunión. Please bring your notes.",
+      "expected": [
+        "es",
+        "en"
+      ]
+    },
+    {
+      "id": "A09",
+      "text": "The code is 0064. No lo cambies por otro.",
+      "expected": [
+        "en",
+        "es"
+      ]
+    },
+    {
+      "id": "A10",
+      "text": "No tienes que enviar el informe. Please save it for tomorrow.",
+      "expected": [
+        "es",
+        "en"
+      ]
+    },
+    {
+      "id": "A11",
+      "text": "Thank you for your help. La próxima cita es el lunes.",
+      "expected": [
+        "en",
+        "es"
+      ]
+    },
+    {
+      "id": "A12",
+      "text": "La temperatura está en 22.5 grados; we can open the window.",
+      "expected": [
+        "es",
+        "en"
+      ]
+    },
+    {
+      "id": "A13",
+      "text": "Please tell me qué significa esta palabra.",
+      "expected": null
+    },
+    {
+      "id": "A14",
+      "text": "Voy a check the mail ahora.",
+      "expected": null
+    },
+    {
+      "id": "A15",
+      "text": "We need una bolsa azul.",
+      "expected": null
+    },
+    {
+      "id": "A16",
+      "text": "La cuenta is due tomorrow.",
+      "expected": null
+    },
+    {
+      "id": "A17",
+      "text": "He said hola and left.",
+      "expected": null
+    },
+    {
+      "id": "A18",
+      "text": "Tenemos to go now.",
+      "expected": null
+    },
+    {
+      "id": "A19",
+      "text": "We can leave the office when you are ready.",
+      "expected": [
+        "en"
+      ]
+    },
+    {
+      "id": "A20",
+      "text": "El informe está en la mesa y puedes revisarlo mañana.",
+      "expected": [
+        "es"
+      ]
+    },
+    {
+      "id": "A21",
+      "text": "I need the blue notebook. Please keep it here.",
+      "expected": [
+        "en"
+      ]
+    },
+    {
+      "id": "A22",
+      "text": "Hoy vamos a la biblioteca. Gracias por tu ayuda.",
+      "expected": [
+        "es"
+      ]
+    },
+    {
+      "id": "A23",
+      "text": "The balance is $12.50 and the code is 0064.",
+      "expected": [
+        "en"
+      ]
+    },
+    {
+      "id": "A24",
+      "text": "Mi nombre es Valeria y mi cita es mañana.",
+      "expected": [
+        "es"
+      ]
+    },
+    {
+      "id": "A25",
+      "text": "Hi. Sí.",
+      "expected": null
+    },
+    {
+      "id": "A26",
+      "text": "Dr. Vega is here. La puerta está abierta.",
+      "expected": null
+    },
+    {
+      "id": "A27",
+      "text": "Please visit https://example.com. La puerta está abierta.",
+      "expected": null
+    },
+    {
+      "id": "A28",
+      "text": "He said \"Hola, amigo\". La puerta está abierta.",
+      "expected": null
+    },
+    {
+      "id": "A29",
+      "text": "12345. La puerta está abierta.",
+      "expected": null
+    },
+    {
+      "id": "A30",
+      "text": "Please save the file. `print('hola')`",
+      "expected": null
+    }
+  ]
+}

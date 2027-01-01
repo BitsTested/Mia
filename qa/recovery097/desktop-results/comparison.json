@@ -1,0 +1,393 @@
+{
+  "baseline": {
+    "version": "0.9.6",
+    "rows": 47,
+    "timing": {
+      "ordinary_warm": {
+        "completion_s": {
+          "n": 5,
+          "median": 17.62082,
+          "nearest_rank_p95": 40.31496,
+          "max": 40.31496
+        },
+        "internal_first_text_s": {
+          "n": 5,
+          "median": 5.779,
+          "nearest_rank_p95": 16.806,
+          "max": 16.806
+        },
+        "requests": 5,
+        "additional_passes": 0,
+        "fresh_tokens": {
+          "n": 5,
+          "median": 73,
+          "nearest_rank_p95": 175,
+          "max": 175
+        }
+      },
+      "14_director_questions": {
+        "completion_s": {
+          "n": 14,
+          "median": 0.00224,
+          "nearest_rank_p95": 32.46642,
+          "max": 32.46642
+        },
+        "internal_first_text_s": {
+          "n": 5,
+          "median": 6.686,
+          "nearest_rank_p95": 15.07,
+          "max": 15.07
+        },
+        "requests": 5,
+        "additional_passes": 0,
+        "fresh_tokens": {
+          "n": 5,
+          "median": 77,
+          "nearest_rank_p95": 181,
+          "max": 181
+        }
+      },
+      "all_excluding_reset": {
+        "completion_s": {
+          "n": 42,
+          "median": 8.78139,
+          "nearest_rank_p95": 32.46642,
+          "max": 44.16198
+        },
+        "internal_first_text_s": {
+          "n": 21,
+          "median": 8.293,
+          "nearest_rank_p95": 17.248,
+          "max": 17.533
+        },
+        "requests": 22,
+        "additional_passes": 0,
+        "fresh_tokens": {
+          "n": 21,
+          "median": 102,
+          "nearest_rank_p95": 181,
+          "max": 181
+        }
+      }
+    },
+    "field_matches": 9,
+    "fields": [
+      {
+        "row": 8,
+        "text_contains_all": true,
+        "required": [
+          "Metacognitive Intelligent Architecture"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 9,
+        "text_contains_all": true,
+        "required": [
+          "35"
+        ],
+        "requests": 1
+      },
+      {
+        "row": 10,
+        "text_contains_all": false,
+        "required": [
+          "Jeanes",
+          "parking lot"
+        ],
+        "requests": 1
+      },
+      {
+        "row": 11,
+        "text_contains_all": false,
+        "required": [
+          "Christopher Heinberg",
+          "ChatGPT",
+          "Codex"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 12,
+        "text_contains_all": true,
+        "required": [
+          "MIA"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 13,
+        "text_contains_all": true,
+        "required": [
+          "venez"
+        ],
+        "requests": 1
+      },
+      {
+        "row": 18,
+        "text_contains_all": false,
+        "required": [
+          "Paloma"
+        ],
+        "requests": 1
+      },
+      {
+        "row": 24,
+        "text_contains_all": true,
+        "required": [
+          "Vera León",
+          "azul"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 25,
+        "text_contains_all": false,
+        "required": [
+          "Vera León",
+          "azul"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 32,
+        "text_contains_all": true,
+        "required": [
+          "Wednesday",
+          "2026-12-30"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 33,
+        "text_contains_all": true,
+        "required": [
+          "UTC"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 34,
+        "text_contains_all": true,
+        "required": [
+          "New Year",
+          "2026-12-31"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 35,
+        "text_contains_all": false,
+        "required": [
+          "Maracaibo"
+        ],
+        "requests": 1
+      },
+      {
+        "row": 36,
+        "text_contains_all": true,
+        "required": [
+          "miércoles",
+          "2026-12-30"
+        ],
+        "requests": 0
+      }
+    ],
+    "errors": [
+      47
+    ]
+  },
+  "development": {
+    "version": "0.9.7",
+    "rows": 47,
+    "timing": {
+      "ordinary_warm": {
+        "completion_s": {
+          "n": 5,
+          "median": 12.39546,
+          "nearest_rank_p95": 20.99322,
+          "max": 20.99322
+        },
+        "internal_first_text_s": {
+          "n": 5,
+          "median": 6.515,
+          "nearest_rank_p95": 14.549,
+          "max": 14.549
+        },
+        "requests": 5,
+        "additional_passes": 0,
+        "fresh_tokens": {
+          "n": 5,
+          "median": 73,
+          "nearest_rank_p95": 175,
+          "max": 175
+        }
+      },
+      "14_director_questions": {
+        "completion_s": {
+          "n": 14,
+          "median": 0.001,
+          "nearest_rank_p95": 0.00271,
+          "max": 0.00271
+        },
+        "internal_first_text_s": null,
+        "requests": 0,
+        "additional_passes": 0,
+        "fresh_tokens": null
+      },
+      "all_excluding_reset": {
+        "completion_s": {
+          "n": 42,
+          "median": 0.00221,
+          "nearest_rank_p95": 19.29187,
+          "max": 20.99322
+        },
+        "internal_first_text_s": {
+          "n": 11,
+          "median": 6.515,
+          "nearest_rank_p95": 14.549,
+          "max": 14.549
+        },
+        "requests": 11,
+        "additional_passes": 0,
+        "fresh_tokens": {
+          "n": 11,
+          "median": 102,
+          "nearest_rank_p95": 175,
+          "max": 175
+        }
+      }
+    },
+    "field_matches": 14,
+    "fields": [
+      {
+        "row": 8,
+        "text_contains_all": true,
+        "required": [
+          "Metacognitive Intelligent Architecture"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 9,
+        "text_contains_all": true,
+        "required": [
+          "35"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 10,
+        "text_contains_all": true,
+        "required": [
+          "Jeanes",
+          "parking lot"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 11,
+        "text_contains_all": true,
+        "required": [
+          "Christopher Heinberg",
+          "ChatGPT",
+          "Codex"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 12,
+        "text_contains_all": true,
+        "required": [
+          "MIA"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 13,
+        "text_contains_all": true,
+        "required": [
+          "venez"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 18,
+        "text_contains_all": true,
+        "required": [
+          "Paloma"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 24,
+        "text_contains_all": true,
+        "required": [
+          "Vera León",
+          "azul"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 25,
+        "text_contains_all": true,
+        "required": [
+          "Vera León",
+          "azul"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 32,
+        "text_contains_all": true,
+        "required": [
+          "Wednesday",
+          "2026-12-30"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 33,
+        "text_contains_all": true,
+        "required": [
+          "UTC"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 34,
+        "text_contains_all": true,
+        "required": [
+          "New Year",
+          "2026-12-31"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 35,
+        "text_contains_all": true,
+        "required": [
+          "Maracaibo"
+        ],
+        "requests": 0
+      },
+      {
+        "row": 36,
+        "text_contains_all": true,
+        "required": [
+          "miércoles",
+          "2026-12-30"
+        ],
+        "requests": 0
+      }
+    ],
+    "errors": []
+  },
+  "ordinary_identical_prompts": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ]
+}

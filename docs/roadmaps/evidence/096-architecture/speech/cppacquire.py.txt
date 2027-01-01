@@ -1,0 +1,28 @@
+"""Obtain only the two pinned, MIT-licensed Linux QA artifacts in scratch."""
+import os,sys,hashlib,subprocess
+from urllib.request import urlopen
+from pathlib import Path
+
+d=Path(os.environ['TMPDIR'])/'cpp'
+d.mkdir(exist_ok=True)
+def acquire(url,size,digest):
+    name=d/url.rsplit('/',1)[1]
+    if not name.exists():
+        part=name.with_suffix('.part')
+        with urlopen(url,timeout=65) as response, part.open('wb') as f:
+            assert response.geturl().startswith('https://')
+            while chunk:=response.read(1024*1024):
+                assert f.tell()+len(chunk)<=size
+                f.write(chunk)
+        assert part.stat().st_size==size
+        with part.open('rb') as f:
+            assert hashlib.file_digest(f,'sha256').hexdigest()==digest
+        part.replace(name)
+    assert name.stat().st_size==size
+    with name.open('rb') as f:
+        assert hashlib.file_digest(f,'sha256').hexdigest()==digest
+    print(name.name,digest,flush=True)
+    return name
+wheel=acquire('https://files.pythonhosted.org/packages/fe/e2/0509ccac8e2c89489a1b800aa0e45a79ff3a3c86cb7c0a335c81bbebc89b/pywhispercpp-1.5.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl',4675850,'973eafb3c27f4bc67f5e13f92491f91cee4ae0dd2d50c1b19c610f34c9ded9d8')
+subprocess.run([sys.executable,'-m','pip','install','--target',str(d/'wheel'),'--no-cache-dir','--no-index','--no-deps','--no-compile',str(wheel)],check=True)
+acquire('https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q8_0.bin',81768585,'c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9')

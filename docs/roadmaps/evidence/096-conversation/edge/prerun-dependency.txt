@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/dev/shm/c96/edge-probes/check.py", line 100, in <module>
+    else: trial(sys.argv[1])
+          ^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/c96/edge-probes/check.py", line 32, in trial
+    from mia_desktop_session import DesktopSession
+  File "/dev/shm/c96/edge-probes/tmph0blhtzn/mia_desktop_session.py", line 11, in <module>
+    from mia_runtime import performance_model_options, performance_enabled
+  File "/dev/shm/c96/edge-probes/tmph0blhtzn/mia_runtime.py", line 22, in <module>
+    from mia_acceleration import (GPU_TRIALS, gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK,
+  File "/dev/shm/c96/edge-probes/tmph0blhtzn/mia_acceleration.py", line 7, in <module>
+    from tools.install_managed_ollama import CANDIDATE_VERSION, VERSION
+ModuleNotFoundError: No module named 'tools'
+Traceback (most recent call last):
+  File "/dev/shm/c96/edge-probes/check.py", line 99, in <module>
+    if len(sys.argv)==1: run()
+                         ^^^^^
+  File "/dev/shm/c96/edge-probes/check.py", line 81, in run
+    subprocess.run([sys.executable,'-B',str(here/'check.py'),rev],env=env,cwd=d,check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3', '-B', '/dev/shm/c96/edge-probes/check.py', '91da30d25cb5154ecca812e7076a7873b1e11529']' returned non-zero exit status 1.

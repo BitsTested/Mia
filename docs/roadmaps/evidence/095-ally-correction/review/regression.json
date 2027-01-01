@@ -1,0 +1,53 @@
+{
+  "source": "b630d3249595339dc8cf01d2c338c3c4039338bb",
+  "linux_local": {
+    "command": "python -m unittest discover -s tests",
+    "ran": 727,
+    "passed": 726,
+    "skipped": [
+      "Windows Job Object lifecycle"
+    ],
+    "core": 11,
+    "focused_095": 121
+  },
+  "linux_ci": {
+    "run": 50330285978,
+    "job": 155255827700,
+    "passes_per_run": 725,
+    "skips_per_run": 2,
+    "skipped": [
+      "Windows Job Object lifecycle",
+      "optional microphone numerical stack"
+    ],
+    "completed_runs": 2,
+    "browser": 11
+  },
+  "windows": {
+    "run": 50330285896,
+    "job": 155255827054,
+    "ran": 727,
+    "passed": 726,
+    "skipped": [
+      "optional microphone numerical stack"
+    ],
+    "lines": [
+      "Ran 727 tests in 222.191s",
+      "OK (skipped=1)",
+      "Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.",
+      "Native timer played and wrapped 20 frames for down in both views.",
+      "Native timer played and wrapped 20 frames for left in both views.",
+      "Native timer played and wrapped 20 frames for right in both views.",
+      "Native timer played and wrapped 18 frames for up in both views.",
+      "Native timer played and wrapped 8 frames for curls in both views.",
+      "Native timer played and wrapped 8 frames for triceps in both views.",
+      "Native timer played and wrapped 8 frames for lateral_raises in both views.",
+      "Native timer played and wrapped 8 frames for squats in both views.",
+      "Native timer played and wrapped 12 frames for cycling in both views.",
+      "Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.",
+      "Windowed rollback reopened the restored launcher with memory intact."
+    ]
+  },
+  "native_earlier_failure": "An earlier archive missed phase 18 in the right-walk polling test during concurrent hosted CPU generation. See timing-failure.json. This test passed on the final source in Linux and Windows.",
+  "speech_recheck": "Speech workflow 50330285841, 7/7 required and 0/4 exploratory. No owner ASR transcript was available.",
+  "context_rechecks": "One new test reproduced ten false observation cases followed by two missed hardware questions before 5d3b59c. Both English and Spanish failed the new prefix test before b630d32. During the local revision, the unchanged Spanish read-aloud test and a new English grounding assertion exposed a missing voice reference. Both passed after correction."
+}

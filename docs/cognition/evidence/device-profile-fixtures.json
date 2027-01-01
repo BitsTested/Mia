@@ -1,0 +1,209 @@
+{
+  "counters": "docs/roadmaps/evidence/095-ally-correction/physical-counters.json",
+  "fields": [
+    "effective_profile",
+    "retention_hint",
+    "requested_layers"
+  ],
+  "rows": [
+    {
+      "ac": false,
+      "by_profile": {
+        "balanced": [
+          "battery",
+          "5m",
+          0
+        ],
+        "battery": [
+          "battery",
+          "5m",
+          0
+        ],
+        "diagnostic": [
+          "diagnostic",
+          "5m",
+          0
+        ],
+        "plugged": [
+          "battery",
+          "5m",
+          0
+        ],
+        "reduced": [
+          "reduced",
+          "1m",
+          0
+        ]
+      },
+      "commit": 15128346624,
+      "ram": 4047654912,
+      "source": "turn 1 RAM and commit"
+    },
+    {
+      "ac": true,
+      "by_profile": {
+        "balanced": [
+          "balanced",
+          "5m",
+          0
+        ],
+        "battery": [
+          "battery",
+          "5m",
+          0
+        ],
+        "diagnostic": [
+          "diagnostic",
+          "5m",
+          0
+        ],
+        "plugged": [
+          "plugged",
+          "5m",
+          0
+        ],
+        "reduced": [
+          "reduced",
+          "1m",
+          0
+        ]
+      },
+      "commit": 15128346624,
+      "ram": 4047654912,
+      "source": "turn 1 RAM and commit"
+    },
+    {
+      "ac": false,
+      "by_profile": {
+        "balanced": [
+          "reduced",
+          "1m",
+          0
+        ],
+        "battery": [
+          "reduced",
+          "1m",
+          0
+        ],
+        "diagnostic": [
+          "reduced",
+          "1m",
+          0
+        ],
+        "plugged": [
+          "reduced",
+          "1m",
+          0
+        ],
+        "reduced": [
+          "reduced",
+          "1m",
+          0
+        ]
+      },
+      "commit": 11078361088,
+      "ram": 1875775488,
+      "source": "turn 2 RAM and commit"
+    },
+    {
+      "ac": true,
+      "by_profile": {
+        "balanced": [
+          "reduced",
+          "1m",
+          0
+        ],
+        "battery": [
+          "reduced",
+          "1m",
+          0
+        ],
+        "diagnostic": [
+          "reduced",
+          "1m",
+          0
+        ],
+        "plugged": [
+          "reduced",
+          "1m",
+          0
+        ],
+        "reduced": [
+          "reduced",
+          "1m",
+          0
+        ]
+      },
+      "commit": 11078361088,
+      "ram": 1875775488,
+      "source": "turn 2 RAM and commit"
+    },
+    {
+      "ac": false,
+      "by_profile": {
+        "balanced": [
+          "battery",
+          "5m",
+          4
+        ],
+        "battery": [
+          "battery",
+          "5m",
+          4
+        ],
+        "diagnostic": [
+          "diagnostic",
+          "5m",
+          0
+        ],
+        "plugged": [
+          "battery",
+          "5m",
+          4
+        ],
+        "reduced": [
+          "reduced",
+          "1m",
+          0
+        ]
+      },
+      "commit": 9663676416,
+      "ram": 8589934592,
+      "source": "high memory fixture"
+    },
+    {
+      "ac": true,
+      "by_profile": {
+        "balanced": [
+          "balanced",
+          "5m",
+          16
+        ],
+        "battery": [
+          "battery",
+          "5m",
+          4
+        ],
+        "diagnostic": [
+          "diagnostic",
+          "5m",
+          0
+        ],
+        "plugged": [
+          "plugged",
+          "20m",
+          37
+        ],
+        "reduced": [
+          "reduced",
+          "1m",
+          0
+        ]
+      },
+      "commit": 9663676416,
+      "ram": 8589934592,
+      "source": "high memory fixture"
+    }
+  ],
+  "scope": "Synthetic fresh trials. No execution. AC and non-memory values are fixtures."
+}

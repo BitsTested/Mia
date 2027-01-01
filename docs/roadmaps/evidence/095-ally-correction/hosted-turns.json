@@ -1,0 +1,833 @@
+{
+  "scope": "Hosted Linux, AMD EPYC 9V74. Two-vCPU quota, 8 GiB cgroup, managed Ally policy with synthetic battery, discovery and RAM counters. Real localhost Ollama 0.15.6, CPU only, two threads, batch 512. Each session starts after unload. Seconds span DesktopSession.respond, with no audio. Each output is synthetic. Timeout strings are application notices. Cache counts come from the runner. p95 uses nearest rank.",
+  "model": {
+    "tag": "qwen3:4b-instruct-2507-q4_K_M",
+    "manifest_sha256": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "released": {
+    "source": "d53717296b456734664fc4b4b40e536d349d085f",
+    "cold_s": {
+      "n": 2,
+      "median": 13.4365,
+      "p95": 13.78,
+      "maximum": 13.78
+    },
+    "subsequent_s_including_timeouts": {
+      "n": 2,
+      "median": 180.177,
+      "p95": 180.218,
+      "maximum": 180.218
+    },
+    "neural_failures": 2,
+    "turns": [
+      {
+        "session": "en",
+        "language": "en",
+        "question": "I like quiet places.",
+        "answer": "That's a great preference—quiet places often feel more peaceful and help the mind relax. Places like forests, libraries, or empty parks can be especially soothing.",
+        "seconds": 13.78,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 243,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 20,
+            "other": 0
+          },
+          "prompt_eval_count": 63,
+          "eval_count": 33,
+          "prompt_eval_tokens_per_second": 11.11,
+          "eval_tokens_per_second": 6.73,
+          "http_first_text_seconds": 8.83,
+          "load_duration": 3025246028,
+          "wall_seconds": 13.773,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 63,
+          "used": 0,
+          "remaining": 63
+        }
+      },
+      {
+        "session": "en",
+        "language": "en",
+        "question": "Could you help me choose a color for a poster about a music festival?",
+        "answer": "The local AI didn’t finish this reply in time. You can try again.",
+        "seconds": 180.136,
+        "failure": "timeout",
+        "calls": 1,
+        "starts": 1,
+        "ctx": 8192,
+        "model_bytes": 4105380864,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "matched_evidence",
+          "prompt_content_bytes": 9377,
+          "prompt_input_bytes": {
+            "identity": 312,
+            "personality": 247,
+            "retrieval": 282,
+            "history": 231,
+            "environment": 2838,
+            "user_input": 69,
+            "other": 304
+          },
+          "prompt_eval_count": null,
+          "eval_count": null,
+          "prompt_eval_tokens_per_second": null,
+          "eval_tokens_per_second": null,
+          "http_first_text_seconds": null,
+          "load_duration": null,
+          "wall_seconds": 180.13,
+          "done_reason": null
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 1874,
+          "used": 0,
+          "remaining": 1874
+        }
+      },
+      {
+        "session": "es",
+        "language": "es",
+        "question": "Me gusta descansar.",
+        "answer": "¡Qué bueno que disfrutes descansar! Es importante para estar bien.",
+        "seconds": 13.093,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 264,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 19,
+            "other": 0
+          },
+          "prompt_eval_count": 69,
+          "eval_count": 17,
+          "prompt_eval_tokens_per_second": 10.48,
+          "eval_tokens_per_second": 4.23,
+          "http_first_text_seconds": 9.019,
+          "load_duration": 2336593923,
+          "wall_seconds": 13.091,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 69,
+          "used": 0,
+          "remaining": 69
+        }
+      },
+      {
+        "session": "es",
+        "language": "es",
+        "question": "¿Me ayudas a elegir un libro para leer en el tren este fin de semana?",
+        "answer": "La IA local no terminó esta respuesta a tiempo. Puedes intentarlo de nuevo.",
+        "seconds": 180.218,
+        "failure": "timeout",
+        "calls": 1,
+        "starts": 1,
+        "ctx": 8192,
+        "model_bytes": 4105380864,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "matched_evidence",
+          "prompt_content_bytes": 9196,
+          "prompt_input_bytes": {
+            "identity": 312,
+            "personality": 247,
+            "retrieval": 198,
+            "history": 133,
+            "environment": 2838,
+            "user_input": 70,
+            "other": 304
+          },
+          "prompt_eval_count": null,
+          "eval_count": null,
+          "prompt_eval_tokens_per_second": null,
+          "eval_tokens_per_second": null,
+          "http_first_text_seconds": null,
+          "load_duration": null,
+          "wall_seconds": 180.198,
+          "done_reason": null
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 1843,
+          "used": 0,
+          "remaining": 1843
+        }
+      }
+    ]
+  },
+  "development": {
+    "source": "uncommitted routing prototype before dc0e743",
+    "cold_s": {
+      "n": 3,
+      "median": 13.856,
+      "p95": 17.804,
+      "maximum": 17.804
+    },
+    "subsequent_s_including_timeouts": {
+      "n": 4,
+      "median": 15.7115,
+      "p95": 23.352,
+      "maximum": 23.352
+    },
+    "neural_failures": 0,
+    "turns": [
+      {
+        "session": "en",
+        "language": "en",
+        "question": "I like quiet places.",
+        "answer": "That's a great preference—quiet places often feel more peaceful and help the mind relax. Places like forests, libraries, or empty parks can be especially soothing.",
+        "seconds": 17.804,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 243,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 20,
+            "other": 0
+          },
+          "prompt_eval_count": 63,
+          "eval_count": 33,
+          "prompt_eval_tokens_per_second": 10.83,
+          "eval_tokens_per_second": 6.48,
+          "http_first_text_seconds": 12.681,
+          "load_duration": 6769837628,
+          "wall_seconds": 17.798,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 63,
+          "used": 0,
+          "remaining": 63
+        }
+      },
+      {
+        "session": "en",
+        "language": "en",
+        "question": "Could you help me choose a color for a poster about a music festival?",
+        "answer": "Sure! For a music festival poster, try vibrant colors like electric blue, neon green, or bold orange—they convey energy and excitement. If you want something more relaxed, soft pastels like mint or lavender could work well. Let me know the vibe you're going for, and I can refine it further.",
+        "seconds": 13.982,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 477,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 185,
+            "environment": 0,
+            "user_input": 69,
+            "other": 0
+          },
+          "prompt_eval_count": 120,
+          "eval_count": 63,
+          "prompt_eval_tokens_per_second": 46.41,
+          "eval_tokens_per_second": 5.67,
+          "http_first_text_seconds": 2.844,
+          "load_duration": 240215841,
+          "wall_seconds": 13.978,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 95,
+          "prompt": 120,
+          "used": 95,
+          "remaining": 25
+        }
+      },
+      {
+        "session": "es",
+        "language": "es",
+        "question": "Me gusta descansar.",
+        "answer": "¡Qué bueno que disfrutes descansar! Es importante para estar bien.",
+        "seconds": 11.952,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 264,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 19,
+            "other": 0
+          },
+          "prompt_eval_count": 69,
+          "eval_count": 17,
+          "prompt_eval_tokens_per_second": 9.67,
+          "eval_tokens_per_second": 6.71,
+          "http_first_text_seconds": 9.376,
+          "load_duration": 2126055565,
+          "wall_seconds": 11.949,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 69,
+          "used": 0,
+          "remaining": 69
+        }
+      },
+      {
+        "session": "es",
+        "language": "es",
+        "question": "¿Me ayudas a elegir un libro para leer en el tren este fin de semana?",
+        "answer": "Claro, ¿te interesa algo de aventuras, misterio o algo más relajante como una historia de vida?",
+        "seconds": 8.022,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 402,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 87,
+            "environment": 0,
+            "user_input": 70,
+            "other": 0
+          },
+          "prompt_eval_count": 114,
+          "eval_count": 28,
+          "prompt_eval_tokens_per_second": 38.02,
+          "eval_tokens_per_second": 6.0,
+          "http_first_text_seconds": 3.326,
+          "load_duration": 290339709,
+          "wall_seconds": 8.019,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 85,
+          "prompt": 114,
+          "used": 85,
+          "remaining": 29
+        }
+      },
+      {
+        "session": "mix",
+        "language": "en",
+        "question": "Could you recommend a color for a sign on a dark brick wall?",
+        "answer": "A bright, high-contrast color like yellow or white would stand out well on a dark brick wall. Avoid very light or pastel shades, as they may blend in.",
+        "seconds": 13.856,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 283,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 60,
+            "other": 0
+          },
+          "prompt_eval_count": 72,
+          "eval_count": 36,
+          "prompt_eval_tokens_per_second": 10.72,
+          "eval_tokens_per_second": 6.43,
+          "http_first_text_seconds": 8.216,
+          "load_duration": 1429853383,
+          "wall_seconds": 13.853,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 72,
+          "used": 0,
+          "remaining": 72
+        }
+      },
+      {
+        "session": "mix",
+        "language": "es",
+        "question": "Cambié de idea, la pared es blanca. ¿Qué contraste funcionaría ahora?",
+        "answer": "Si la pared es blanca, un color oscuro como negro, azul oscuro o verde oscuro funcionaría bien para crear un buen contraste. Evita colores muy claros, que pueden parecer difusos.",
+        "seconds": 17.441,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 546,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 210,
+            "environment": 0,
+            "user_input": 73,
+            "other": 18
+          },
+          "prompt_eval_count": 146,
+          "eval_count": 49,
+          "prompt_eval_tokens_per_second": 14.7,
+          "eval_tokens_per_second": 6.76,
+          "http_first_text_seconds": 10.178,
+          "load_duration": 158938476,
+          "wall_seconds": 17.438,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 107,
+          "prompt": 146,
+          "used": 43,
+          "remaining": 103
+        }
+      },
+      {
+        "session": "mix",
+        "language": "en",
+        "question": "What if the ink has to be black?",
+        "answer": "If the ink must be black, it will still provide strong contrast on a white wall, as black is highly visible against light backgrounds. Just ensure the ink is bold and evenly applied for maximum readability.",
+        "seconds": 23.352,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 812,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 462,
+            "environment": 0,
+            "user_input": 32,
+            "other": 18
+          },
+          "prompt_eval_count": 220,
+          "eval_count": 41,
+          "prompt_eval_tokens_per_second": 13.1,
+          "eval_tokens_per_second": 6.5,
+          "http_first_text_seconds": 17.017,
+          "load_duration": 199735641,
+          "wall_seconds": 23.35,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 194,
+          "prompt": 220,
+          "used": 43,
+          "remaining": 177
+        }
+      },
+      {
+        "session": "mix",
+        "language": "es",
+        "question": "¿Cuál es mi color favorito?",
+        "answer": "La preferencia guardada es: rojo.",
+        "seconds": 0.002,
+        "failure": null,
+        "calls": 0,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": null,
+          "prompt_content_bytes": null,
+          "prompt_input_bytes": null,
+          "prompt_eval_count": null,
+          "eval_count": null,
+          "prompt_eval_tokens_per_second": null,
+          "eval_tokens_per_second": null,
+          "http_first_text_seconds": null,
+          "load_duration": null,
+          "wall_seconds": null,
+          "done_reason": null
+        }
+      }
+    ]
+  },
+  "packaged": {
+    "source": "5a797d97337571451c8561685d13fb52ffcec5cf",
+    "cold_s": {
+      "n": 3,
+      "median": 11.712,
+      "p95": 16.759,
+      "maximum": 16.759
+    },
+    "subsequent_s_including_timeouts": {
+      "n": 4,
+      "median": 15.0965,
+      "p95": 20.508,
+      "maximum": 20.508
+    },
+    "neural_failures": 0,
+    "turns": [
+      {
+        "session": "en",
+        "language": "en",
+        "question": "I like quiet places.",
+        "answer": "That's a great preference—quiet places often feel more peaceful and help the mind relax. Places like forests, libraries, or empty parks can be especially soothing.",
+        "seconds": 16.759,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 243,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 20,
+            "other": 0
+          },
+          "prompt_eval_count": 63,
+          "eval_count": 33,
+          "prompt_eval_tokens_per_second": 10.72,
+          "eval_tokens_per_second": 7.13,
+          "http_first_text_seconds": 12.1,
+          "load_duration": 6136627895,
+          "wall_seconds": 16.753,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 63,
+          "used": 0,
+          "remaining": 63
+        }
+      },
+      {
+        "session": "en",
+        "language": "en",
+        "question": "Could you help me choose a color for a poster about a music festival?",
+        "answer": "Sure! For a music festival poster, try vibrant colors like electric blue, neon green, or bold orange—they convey energy and excitement. If you want something more relaxed, soft pastels like mint or lavender could work well. Let me know the vibe you're going for, and I can refine it further.",
+        "seconds": 11.598,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 477,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 185,
+            "environment": 0,
+            "user_input": 69,
+            "other": 0
+          },
+          "prompt_eval_count": 120,
+          "eval_count": 63,
+          "prompt_eval_tokens_per_second": 55.38,
+          "eval_tokens_per_second": 6.86,
+          "http_first_text_seconds": 2.375,
+          "load_duration": 192562316,
+          "wall_seconds": 11.595,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 95,
+          "prompt": 120,
+          "used": 95,
+          "remaining": 25
+        }
+      },
+      {
+        "session": "es",
+        "language": "es",
+        "question": "Me gusta descansar.",
+        "answer": "¡Qué bueno que disfrutes descansar! Es importante para estar bien.",
+        "seconds": 9.592,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 264,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 19,
+            "other": 0
+          },
+          "prompt_eval_count": 69,
+          "eval_count": 17,
+          "prompt_eval_tokens_per_second": 11.68,
+          "eval_tokens_per_second": 7.84,
+          "http_first_text_seconds": 7.411,
+          "load_duration": 1439390064,
+          "wall_seconds": 9.589,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 69,
+          "used": 0,
+          "remaining": 69
+        }
+      },
+      {
+        "session": "es",
+        "language": "es",
+        "question": "¿Me ayudas a elegir un libro para leer en el tren este fin de semana?",
+        "answer": "Claro, ¿te interesa algo de aventuras, misterio o algo más relajante como una historia de vida?",
+        "seconds": 6.504,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 402,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 87,
+            "environment": 0,
+            "user_input": 70,
+            "other": 0
+          },
+          "prompt_eval_count": 114,
+          "eval_count": 28,
+          "prompt_eval_tokens_per_second": 39.62,
+          "eval_tokens_per_second": 8.16,
+          "http_first_text_seconds": 3.071,
+          "load_duration": 153744075,
+          "wall_seconds": 6.499,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 85,
+          "prompt": 114,
+          "used": 85,
+          "remaining": 29
+        }
+      },
+      {
+        "session": "mix",
+        "language": "en",
+        "question": "Could you recommend a color for a sign on a dark brick wall?",
+        "answer": "A bright, high-contrast color like yellow or white would stand out well on a dark brick wall. Avoid very light or pastel shades, as they may blend in.",
+        "seconds": 11.712,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 283,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 60,
+            "other": 0
+          },
+          "prompt_eval_count": 72,
+          "eval_count": 36,
+          "prompt_eval_tokens_per_second": 12.62,
+          "eval_tokens_per_second": 7.45,
+          "http_first_text_seconds": 6.863,
+          "load_duration": 1095672502,
+          "wall_seconds": 11.71,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 72,
+          "used": 0,
+          "remaining": 72
+        }
+      },
+      {
+        "session": "mix",
+        "language": "es",
+        "question": "Cambié de idea, la pared es blanca. ¿Qué contraste funcionaría ahora?",
+        "answer": "Si la pared es blanca, un color oscuro como negro, azul oscuro o verde oscuro funcionaría bien para crear un buen contraste. Evita colores muy claros, que pueden parecer difusos.",
+        "seconds": 18.595,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 546,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 210,
+            "environment": 0,
+            "user_input": 73,
+            "other": 18
+          },
+          "prompt_eval_count": 146,
+          "eval_count": 49,
+          "prompt_eval_tokens_per_second": 13.04,
+          "eval_tokens_per_second": 6.82,
+          "http_first_text_seconds": 11.384,
+          "load_duration": 162332514,
+          "wall_seconds": 18.593,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 107,
+          "prompt": 146,
+          "used": 43,
+          "remaining": 103
+        }
+      },
+      {
+        "session": "mix",
+        "language": "en",
+        "question": "What if the ink has to be black?",
+        "answer": "If the ink must be black, it will still provide strong contrast on a white wall, as black is highly visible against light backgrounds. Just ensure the ink is bold and evenly applied for maximum readability.",
+        "seconds": 20.508,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 812,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 462,
+            "environment": 0,
+            "user_input": 32,
+            "other": 18
+          },
+          "prompt_eval_count": 220,
+          "eval_count": 41,
+          "prompt_eval_tokens_per_second": 15.94,
+          "eval_tokens_per_second": 6.3,
+          "http_first_text_seconds": 13.978,
+          "load_duration": 134792353,
+          "wall_seconds": 20.506,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 194,
+          "prompt": 220,
+          "used": 43,
+          "remaining": 177
+        }
+      },
+      {
+        "session": "mix",
+        "language": "es",
+        "question": "¿Cuál es mi color favorito?",
+        "answer": "La preferencia guardada es: rojo.",
+        "seconds": 0.002,
+        "failure": null,
+        "calls": 0,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": null,
+          "prompt_content_bytes": null,
+          "prompt_input_bytes": null,
+          "prompt_eval_count": null,
+          "eval_count": null,
+          "prompt_eval_tokens_per_second": null,
+          "eval_tokens_per_second": null,
+          "http_first_text_seconds": null,
+          "load_duration": null,
+          "wall_seconds": null,
+          "done_reason": null
+        }
+      }
+    ]
+  }
+}

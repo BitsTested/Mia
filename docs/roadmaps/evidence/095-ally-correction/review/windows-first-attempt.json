@@ -1,0 +1,383 @@
+{
+  "source": "b630d3249595339dc8cf01d2c338c3c4039338bb",
+  "workflow": 50330285800,
+  "first_job": 155255827278,
+  "artifact_id": 17242094910,
+  "sha256": "05a006091a40a81c28928dfc8d22a420e82483c7766a31448e786a735030ed61",
+  "status": "failure",
+  "scope": "First Windows attempt. QA cpu_profiles.py line 73, allocation_probe after the 4-thread profile. Two-second /api/ps status timeout during the 8-thread stress profile. Timings for that failed profile were not written. Native desktop model sequence not yet reached.",
+  "dependencies": {
+    "clean_setup": {
+      "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "model_mode": "isolated",
+      "runtime": "0.15.6",
+      "speech": "managed"
+    },
+    "clean_seconds": 127.348,
+    "x64_runtime_verified": true,
+    "reused_verified_model_cache": true,
+    "reuse_seconds": 4.201
+  },
+  "allocation": [
+    {
+      "name": "cpu4-8192",
+      "requests": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 1.295,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 1124599200,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 142356200,
+            "eval_count": 1,
+            "total_duration": 1279278400
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T16:04:23.1692478Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 0.398,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 119820900,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 143898400,
+            "eval_count": 1,
+            "total_duration": 264832600
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T16:04:23.1692478Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-18T16:04:23.5695087Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    }
+  ],
+  "native_turn_count": 0,
+  "raw_and_app": [
+    {
+      "mode": "chat",
+      "source": "b630d3249595339dc8cf01d2c338c3c4039338bb",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "runtime": "0.15.6",
+      "quota": null,
+      "cpus": 4,
+      "system": "Windows",
+      "rows": [
+        {
+          "language": "en",
+          "question": "Why does a towel dry faster in a breeze?",
+          "confirmed_transcript": false,
+          "resident_before": false,
+          "answer": "A towel dries faster in a breeze because the wind removes the layer of moist air that forms around the towel's surface. When a towel is wet, water evaporates from its surface into the surrounding air. However, if the air near the towel is already saturated with water vapor (i.e., it's humid), the rate of evaporation slows because the air can't absorb more moisture.\n\nA breeze increases the flow of dry air over the wet towel, which:\n\n1. **Replaces the humid air** near the surface with drier air, reducing the humidity gradient and allowing more water to evaporate.\n2. **Increases the rate of evaporation** by enhancing the movement of air, which carries away water vapor molecules from the towel.\n\nThis process is known as **convection**, and it helps maintain a favorable condition for evaporation—dry air on the surface of the towel.\n\nSo, in short: **a breeze speeds up drying by continuously bringing in drier air and removing moist air from the surface of the towel.**",
+          "outcome": "stop",
+          "calls": 1,
+          "seconds": 21.635,
+          "metrics": {
+            "http_first_text_seconds": 2.647,
+            "prompt_eval_count": 18,
+            "prompt_eval_duration": 972784700,
+            "eval_count": 210,
+            "eval_duration": 19527431900,
+            "load_duration": 992521600,
+            "total_duration": 21544301200
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_batch": 512,
+            "num_gpu": 0,
+            "num_thread": 4,
+            "temperature": 0.2,
+            "seed": 42,
+            "num_predict": 256
+          },
+          "payload_bytes": 296,
+          "content_sha256": "4db8c191aabc882126add4f3d483a5241f6e4fcd7787a96e1338803edccb4318",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        },
+        {
+          "language": "es",
+          "question": "¿Por qué se empaña un espejo después de una ducha?",
+          "confirmed_transcript": false,
+          "resident_before": true,
+          "answer": "Se empaña un espejo después de una ducha por un fenómeno físico conocido como **condensación**.\n\nAquí te explico por qué ocurre:\n\n1. **El agua caliente de la ducha**:\n   Cuando tomas una ducha, el agua que sale del grifo está caliente. Esta agua se vaporiza y se convierte en vapor de agua que se dispersa en el aire.\n\n2. **El aire alrededor del espejo se enfría**:\n   El espejo está a una temperatura más baja que el agua caliente que sale de la ducha. El aire que rodea el espejo, al entrar en contacto con el espejo frío, se enfría.\n\n3. **El vapor de agua se condensa**:\n   El vapor de agua del aire (que estaba en estado gaseoso) se enfría y cambia de estado a líquido cuando se encuentra con una superficie fría, como el espejo. Este proceso se llama **condensación**.\n\n4. **Formación de gotas de agua**:\n   Las gotas de agua líquida que se forman en la superficie del espejo",
+          "outcome": "length",
+          "calls": 1,
+          "seconds": 25.967,
+          "metrics": {
+            "http_first_text_seconds": 1.53,
+            "prompt_eval_count": 25,
+            "prompt_eval_duration": 1176984600,
+            "eval_count": 256,
+            "eval_duration": 24428587800,
+            "load_duration": 101374500,
+            "total_duration": 25942271100
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_batch": 512,
+            "num_gpu": 0,
+            "num_thread": 4,
+            "temperature": 0.2,
+            "seed": 42,
+            "num_predict": 256
+          },
+          "payload_bytes": 326,
+          "content_sha256": "0725d45ec3f5226890927cce5a81a5fe0cf3eda043029bb5d606b2233116b745",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "app",
+      "source": "3420b71195d8641e48f2614b73b7011b9e91acf1",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "runtime": "0.15.6",
+      "quota": null,
+      "cpus": 4,
+      "system": "Windows",
+      "rows": [
+        {
+          "language": "en",
+          "question": "Why does a towel dry faster in a breeze?",
+          "confirmed_transcript": false,
+          "resident_before": false,
+          "answer": "A towel dries faster in a breeze because the wind removes the layer of moist air that forms on its surface. When a towel is wet, water evaporates from its surface into the surrounding air. If the air around it is still, it becomes saturated with moisture, slowing down evaporation. A breeze moves this humid air away, replacing it with drier air, which allows more water to evaporate quickly. This is a physical process driven by air movement and humidity differences.",
+          "outcome": "generated_unverified",
+          "calls": 1,
+          "failure": null,
+          "seconds": 18.99,
+          "metrics": {
+            "http_first_text_seconds": 9.752,
+            "prompt_eval_count": 159,
+            "prompt_eval_duration": 8449793200,
+            "eval_count": 97,
+            "eval_duration": 8947307500,
+            "load_duration": 1130637300,
+            "total_duration": 18616344400,
+            "context_scope": "fresh_standalone"
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_thread": 4,
+            "num_gpu": 0,
+            "num_batch": 512,
+            "num_predict": 256,
+            "temperature": 0.2,
+            "seed": 42
+          },
+          "payload_bytes": 1012,
+          "content_sha256": "fe1adfaa29c7bf108a1eec59d039dfeb38452eaceacfc2a33bf61f9fdb9a40a7",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        },
+        {
+          "language": "es",
+          "question": "¿Por qué se empaña un espejo después de una ducha?",
+          "confirmed_transcript": true,
+          "resident_before": true,
+          "answer": "Porque el aire dentro de la habitación, al estar caliente y húmedo tras la ducha, tiene una temperatura superior a la del espejo. Cuando el aire frío del espejo se encuentra con el vapor de agua del aire caliente, este se enfría y su humedad se reduce hasta que alcanza el punto de rocío, que es la temperatura a la que el vapor de agua se convierte en gotas líquidas. Así, el agua se condensa en el espejo.\n\nLa clave es que el aire húmedo de la ducha tiene una alta humedad relativa, y al tocar el espejo frío, el vapor de agua se enfría y se vuelve líquido. Esto ocurre porque el punto de rocío del aire (la temperatura a la que se forma condensación) es mayor que la temperatura del espejo.",
+          "outcome": "generated_unverified",
+          "calls": 1,
+          "failure": null,
+          "seconds": 23.976,
+          "metrics": {
+            "http_first_text_seconds": 7.425,
+            "prompt_eval_count": 232,
+            "prompt_eval_duration": 5375133500,
+            "eval_count": 192,
+            "eval_duration": 18199774300,
+            "load_duration": 78301200,
+            "total_duration": 23721297300,
+            "context_scope": "fresh_standalone"
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_thread": 4,
+            "num_gpu": 0,
+            "num_batch": 512,
+            "num_predict": 256,
+            "temperature": 0.2,
+            "seed": 42
+          },
+          "payload_bytes": 1424,
+          "content_sha256": "fece50246bea8a1f8076d42facc69a8d322847851e8f568181062f05dd971b41",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "app",
+      "source": "b630d3249595339dc8cf01d2c338c3c4039338bb",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "runtime": "0.15.6",
+      "quota": null,
+      "cpus": 4,
+      "system": "Windows",
+      "rows": [
+        {
+          "language": "en",
+          "question": "Why does a towel dry faster in a breeze?",
+          "confirmed_transcript": false,
+          "resident_before": false,
+          "answer": "Because the breeze carries away the water vapor from the towel’s surface, reducing the humidity around it. This makes it easier for the remaining moisture to evaporate. The faster the air moves, the quicker the water molecules are lifted from the towel and into the air. It’s like the wind helps the towel “breathe” out its moisture.",
+          "outcome": "generated_unverified",
+          "calls": 1,
+          "failure": null,
+          "seconds": 12.628,
+          "metrics": {
+            "http_first_text_seconds": 8.333,
+            "prompt_eval_count": 98,
+            "prompt_eval_duration": 5160563900,
+            "eval_count": 71,
+            "eval_duration": 6160425900,
+            "load_duration": 1030365100,
+            "total_duration": 12512792500,
+            "context_scope": "fresh_standalone",
+            "route_reason": "fresh_standalone"
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_thread": 4,
+            "num_gpu": 0,
+            "num_batch": 512,
+            "num_predict": 256,
+            "temperature": 0.2,
+            "seed": 42
+          },
+          "payload_bytes": 729,
+          "content_sha256": "821d3f4bac236d4716a11d6fc330de2834d0880d4588938040e724ac654dee6e",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        },
+        {
+          "language": "es",
+          "question": "¿Por qué se empaña un espejo después de una ducha?",
+          "confirmed_transcript": true,
+          "resident_before": true,
+          "answer": "Cuando haces una ducha, el agua caliente que sale del baño aumenta la humedad del aire. Este aire húmedo, al entrar en contacto con el espejo frío, se enfría y alcanza su punto de rocío. Al hacerlo, el vapor de agua del aire se condensa en gotitas pequeñas sobre la superficie del espejo, lo que da la apariencia de empañamiento. El agua que se ve no proviene del espejo, sino del aire que alrededor.",
+          "outcome": "generated_unverified",
+          "calls": 1,
+          "failure": null,
+          "seconds": 14.195,
+          "metrics": {
+            "http_first_text_seconds": 4.873,
+            "prompt_eval_count": 137,
+            "prompt_eval_duration": 3374384000,
+            "eval_count": 117,
+            "eval_duration": 10500216100,
+            "load_duration": 86330600,
+            "total_duration": 14098265500,
+            "context_scope": "fresh_standalone",
+            "route_reason": "fresh_standalone"
+          },
+          "options": {
+            "num_ctx": 8192,
+            "num_thread": 4,
+            "num_gpu": 0,
+            "num_batch": 512,
+            "num_predict": 256,
+            "temperature": 0.2,
+            "seed": 42
+          },
+          "payload_bytes": 918,
+          "content_sha256": "2fdbcb81ef20834f729f5f85c7096321683a9e76a61511d77a8f49c6d6da14a1",
+          "cache": [],
+          "runner": [],
+          "allocation": [
+            {
+              "size": 4105380864,
+              "size_vram": 0,
+              "context_length": 8192
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+"""Recreate the first 54 PCM fixtures from the frozen 0.9.6 harnesses."""
+import os, subprocess, sys, json, shutil, hashlib
+from pathlib import Path
+import numpy as np
+
+D=Path(os.environ['TMPDIR'])
+frozen=Path('docs/roadmaps/evidence/096/speech')
+for mod, dest in [('mia_voice.py','prior.py'),('mia_desktop_session.py','ui_prior.py')]:
+    data=subprocess.check_output(['git','show','97591fb9c0b33de15be931a58b793ac51ef97ff1:'+mod])
+    (D/dest).write_bytes(data)
+rows=[]
+for tag,ref in [('audio-fixtures','asr-results'),('extra-fixtures','asr-additional')]:
+    folder=D/tag
+    folder.mkdir()
+    subprocess.run([sys.executable, str(frozen/(tag+'.py.txt'))],
+                   env={**os.environ,'TMPDIR':str(folder)},check=True)
+    refs={r['id']: r for r in json.loads((frozen/(ref+'.json')).read_text())['records']}
+    for r in json.loads((folder/'cases.json').read_text()):
+        sample=folder/f"{r['id']}.npy"
+        assert hashlib.sha256(np.load(sample).tobytes()).hexdigest()==refs[r['id']]['audio_sha256']
+        r['id']=len(rows)
+        shutil.copyfile(sample,D/f"{r['id']}.npy")
+        rows.append(r)
+assert len(rows)==54
+(D/'cases.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))

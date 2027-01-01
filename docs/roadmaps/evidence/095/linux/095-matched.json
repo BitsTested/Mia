@@ -1,0 +1,113 @@
+{
+  "mode": "app",
+  "source": "86fd5a717f9d6f0644ed0b6a58043291ab468e25",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "Why does a towel dry faster in a breeze?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "Because the breeze carries away the water vapor from the towel’s surface, reducing the humidity around it. This allows more moisture to evaporate from the towel, speeding up the drying process. It’s like the air is helping the water escape faster.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 23.104,
+      "metrics": {
+        "http_first_text_seconds": 14.987,
+        "prompt_eval_count": 98,
+        "prompt_eval_duration": 9597025513,
+        "eval_count": 50,
+        "eval_duration": 8021596390,
+        "load_duration": 5209249151,
+        "total_duration": 23057757078,
+        "context_scope": "fresh_standalone",
+        "route_reason": "fresh_standalone"
+      },
+      "options": {
+        "num_ctx": 8192,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 729,
+      "content_sha256": "821d3f4bac236d4716a11d6fc330de2834d0880d4588938040e724ac654dee6e",
+      "cache": [
+        [
+          98,
+          0,
+          98
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Por qué se empaña un espejo después de una ducha?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Cuando haces una ducha, el agua caliente que sale del baño aumenta la humedad del aire. Este aire húmedo, al tocar el espejo que está más frío, se enfría y alcanza su punto de rocío. Al hacerlo, el vapor de agua del aire se condensa en gotas pequeñas que se ven como una capa de vapor o empaña. Así que el espejo se empaña porque el aire húmedo que hay alrededor se enfría y forma gotas de agua en su superficie.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 24.287,
+      "metrics": {
+        "http_first_text_seconds": 5.714,
+        "prompt_eval_count": 137,
+        "prompt_eval_duration": 5491159880,
+        "eval_count": 126,
+        "eval_duration": 18479800466,
+        "load_duration": 209075253,
+        "total_duration": 24273764717,
+        "context_scope": "fresh_standalone",
+        "route_reason": "fresh_standalone"
+      },
+      "options": {
+        "num_ctx": 8192,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 918,
+      "content_sha256": "2fdbcb81ef20834f729f5f85c7096321683a9e76a61511d77a8f49c6d6da14a1",
+      "cache": [
+        [
+          137,
+          74,
+          63
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+time=2026-12-23T08:28:09.839Z level=INFO source=server.go:431 msg="starting runner" cmd="/usr/bin/ollama runner --ollama-engine --model /root/.ollama/models/blobs/sha256-85e4a5b7b8
+time=2026-12-23T08:28:10.093Z level=INFO source=ggml.go:494 msg="offloaded 0/37 layers to GPU"
+time=2026-12-23T08:28:11.912Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=0 prompt=106 used=0 remaining=106
+time=2026-12-23T08:28:25.644Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=176 prompt=226 used=8 remaining=218
+time=2026-12-23T08:28:47.967Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=292 prompt=320 used=8 remaining=312
+time=2026-12-23T08:29:17.223Z level=INFO source=server.go:431 msg="starting runner" cmd="/usr/bin/ollama runner --ollama-engine --model /root/.ollama/models/blobs/sha256-85e4a5b7b8
+time=2026-12-23T08:29:17.630Z level=INFO source=ggml.go:494 msg="offloaded 0/37 layers to GPU"
+time=2026-12-23T08:29:18.691Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=0 prompt=767 used=0 remaining=767
+time=2026-12-23T08:30:44.514Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=1016 prompt=685 used=11 remaining=674
+time=2026-12-23T08:31:36.000Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=727 prompt=651 used=100 remaining=551
