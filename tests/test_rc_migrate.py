@@ -94,7 +94,7 @@ class NativeMigrationTests(unittest.TestCase):
         stage.mkdir()
         for name in ("mia_rc_migrate.py", "mia_rc_native.py", "mia_desktop.pyw"):
             (stage / name).write_bytes(b"# fixture")
-        (stage / "MIA-VERSION.txt").write_bytes(b"0.9.7\n")
+        (stage / "MIA-VERSION.txt").write_bytes(b"0.9.8\n")
         (stage / "mia-qwen-manifest.json").write_bytes(manifest)
         requirements = json.loads((Path(__file__).resolve().parents[1] / setup.MANIFEST).read_bytes())
         requirements["windows"]["model"].update(gguf_sha256=setup.GGUF,
@@ -221,6 +221,31 @@ class NativeMigrationTests(unittest.TestCase):
         self.assertIsNone(self.active())
         self.assertFalse(rc.rollback(self.app, home=self.home))
         self.assertEqual(old.read_bytes(), original)
+
+    def test_native_selection_survives_two_upgrades_and_application_rollback(self):
+        paths = self.install()
+        old = rc._selection(self.home, rc.PUBLISHED_096)
+        prior = rc._selection(self.home, rc.PUBLISHED_097)
+        key = paths.binary.parent.parent.name
+        old.write_text(json.dumps(rc._receipt(rc.PUBLISHED_096, key)))
+        self.selection.unlink()
+        previous = self.app / update.CONTROL / "rollback" / "metadata"
+        previous.mkdir(exist_ok=True)
+        manifest = update.load_manifest(self.app)
+        (previous / update.MANIFEST).write_text(json.dumps(dict(manifest, commit=rc.PUBLISHED_097)))
+        self.assertIsNone(self.active())
+        (self.ready.parent / f"ready-{rc.PUBLISHED_096}.json").write_bytes(self.ready.read_bytes())
+        disabled = prior.with_suffix(".test.disabled")
+        disabled.touch()
+        self.assertIsNone(self.active())
+        disabled.unlink()
+        self.assertEqual(self.active(), paths)
+        rc.preserve_rollback_selection(self.app, self.home, paths)
+        self.assertEqual(json.loads(prior.read_bytes()), rc._receipt(rc.PUBLISHED_097, key))
+        self.assertEqual(self.active(), paths)
+        self.assertTrue(rc.rollback(self.app, home=self.home))
+        self.assertIsNone(self.active())
+        self.assertTrue(prior.exists() and old.exists())
 
     def test_deselected_by_application_rollback(self):
         paths = self.install()

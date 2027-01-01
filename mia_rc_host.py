@@ -1,16 +1,19 @@
-"""Controlled 0.9.7 desktop integration. No process, network or profile work on import."""
+"""Controlled 0.9.8 desktop integration. No process, network or profile work on import."""
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 
 
-def model_for(paths):
+def model_for(paths, *, app=None):
     from mia_rc_native import NativeModel
     from mia_rc_migrate import verify
     def check(binary, gguf):
         if binary != paths.binary or gguf != paths.model:
             raise ValueError("The selected engine or model path changed.")
         verify(paths, cancel=model)
+        if app is not None:
+            from mia_rc_migrate import preserve_rollback_selection
+            preserve_rollback_selection(app, Path.home(), paths)
     model = NativeModel(paths.binary, paths.model, verify=check)
     return model
 
@@ -91,7 +94,7 @@ def select(app, managed, *, stage_requested=False):
         if error is not None or paths is None:
             raise RuntimeError("MIA could not complete the installation and model checks. "
                                "The previous selection was preserved. No engine was selected.") from error
-    return model_for(paths) if paths is not None else managed
+    return model_for(paths, app=app) if paths is not None else managed
 
 
 def snapshot(model):
@@ -114,7 +117,7 @@ def snapshot(model):
 
 
 def prepare_review():
-    """The validated 0.9.5 bridge invokes this only in a disposable 0.9.7 home."""
+    """The validated 0.9.5 bridge invokes this only in a disposable 0.9.8 home."""
     from mia_update import desktop_lock, update_lock
     directory = Path(__file__).resolve().parent
     with desktop_lock(), update_lock(directory,"application.lock"):

@@ -24,6 +24,7 @@ from mia_maintenance import backup_database
 from mia_release import installed_version
 from tools.install_managed_ollama import verify_candidate, verify_x64
 
+PUBLISHED_097 = "706f065242d0b6b0df25dc893f1983d2511f331a"
 PUBLISHED_096 = "5855e912cf433bed1b17484b923ec40930bd2cbe"
 BUILD = "b13171"
 ARCHIVE = f"llama-{BUILD}-bin-win-cpu-x64.zip"
@@ -124,8 +125,8 @@ def verify(paths, *, cancel=None):
 def _installation(app, home):
     setup.validate_platform()
     commit, state = setup.installation_status(app, home)
-    if not state or installed_version(app) != "0.9.7":
-        raise ValueError("A prepared MIA 0.9.7 Windows installation is required.")
+    if not state or installed_version(app) != "0.9.8":
+        raise ValueError("A prepared MIA 0.9.8 Windows installation is required.")
     source = update.load_manifest(app)
     required = {"mia_rc_native.py", "mia_rc_migrate.py", "mia_desktop.pyw",
                 "MIA-VERSION.txt", setup.MANIFEST, "mia-qwen-manifest.json"}
@@ -159,21 +160,28 @@ def _receipt(commit, generation):
 
 
 def _prior_selection(app, home, commit):
-    """Reuse only the same installation's opted-in, compatible 0.9.6 generation.
+    """Follow an opted-in application through one or two compatible upgrades.
 
     The update journal identifies the prior app. Its engine selection remains
     untouched for application rollback. A local deselection still wins.
     """
     path = _selection(home, commit)
-    if (installed_version(app) != "0.9.7" or not update.rollback_available(app)
+    if (installed_version(app) != "0.9.8" or not update.rollback_available(app)
             or any(path.parent.glob(path.stem + ".*.disabled"))):
         return None
     previous = update.checked(app, [update.CONTROL, "rollback", "metadata"])
     prior = update.load_manifest(previous)
-    if prior and prior["commit"] == PUBLISHED_096:
-        old = _selection(home, PUBLISHED_096)
-        if old.exists():
-            return _regular(old)
+    if not prior or prior["commit"] not in {PUBLISHED_096, PUBLISHED_097}:
+        return None
+    old = _selection(home, prior["commit"])
+    if old.exists():
+        return _regular(old)
+    # 0.9.7 borrowed the 0.9.6 receipt through its one-level rollback
+    # journal. Updating consumes that journal. Never revive an opt-out.
+    if prior["commit"] == PUBLISHED_097 and not any(old.parent.glob(old.stem + ".*.disabled")):
+        original = _selection(home, PUBLISHED_096)
+        if original.exists() and (home / ".mia/installation" / f"ready-{PUBLISHED_096}.json").is_file():
+            return _regular(original)
     return None
 
 
@@ -189,7 +197,7 @@ def _resolve(app, home):
         path = _prior_selection(app, home, commit)
         if path is None:
             return None
-        selected = PUBLISHED_096
+        selected = path.stem
     with _regular(path).open("rb") as stream:
         payload = stream.read(4097)
     if len(payload) > 4096:
@@ -211,6 +219,28 @@ def active(app, *, home=None):
     if paths is not None:
         verify(paths)
     return paths
+
+
+def preserve_rollback_selection(app, home, paths):
+    """Retain an inherited selection for 0.9.7 after its journal is replaced.
+
+    Called only after the installed source, engine, model and receipt passed
+    verification. Never overwrite the original opt-in or a disabled choice.
+    """
+    current, _ = setup.installation_status(app, home)
+    if not current or _selection(home, current).exists() or not update.rollback_available(app):
+        return
+    previous = update.load_manifest(update.checked(app, [update.CONTROL, "rollback", "metadata"]))
+    if not previous or previous["commit"] != PUBLISHED_097:
+        return
+    with update.update_lock(safe_absolute(home / ".mia" / "installation")):
+        old = _selection(home, PUBLISHED_097)
+        if old.exists() or _prior_selection(app, home, current) != _selection(home, PUBLISHED_096):
+            return
+        if _resolve(app, home) != paths:
+            return
+        generation = paths.binary.parent.parent.name
+        update.write_json(old, _receipt(PUBLISHED_097, generation), old.parent)
 
 
 def for_startup(app):
