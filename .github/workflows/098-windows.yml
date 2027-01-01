@@ -1,0 +1,53 @@
+name: MIA 0.9.8 Windows installed desktop and regression
+on:
+  push:
+    branches: [mia/098-development]
+    paths: ['qa/recovery098/freeze.txt']
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  installed:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/098-development'
+    runs-on: windows-latest
+    timeout-minutes: 55
+    env:
+      MIA_096_WINDOW_LAB: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify isolated installation, native worker, bilingual recall, offline restart, Tk and rollback
+        run: python -I -B qa/rc096/windows.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc-windows
+          path: ${{ runner.temp }}/rc-windows/*.json
+          if-no-files-found: error
+
+  regression:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/098-development'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests
+      - run: node tests/core.test.js
+        if: ${{ !cancelled() }}
+      - run: python evaluate_desktop.py
+        if: ${{ !cancelled() }}

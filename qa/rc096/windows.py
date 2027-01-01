@@ -14,8 +14,9 @@ from time import monotonic, sleep
 
 ROOT = Path(__file__).resolve().parents[2]
 DEVELOPMENT = "refs/heads/mia/097-development"
-PRACTICAL = os.getenv("GITHUB_REF") == DEVELOPMENT
-QUALIFICATION = (DEVELOPMENT, "refs/heads/mia/096-final-qualification", "refs/heads/mia/096-conversation-final-recovery", "refs/heads/mia/096-experience-recovery", "refs/heads/mia/096-overnight-recovery", "refs/heads/mia/096-cognitive-generalization", "refs/heads/mia/096-owner-recovery")
+RECOVERY = "refs/heads/mia/098-development"
+PRACTICAL = os.getenv("GITHUB_REF") in (DEVELOPMENT,RECOVERY)
+QUALIFICATION = (DEVELOPMENT, RECOVERY, "refs/heads/mia/096-final-qualification", "refs/heads/mia/096-conversation-final-recovery", "refs/heads/mia/096-experience-recovery", "refs/heads/mia/096-overnight-recovery", "refs/heads/mia/096-cognitive-generalization", "refs/heads/mia/096-owner-recovery")
 SOAK_REFS = ("refs/heads/mia/096-foundation-rebuild", *QUALIFICATION)
 LAB = os.getenv("GITHUB_REF") in QUALIFICATION and os.getenv("MIA_096_WINDOW_LAB") == "1"
 
@@ -59,6 +60,9 @@ def prepare(work):
                    for path in changed.splitlines()):
             break
         source = prior
+    if os.getenv("GITHUB_REF")==RECOVERY:
+        pin = (ROOT/"qa/recovery098/freeze.txt").read_text().strip()
+        assert source == pin, (source,pin)
     package = build(source, work / "package")
     for key in ("GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"):
         del os.environ[key]
@@ -236,6 +240,7 @@ def exercise(app, phase):
     assert paths is not None
     model = select(app, None)
     assert model and model.native_rc is True
+    started = monotonic()
     worker = desktop.Worker(runtime=model)
     evidence = dict(turns=[])
 
@@ -259,6 +264,7 @@ def exercise(app, phase):
 
     try:
         startup = until(worker, "ready")
+        evidence["worker_ready_s"] = monotonic() - started
         assert startup["runtime"] == "ready" and not startup["ready"]["preferences"]["spoken"]
         if PRACTICAL:
             assert startup["ready"]["preferences"]["language"] == ("en" if phase == "worker" else "auto")
@@ -542,6 +548,10 @@ def main():
             prepare_voice("Dora", progress)
             assert ready("Dora")
             report("lab-voice", dora_verified=True)
+            if os.getenv("GITHUB_REF")==RECOVERY:
+                sys.path.append(str(ROOT/"qa/recovery098"))
+                from windows_pair import compare
+                compare(app, report)
         elif LAB and phase in ("lab-default", "lab-preload"):
             loader = SourceFileLoader("window_lab", str(ROOT / "qa/foundation/window_load.py"))
             lab = module_from_spec(spec_from_loader(loader.name, loader))
