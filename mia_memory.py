@@ -1,0 +1,242 @@
+"""Local memory schema and conservative bilingual fact interpretation."""
+from contextlib import closing
+from dataclasses import dataclass
+from pathlib import Path
+import re
+import sqlite3
+import unicodedata
+
+
+def memory_key(text):
+    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    return " ".join("".join(c for c in decomposed if not unicodedata.combining(c)).split())
+
+
+def general_path(owner_path):
+    return Path(owner_path).parent / "memory" / "general" / "memory.sqlite3"
+
+
+def prepare_profile_storage(owner_path):
+    """Back up the existing local collection before enabling additive metadata."""
+    from mia_maintenance import backup_profiles, stamp
+    from mia_update import update_lock, write_atomic
+
+    owner_path = Path(owner_path)
+    control = owner_path.parent / "memory"
+    control.mkdir(parents=True, exist_ok=True)
+    marker = control / "profile-schema-v1"
+    if marker.is_symlink():
+        raise ValueError("Memory migration marker must be a regular file.")
+    if marker.is_file():
+        return
+    with update_lock(control) as scratch:
+        if marker.is_file():
+            return
+        snapshots = owner_path.parent / "backups" / "memory-migration" / stamp()
+        backup_profiles(owner_path, snapshots)
+        write_atomic(marker, b"profile-schema-v1\n", scratch)
+
+
+@dataclass(frozen=True)
+class Fact:
+    subject: str
+    relation: str
+    value: str
+    actor: str | None = None
+
+
+OWNERS = {"my":"operator", "mi":"operator", "your":"mia", "tu":"mia",
+          "his":"third_party", "her":"third_party", "their":"third_party", "su":"third_party"}
+TOPICS = {"color":"color", "colour":"color", "drink":"drink", "beverage":"drink",
+          "bebida":"drink", "food":"food", "comida":"food", "book":"book", "libro":"book"}
+TOPIC = "|".join(TOPICS)
+PERSON = r"[^\W\d_]+(?:[ -][^\W\d_]+){0,3}"
+OWNERSHIP = "|".join(OWNERS)
+
+
+def person_subject(value):
+    normalized = memory_key(value)
+    return "mia" if normalized == "mia" else "person:" + normalized
+
+
+def preference(text, is_query=False):
+    """Parse only supported personal preference clauses."""
+    text = text.strip(" ¿?¡!.")
+    if is_query:
+        patterns = (
+            rf"(?:what(?:'s| is)|do you know|remind me) (?P<owner>{OWNERSHIP}) favou?rite (?P<topic>{TOPIC})(?: now)?",
+            rf"(?:which|what) (?P<topic>{TOPIC}) do (?P<speaker>I|you) (?:like (?:the )?most|prefer)",
+            rf"(?:cu[aá]l es|qu[eé] sabes de|recu[eé]rdame) (?P<owner>{OWNERSHIP}) (?P<topic>{TOPIC}) favorit[oa]",
+            rf"(?:what(?:'s| is)) (?P<person>{PERSON})['’]s favou?rite (?P<topic>{TOPIC})",
+            rf"(?:cu[aá]l es|qu[eé] sabes de) el (?P<topic>{TOPIC}) favorit[oa] de (?P<person>{PERSON})",
+        )
+    else:
+        patterns = (
+            rf"(?P<owner>{OWNERSHIP}) favou?rite (?P<topic>{TOPIC}) is (?P<value>.+)",
+            rf"(?P<owner>{OWNERSHIP}) (?P<topic>{TOPIC}) favorit[oa] es (?P<value>.+)",
+            rf"(?P<person>{PERSON})['’]s favou?rite (?P<topic>{TOPIC}) is (?P<value>.+)",
+            rf"el (?P<topic>{TOPIC}) favorit[oa] de (?P<person>{PERSON}) es (?P<value>.+)",
+        )
+    for pattern in patterns:
+        match = re.fullmatch(pattern, text, re.I)
+        if not match:
+            continue
+        parts = match.groupdict()
+        if "person" in parts:
+            subject = person_subject(parts["person"])
+        elif "speaker" in parts:
+            subject = "operator" if parts["speaker"].casefold() == "i" else "mia"
+        else:
+            subject = OWNERS[parts["owner"].casefold()]
+        return Fact(subject, "favorite_" + TOPICS[parts["topic"].casefold()], parts.get("value", "").strip())
+    return None
+
+
+def personal_identity_fact(text):
+    """Recognize a narrow identity assertion from the original operator's viewpoint.
+
+    Preserve the supplied value as testimony, never derive a birthday from age.
+    This parser also works on legacy saved text without rewriting the database.
+    """
+    statement=text.strip(" .!¡")
+    match=re.fullmatch(r"(my|your) (?:birthday|birth date|date of birth) is (.+)",statement,re.I)
+    if not match:
+        match=re.fullmatch(r"(mi|tu) (?:cumplea[ñn]os|fecha de nacimiento) es (.+)",statement,re.I)
+    if match:
+        value=match[2].strip()
+        if 1<=len(value)<=80 and not re.search(r"[?;!\r\n]",value):
+            return Fact(OWNERS[match[1].casefold()],"birthday",value)
+    match=re.fullmatch(r"(i|you) (?:was|were) born (?:on )?(.+)",statement,re.I)
+    if match and 1<=len(match[2])<=80 and not re.search(r"[?;!\r\n]",match[2]):
+        return Fact("operator" if match[1].casefold()=="i" else "mia","birthday",match[2].strip())
+    match=re.fullmatch(r"(?:yo )?nac[ií] el (.+)",statement,re.I)
+    if match and 1<=len(match[1])<=80 and not re.search(r"[?;!\r\n]",match[1]):
+        return Fact("operator","birthday",match[1].strip())
+    match=re.fullmatch(rf"(?:my name is|mi nombre es|me llamo) ({PERSON})",statement,re.I)
+    if match:
+        return Fact("operator","personal_name",match[1])
+    match=re.fullmatch(rf"(?:that['’]s not what i named you[.!,: ]+)?i am ({PERSON})\s*,?\s+your creator(?:\s*,?\s*(?:and )?your full name is metacognitive intelligent architecture)?",statement,re.I)
+    if match:
+        return Fact("operator","personal_name",match[1])
+    return None
+
+
+def interpret_fact(text):
+    normalized = memory_key(text).strip(" .!¡")
+    if re.fullmatch(r"(?:i am your (?:creator|developer|programmer)|i (?:created|made|developed|programmed) you|(?:yo )?soy tu (?:creador[a]?|programador[a]?|desarrollador[a]?)|(?:yo )?te (?:cree|programe|desarrolle))", normalized):
+        return Fact("mia", "created_by", "", "speaker")
+    if re.fullmatch(r"(?:the project owner and chatgpt collaborated in your creation|el propietario del proyecto y chatgpt colaboraron en tu creacion)", normalized):
+        return Fact("mia", "created_by", "", "owner_and_chatgpt")
+    match = re.fullmatch(r"(?:you were (?:created|developed|programmed) by|mia was (?:created|developed|programmed) by|fuiste (?:cread[oa]|desarrollad[oa]|programad[oa]) por|mia fue cread[oa] por)\s+(.+)", text.strip(" .!¡"), re.I)
+    if match:
+        # Preserve the spelling of explicitly supplied names.
+        return Fact("mia", "created_by", match[1], "named")
+    # An explicit named creator statement may accompany the canonical name.
+    # Preserve the operator's words and provenance; never treat testimony as verified.
+    match = re.fullmatch(
+        rf"(?:that['’]s not what i named you[.!,: ]+)?i am ({PERSON})\s*,?\s+your creator\s*,?\s*(?:and )?your full name is metacognitive intelligent architecture",
+        text.strip(" .!¡"), re.I)
+    if match:
+        return Fact("mia","created_by",match[1],"named")
+    return personal_identity_fact(text) or preference(text) or Fact("unspecified", "statement", text)
+
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS memory_metadata (
+    memory_id INTEGER PRIMARY KEY,
+    scope TEXT NOT NULL CHECK(scope IN ('profile','general')),
+    source_profile TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    relationship TEXT NOT NULL,
+    value TEXT NOT NULL,
+    actor TEXT,
+    original_statement TEXT NOT NULL,
+    created_at TEXT,
+    modified_at TEXT,
+    provenance TEXT NOT NULL,
+    verification TEXT NOT NULL
+)
+"""
+
+
+class MemoryMetadata:
+    def __init__(self, db, profile_id, scope="profile"):
+        self.db = db
+        self.profile_id = profile_id
+        self.scope = scope
+        with db:
+            db.execute(SCHEMA)
+            rows = db.execute("""
+                SELECT m.id,m.text FROM memories m LEFT JOIN memory_metadata d ON d.memory_id=m.id
+                WHERE d.memory_id IS NULL OR d.original_statement<>m.text
+            """).fetchall()
+            for key, statement in rows:
+                self.save(key, statement, "legacy_profile_record", historic=True)
+            db.execute("DELETE FROM memory_metadata WHERE memory_id NOT IN (SELECT id FROM memories)")
+
+    def save(self, key, statement, provenance="explicit_user_statement", *, historic=False):
+        fact = interpret_fact(statement)
+        self.db.execute("""
+            INSERT INTO memory_metadata VALUES(?,?,?,?,?,?,?,?,
+                CASE WHEN ? THEN NULL ELSE CURRENT_TIMESTAMP END,
+                CASE WHEN ? THEN NULL ELSE CURRENT_TIMESTAMP END,?, 'unverified')
+            ON CONFLICT(memory_id) DO UPDATE SET subject=excluded.subject,
+                relationship=excluded.relationship,value=excluded.value,actor=excluded.actor,
+                original_statement=excluded.original_statement,modified_at=excluded.modified_at,
+                provenance=excluded.provenance,verification=excluded.verification
+            """, (key, self.scope, self.profile_id, fact.subject, fact.relation, fact.value,
+                  fact.actor, statement, historic, historic, provenance))
+
+    def remove(self, key):
+        self.db.execute("DELETE FROM memory_metadata WHERE memory_id=?", (key,))
+
+    def records(self, relationship):
+        return [dict(row) for row in self.db.execute(
+            "SELECT * FROM memory_metadata WHERE relationship=? ORDER BY memory_id DESC", (relationship,))]
+
+
+class GeneralMemory:
+    def __init__(self, path):
+        self.path = Path(path)
+
+    def records(self, relationship):
+        if not self.path.is_file():
+            return []
+        with closing(sqlite3.connect(self.path)) as db:
+            db.row_factory = sqlite3.Row
+            if relationship is None:
+                return [dict(row) for row in db.execute("SELECT * FROM memory_metadata ORDER BY memory_id DESC")]
+            return [dict(row) for row in db.execute(
+                "SELECT * FROM memory_metadata WHERE relationship=? ORDER BY memory_id DESC", (relationship,))]
+
+    def search(self, query, limit=4):
+        from mia_context import rank_records
+
+        rows = [{"text": row["original_statement"], "subject":row["subject"],
+                 "provenance":"owner_authorized_shared"}
+                for row in self.records(None)]
+        return rank_records(query, rows, "text", limit=limit)
+
+    def edit(self, statement, source_profile, *, remove=False):
+        if source_profile != "owner":
+            raise PermissionError("Only the Owner profile can edit shared memory.")
+        if remove and not self.path.is_file():
+            return False
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(self.path)) as db:
+            db.execute("CREATE TABLE IF NOT EXISTS memories(id INTEGER PRIMARY KEY AUTOINCREMENT,text TEXT UNIQUE NOT NULL)")
+            metadata = MemoryMetadata(db, source_profile, "general")
+            with db:
+                if remove:
+                    key = db.execute("SELECT id FROM memories WHERE text=?", (statement,)).fetchone()
+                    if key is None:
+                        return False
+                    db.execute("DELETE FROM memories WHERE id=?", key)
+                    metadata.remove(key[0])
+                else:
+                    if db.execute("SELECT COUNT(*) FROM memories").fetchone()[0] >= 1000:
+                        raise ValueError("Shared memory is full.")
+                    cursor = db.execute("INSERT OR IGNORE INTO memories(text) VALUES(?)", (statement,))
+                    if cursor.rowcount:
+                        metadata.save(cursor.lastrowid, statement, "owner_authorized_shared")
+        return True

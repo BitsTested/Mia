@@ -1,0 +1,5 @@
+# Hardware acceptance follow-up
+
+The owner's offline Ally testing of 0.7.2-dev identified an inconsistent procedural exercise sprite and stray pixels in the upgraded squat and stationary cycling art. The older triceps animation uses a procedural barbell and arm placement; it was still automatically eligible despite the new art pack. These automatic legacy exercises are now quarantined, not claimed as redrawn. Other outfits retain their own walking clips; explicit wardrobe routines remain experimental. The two renderers share state; no automatic outfit substitutions.
+
+Every shipped frame is included in the new cell audit, which exports labeled contact sheets and flags boundary contact. Geometry checks are not a substitute for visual review of anatomy, motion or style. No incomplete exercise returns to autonomous selection until corresponding upgraded frames are reviewed. Brain, offline speech, memory and reliability remain the highest priority. Preserve actual hardware regression reports without publishing private screenshots or personal conversation.

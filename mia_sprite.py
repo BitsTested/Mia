@@ -1,0 +1,388 @@
+"""Tk renderers for MIA's shared character and action state."""
+import random
+import hashlib
+import base64
+from collections import OrderedDict
+from pathlib import Path
+from time import monotonic
+
+from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, GBA_ROWS, frame_source, sheet_path, shipped_outfits
+from mia_atlas_cleanup import clean_atlas
+from mia_character import GBA_INDEX, automatic_activities, approved_arm_data
+from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
+from mia_lipsync import mouth_frame
+from mia_wardrobe import WardrobeCycle
+
+FRAME_MS = 140
+ASSET = Path(__file__).resolve().parent / "assets" / "sprites" / "mia-walk.png.b64"
+
+
+class WalkCycle:
+    def __init__(self, choose=None, activities=DIRECTIONS):
+        self.choose = choose or random.choice
+        self.activities = activities
+        self.direction = "down"
+        self.phase = 0
+        self.active = False
+
+    def start(self):
+        if not self.active:
+            selected = self.choose(self.activities)
+            self.direction = selected if selected in self.activities else self.activities[0]
+            self.phase = 0
+            self.active = True
+        return self.current()
+
+    def current(self):
+        if not self.active:
+            return "down", 0
+        return self.direction, self.phase
+
+    def advance(self):
+        if self.active:
+            self.phase = (self.phase + 1) % CLIPS[self.direction]
+        return self.current()
+
+    def stop(self):
+        self.active = False
+        self.phase = 0
+        return self.current()
+
+
+class CharacterArt:
+    def __init__(self, root):
+        import tkinter
+
+        self.tk = tkinter
+        self.root = root
+        self.bathroom = None
+        self.sheets = OrderedDict()
+        self.frames = OrderedDict()
+        self.gba_available = False
+        self.gba_data = None
+        self.arm_data = approved_arm_data()
+        self.arm_available = self.arm_data is not None
+        try:
+            data = GBA_ASSET.read_bytes()
+            self.gba_available = (hashlib.sha256(data).hexdigest() == GBA_SHA256
+                                  and int.from_bytes(data[16:20], 'big') == WIDTH * COLUMNS
+                                  and int.from_bytes(data[20:24], 'big') == HEIGHT * GBA_ROWS)
+            if self.gba_available:
+                self.gba_data, self.gba_removed = clean_atlas(data, WIDTH, HEIGHT,
+                    list(GBA_INDEX.values()))
+        except (OSError, ValueError):
+            self.gba_available = False
+        # Read each PNG's IHDR before making an outfit available.
+        self.available = []
+        for outfit in shipped_outfits():
+            try:
+                with sheet_path(outfit).open("rb") as source:
+                    header = source.read(24)
+                if (header[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
+                        and int.from_bytes(header[16:20], "big") == WIDTH * COLUMNS
+                        and int.from_bytes(header[20:24], "big") == HEIGHT * ROWS):
+                    self.available.append(outfit)
+            except OSError:
+                continue
+
+    def sheet(self, outfit):
+        if outfit not in self.sheets:
+            if outfit == "gym-arm-approved" and self.arm_data is not None:
+                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(self.arm_data))
+            elif outfit == "gym-gba" and self.gba_data is not None:
+                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(self.gba_data))
+            else:
+                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, file=sheet_path(outfit))
+            if len(self.sheets) > 2:
+                self.sheets.popitem(last=False)
+        else:
+            self.sheets.move_to_end(outfit)
+        return self.sheets[outfit]
+
+    def frame(self, outfit, clip, index, divisor, bathroom=False):
+        key = outfit, clip, index, divisor, bathroom
+        if key not in self.frames:
+            source, position = frame_source(outfit, clip, index, self.gba_available, self.arm_available)
+            x = position % COLUMNS * WIDTH
+            y = position // COLUMNS * HEIGHT
+            sheet = self.sheet(source)
+            image = self.tk.PhotoImage(master=self.root)
+            factor = max(1, -divisor)
+            reduction = max(1, divisor)
+            if bathroom:
+                if self.bathroom is None:
+                    self.bathroom = self.tk.PhotoImage(master=self.root, file=BATHROOM_ASSET)
+                image.tk.call(str(image), "copy", str(self.bathroom),
+                              "-zoom", factor, factor, "-subsample", reduction, reduction)
+            image.tk.call(str(image), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
+                          "-zoom", factor, factor, "-subsample", reduction, reduction,
+                          "-compositingrule", "overlay")
+            self.frames[key] = image
+            if len(self.frames) > 110:
+                self.frames.popitem(last=False)
+        else:
+            self.frames.move_to_end(key)
+        return self.frames[key]
+
+
+class WalkingSprite:
+    def __init__(self, root, label, choose=None):
+        self.root = root
+        self.label = label
+        self.art = CharacterArt(root)
+        self.cycle = WalkCycle(choose, automatic_activities("gym", self.art.gba_available, self.art.arm_available))
+        self.wardrobe = WardrobeCycle(tuple(o for o in self.art.available if o in enabled_outfits()))
+        self.available = "gym" in self.art.available
+        self.timer = None
+        self.divisor = 4
+        self.stage = None
+        self.dressing_frame = None
+        self.dressing_phase = 0
+        self.stage_started = 0.0
+        self.changed = lambda: None
+        self.wardrobe_failed = lambda: None
+        self.image = None
+        if self.available:
+            try:
+                self.render()
+            except self.art.tk.TclError:
+                self.available = False
+
+    def state(self):
+        if self.stage:
+            return self.stage.outfit, self.stage.clip, self.dressing_phase
+        if self.cycle.active:
+            clip, index = self.cycle.current()
+            return self.wardrobe.outfit, clip, index
+        return self.wardrobe.outfit, "idle", 0
+
+    def render(self):
+        if self.available:
+            self.image = self.art.frame(*self.state(), self.divisor, self.in_bathroom())
+            self.label.configure(image=self.image)
+        self.changed()
+
+    def in_bathroom(self):
+        return bool(self.stage and self.wardrobe.shower and self.stage.clip in COVERED_TRANSITIONS)
+
+    def resize(self, height):
+        divisor = 3 if height >= 560 else 4
+        if self.divisor != divisor:
+            self.divisor = divisor
+            self.render()
+
+    def clear_timer(self):
+        if self.timer is not None:
+            self.root.after_cancel(self.timer)
+            self.timer = None
+
+    def start(self):
+        if not self.available or self.cycle.active or self.wardrobe.active:
+            return
+        self.cycle.activities = automatic_activities(self.wardrobe.outfit, self.art.gba_available, self.art.arm_available)
+        self.cycle.start()
+        self.render()
+        self.timer = self.root.after(FRAME_MS, self.tick)
+
+    def tick(self):
+        self.cycle.advance()
+        self.render()
+        self.timer = self.root.after(FRAME_MS, self.tick)
+
+    def stop(self):
+        if self.cycle.active:
+            self.clear_timer()
+            self.cycle.stop()
+            self.render()
+
+    def load_outfit(self, outfit):
+        self.cancel_wardrobe()
+        self.wardrobe.load(outfit)
+        self.render()
+
+    def change_outfit(self, request, progress, done):
+        if not WARDROBE_TRANSITIONS_ENABLED or not self.available or self.wardrobe.active:
+            return False
+        self.stop()
+        stage = self.wardrobe.begin(request)
+        if not stage:
+            return False
+        try:
+            self.art.sheet(self.wardrobe.target)
+        except self.art.tk.TclError:
+            self.cancel_wardrobe()
+            return False
+        self.begin_stage(stage, progress, done)
+        return True
+
+    def begin_stage(self, stage, progress, done):
+        self.timer = None
+        self.stage = stage
+        self.dressing_frame = stage.clip if stage else None
+        if stage is None:
+            # Keep the previous outfit active until the worker commits the final one.
+            done(self.wardrobe.target)
+            return
+        progress(stage.label)
+        self.stage_started = monotonic()
+        self.animate_stage(0, progress, done)
+
+    def animate_stage(self, index, progress, done):
+        self.timer = None
+        if self.stage is None:
+            return
+        self.dressing_phase = index
+        try:
+            self.render()
+        except (OSError, ValueError, KeyError, self.art.tk.TclError):
+            try:
+                self.cancel_wardrobe()
+            except (OSError, ValueError, KeyError, self.art.tk.TclError):
+                self.available = False
+                self.label.configure(image="")
+            self.wardrobe_failed()
+            return
+        length = CLIPS[self.stage.clip]
+        if index + 1 == length:
+            callback = lambda: self.begin_stage(self.wardrobe.advance(), progress, done)
+        else:
+            callback = lambda: self.animate_stage(index + 1, progress, done)
+        # Rendering time counts toward the frame interval rather than adding
+        # an additional full interval on slow Windows displays. Never skip a frame.
+        deadline = self.stage_started + self.stage.duration * (index + 1) / length / 1000
+        self.timer = self.root.after(max(32, round((deadline - monotonic()) * 1000)), callback)
+
+    def commit_wardrobe(self, outfit):
+        self.wardrobe.commit(outfit)
+        self.stage = None
+        self.dressing_frame = None
+        self.render()
+
+    def cancel_wardrobe(self):
+        if self.wardrobe.active:
+            self.clear_timer()
+            self.wardrobe.cancel()
+        self.stage = None
+        self.dressing_frame = None
+        self.render()
+
+
+class SpeakingPortrait:
+    """Full-body renderer with a shared outfit and audio-driven mouth poses."""
+    def __init__(self, root, label, avatar):
+        self.root = root
+        self.label = label
+        self.avatar = avatar
+        self.available = avatar.available
+        self.active = False
+        self.visible = False
+        self.index = 0
+        self.pose = 0
+        self.divisor = 2
+        self.timer = None
+        self.idle_timer = None
+        self.image = None
+        self.mouth_frame = mouth_frame
+
+    def render(self):
+        if not self.available:
+            return
+        if not self.visible and not self.active and not self.avatar.stage:
+            self.label.grid_remove()
+            return
+        if not self.label.winfo_manager():
+            self.label.grid(row=0, column=2, sticky="s", padx=(6,0), pady=(0,4))
+        outfit, clip, index = self.avatar.state()
+        if not self.avatar.stage and not self.avatar.cycle.active:
+            clip = f"talk{self.index}" if self.active else "idle"
+            index = self.pose
+        if not self.avatar.available:
+            self.label.grid_remove()
+            return
+        image = self.avatar.art.frame(outfit, clip, index, self.divisor, self.avatar.in_bathroom())
+        if image is not self.image:
+            self.image = image
+            self.label.configure(image=self.image)
+
+    def resize(self, height, width=0):
+        # Integer enlargement keeps crisp pixels and fits the entire figure.
+        divisor = -2 if height >= HEIGHT * 2 + 12 and width >= 760 else 1 if height >= HEIGHT + 8 else 2 if height >= HEIGHT // 2 + 8 else 3
+        if self.divisor != divisor:
+            self.divisor = divisor
+            self.render()
+
+    def animate_idle(self):
+        self.idle_timer = None
+        if self.visible or self.active:
+            if not self.avatar.stage and not self.avatar.cycle.active:
+                self.pose = (self.pose + 1) % 4
+                self.render()
+            self.idle_timer = self.root.after(420, self.animate_idle)
+
+    def show_idle(self, visible):
+        self.visible = visible
+        if visible and self.idle_timer is None:
+            self.animate_idle()
+        elif not visible and self.idle_timer is not None:
+            self.root.after_cancel(self.idle_timer)
+            self.idle_timer = None
+        self.render()
+
+    def start(self):
+        if self.available:
+            self.active = True
+            self.index = 0
+            self.render()
+
+    def event(self,event):
+        if not self.active:
+            return
+        if self.timer is not None:
+            self.root.after_cancel(self.timer)
+            self.timer=None
+        if "wave_visemes" in event:
+            self.wave_start = monotonic()
+            self.wave_cues = iter(event["wave_visemes"])
+            self.next_wave_cue()
+            return
+        self.index=self.mouth_frame(event["id"])
+        self.render()
+        # Return to rest during silence or missing event gaps. The next real
+        # viseme supersedes this timer rather than starting a fake loop.
+        self.timer=self.root.after(max(30,min(30000,event["duration_ms"])),self.rest)
+
+    def next_wave_cue(self):
+        self.timer = None
+        for position, viseme in self.wave_cues:
+            delay = round(position - (monotonic() - self.wave_start) * 1000)
+            if delay > 0:
+                self.render()
+                self.timer = self.root.after(delay, self.apply_wave_cue, viseme)
+                return
+            self.index = self.mouth_frame(viseme)
+        self.render()
+
+    def apply_wave_cue(self, viseme):
+        self.index = self.mouth_frame(viseme)
+        self.render()
+        self.next_wave_cue()
+
+    def rest(self):
+        self.timer=None
+        self.index=0
+        self.render()
+
+
+    def stop(self):
+        if self.timer is not None:
+            self.root.after_cancel(self.timer)
+            self.timer = None
+        self.active = False
+        self.index = 0
+        self.render()
+
+    def cancel_timers(self):
+        for timer in (self.timer, self.idle_timer):
+            if timer is not None:
+                self.root.after_cancel(timer)
+        self.timer = self.idle_timer = None

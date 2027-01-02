@@ -1,0 +1,315 @@
+"""Cold-start readiness for the already installed local Ollama model.
+Never pulls a model, uses an external endpoint, or terminates a pre-existing server.
+"""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+from urllib.request import Request, build_opener, ProxyHandler
+from mia_mind import DEFAULT_MODEL, NoRedirect
+
+def local_models():
+    opener=build_opener(ProxyHandler({}),NoRedirect())
+    req=Request("http://127.0.0.1:11434/api/tags")
+    with opener.open(req,timeout=2) as response:
+        raw=response.read(1024*1024+1)
+    if len(raw)>1024*1024:
+        raise ValueError("Local model list too large.")
+    payload=json.loads(raw)
+    if not isinstance(payload,dict) or not isinstance(payload.get("models"),list):
+        raise ValueError("Invalid local model inventory.")
+    return {item["name"] for item in payload["models"] if isinstance(item,dict) and isinstance(item.get("name"),str)}
+
+# Experimental presets retain the full context for ordinary conversation.
+# The compact candidate is benchmark-only until recall quality is validated.
+PERFORMANCE_PRESETS = {
+    "automatic": {"num_ctx":8192},
+    "cpu-4": {"num_ctx":8192,"num_gpu":0,"num_thread":4},
+    "cpu-8": {"num_ctx":8192,"num_gpu":0,"num_thread":8},
+    "hybrid-16": {"num_ctx":8192,"num_gpu":16,"num_thread":4},
+}
+BENCHMARK_PRESETS = {**PERFORMANCE_PRESETS, "compact-auto":{"num_ctx":4096}}
+
+def _local_json(endpoint):
+    if endpoint not in ("ps","version"):
+        raise ValueError("Unsupported diagnostic endpoint")
+    opener=build_opener(ProxyHandler({}),NoRedirect())
+    with opener.open(Request("http://127.0.0.1:11434/api/"+endpoint),timeout=2) as response:
+        raw=response.read(1024*1024+1)
+    if len(raw)>1024*1024:
+        raise ValueError("Local diagnostic response too large")
+    payload=json.loads(raw)
+    if not isinstance(payload,dict):
+        raise ValueError("Invalid local diagnostic response")
+    return payload
+
+def model_allocation(model, payload):
+    """Ollama's reported memory placement, not a measured GPU utilization rate."""
+    rows=payload.get("models")
+    if not isinstance(rows,list):
+        return {"placement":"unknown"}
+    for row in rows:
+        if not isinstance(row,dict) or model not in (row.get("name"),row.get("model")):
+            continue
+        size,gpu=row.get("size"),row.get("size_vram")
+        result={"placement":"unknown"}
+        if type(size) is int and type(gpu) is int and 0<=gpu<=size and size>0:
+            result.update(model_bytes=size,gpu_bytes=gpu,
+                          gpu_memory_percent=round(100*gpu/size,1),
+                          placement="cpu" if gpu==0 else "gpu" if gpu==size else "hybrid")
+        for key in ("digest","context_length"):
+            value=row.get(key)
+            if (key=="digest" and isinstance(value,str) and len(value)<=128) or (key=="context_length" and type(value) is int and value>0):
+                result[key]=value
+        return result
+    return {"placement":"not_loaded"}
+
+def observed_allocation(model=DEFAULT_MODEL):
+    try:
+        return model_allocation(model,_local_json("ps"))
+    except (OSError,ValueError,TypeError,KeyError):
+        return {"placement":"unknown"}
+
+def performance_snapshot(model=DEFAULT_MODEL):
+    from mia_awareness import device_status
+    status=device_status()
+    try:
+        version=_local_json("version").get("version")
+        if not isinstance(version,str):
+            version=None
+    except (OSError,ValueError,TypeError):
+        version=None
+    return {"ollama_version":version,"allocation":observed_allocation(model),
+            "available_ram_bytes":status.get("available_ram_bytes"),
+            "os_visible_ram_bytes":status.get("ram_bytes"),
+            "external_power":status.get("external_power"),
+            "logical_cpus":os.cpu_count(),
+            "backend":"unknown; allocation alone cannot identify Vulkan versus ROCm"}
+
+def quick_performance_benchmark(progress,model=DEFAULT_MODEL):
+    """Explicit local synthetic A/B probe. No user memories, no model downloads.
+    Requests may reload the existing model; never change its stored settings.
+    """
+    from mia_mind import LocalModel
+    from statistics import median
+    probes=(("en","Reply with the exact code ONLY: violet-731.","violet-731"),
+            ("es","Responde solo con el código exacto: azul-482.","azul-482"),
+            ("en","Reply with the exact code ONLY: orange-629.","orange-629"))
+    results=[]
+    for name,options in BENCHMARK_PRESETS.items():
+        adapter=LocalModel(model,context_size=options["num_ctx"],
+                           cpu_threads=options.get("num_thread"),
+                           gpu_layers=options.get("num_gpu"))
+        rows=[]
+        for index,(language,prompt,expected) in enumerate(probes):
+            progress(f"Benchmark: {name} ({index+1}/{len(probes)})")
+            before=performance_snapshot(model)
+            try:
+                answer=adapter.answer(prompt,{"language":language})
+                metrics=dict(adapter.last_metrics)
+                quality=answer.strip().casefold().rstrip(".")==expected
+                row={"quality_pass":quality,"metrics":metrics}
+            except (OSError,ValueError,KeyError,TypeError):
+                row={"quality_pass":False,"error":"Local inference failed; remaining trials skipped."}
+            row.update(before=before,after=performance_snapshot(model))
+            rows.append(row)
+            if "error" in row:
+                break
+        warm=[r["metrics"]["wall_seconds"] for r in rows[1:] if r.get("quality_pass") and "wall_seconds" in r.get("metrics",{})]
+        results.append({"preset":name,"requested":dict(options),"trials":rows,
+                        "all_quality_pass":len(rows)==len(probes) and all(r["quality_pass"] for r in rows),
+                        "subsequent_median_seconds":round(median(warm),3) if warm else None})
+    return {"model":model,"results":results,"note":"Synthetic short replies only. First trial may load model; subsequent trials may reload. Review full recall, language and desktop gates before adopting a preset. GPU allocation is not proof of Vulkan. No default changed."}
+
+def managed_ollama():
+    """Stable per-user location reserved for a verified runtime package.
+    Source updates must not contain or overwrite these binary assets.
+    """
+    root=Path.home()/".mia"/"runtime"/"ollama"
+    executable=root/("ollama.exe" if sys.platform=="win32" else "ollama")
+    if executable.is_file() and (sys.platform=="win32" or os.access(executable,os.X_OK)):
+        return str(executable)
+    return None
+
+def locate_ollama():
+    managed=managed_ollama()
+    if managed:
+        return managed
+    found=shutil.which("ollama")
+    if found:
+        return found
+    if sys.platform=="win32":
+        candidates=[]
+        local=os.environ.get("LOCALAPPDATA")
+        if local:
+            candidates.append(Path(local)/"Programs"/"Ollama"/"ollama.exe")
+        for key in ("ProgramFiles","ProgramFiles(x86)"):
+            directory=os.environ.get(key)
+            if directory:
+                candidates.append(Path(directory)/"Ollama"/"ollama.exe")
+        for candidate in candidates:
+            if candidate.is_file():
+                return str(candidate)
+    return None
+
+def performance_enabled():
+    return os.environ.get("MIA_PERFORMANCE","").strip()=="1"
+
+
+def performance_model_options():
+    """Opt-in launch settings, not a promise of GPU availability."""
+    options={}
+    for key,name,lower,upper in (("MIA_GPU_LAYERS","gpu_layers",0,256),
+                                  ("MIA_CPU_THREADS","cpu_threads",1,64)):
+        value=os.environ.get(key,"").strip()
+        if value:
+            try:
+                number=int(value)
+            except ValueError:
+                continue
+            if lower<=number<=upper:
+                options[name]=number
+    return options
+
+
+def boost_process():
+    """Temporarily raise only this Windows application's priority, never realtime."""
+    if sys.platform!="win32" or not performance_enabled():
+        return None
+    try:
+        import ctypes
+        kernel=ctypes.windll.kernel32
+        kernel.GetCurrentProcess.restype=ctypes.c_void_p
+        handle=kernel.GetCurrentProcess()
+        kernel.GetPriorityClass.argtypes=[ctypes.c_void_p]
+        kernel.SetPriorityClass.argtypes=[ctypes.c_void_p,ctypes.c_ulong]
+        previous=kernel.GetPriorityClass(handle)
+        if previous not in (0x20,0x40,0x4000):
+            return None
+        if not kernel.SetPriorityClass(handle,0x8000):
+            return None
+        return kernel,handle,previous
+    except (AttributeError,OSError):
+        return None
+
+
+def restore_process(token):
+    if token is not None:
+        kernel,handle,previous=token
+        try:
+            kernel.SetPriorityClass(handle,previous)
+        except (AttributeError,OSError):
+            pass
+
+
+class LocalRuntime:
+    def __init__(self):
+        self.owned=None
+        self.status="unchecked"
+        self.detail="Not checked yet."
+        self.vulkan_override=None
+        self.launched_vulkan=None
+
+    def _report(self,status,detail):
+        self.status=status
+        self.detail=detail
+        return status
+
+    def _inventory_result(self,models):
+        if DEFAULT_MODEL in models:
+            return self._report("ready","Local service reachable; required model installed. Inference not yet tested.")
+        return self._report("missing_model","Local service reachable; required Qwen model missing.")
+
+    def prepare(self,progress):
+        try:
+            models=local_models()
+            return self._inventory_result(models)
+        except (OSError,ValueError,KeyError,TypeError):
+            pass
+        if self.owned is not None and self.owned.poll() is None:
+            return self.wait_ready(progress)
+        self.owned=None
+        executable=locate_ollama()
+        if not executable:
+            return self._report("unavailable","Ollama executable not found. Check its installation.")
+        progress("Starting local AI engine...")
+        try:
+            env=dict(os.environ,OLLAMA_HOST="127.0.0.1:11434")
+            # Retain the existing model cache; no download or copy at startup.
+            # The engine executable may be managed by MIA or already installed.
+            flags=getattr(subprocess,"CREATE_NO_WINDOW",0)
+            if performance_enabled():
+                # Limit memory contention. Only affects a server MIA starts.
+                env.update(OLLAMA_NUM_PARALLEL="1",OLLAMA_MAX_LOADED_MODELS="1")
+                if os.environ.get("MIA_VULKAN","")=="1":
+                    env["OLLAMA_VULKAN"]="1"
+                if sys.platform=="win32":
+                    flags |= getattr(subprocess,"ABOVE_NORMAL_PRIORITY_CLASS",0x8000)
+            if self.vulkan_override is not None:
+                env["OLLAMA_VULKAN"]="1" if self.vulkan_override else "0"
+                env.update(OLLAMA_NUM_PARALLEL="1",OLLAMA_MAX_LOADED_MODELS="1")
+            self.launched_vulkan=env.get("OLLAMA_VULKAN")
+            self.owned=subprocess.Popen([executable,"serve"],
+                env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                creationflags=flags)
+        except OSError:
+            # A login-started service might have become available meanwhile.
+            try:
+                return self._inventory_result(local_models())
+            except (OSError,ValueError,KeyError,TypeError):
+                return self._report("unavailable","Could not start the installed Ollama executable.")
+        return self.wait_ready(progress)
+
+    def wait_ready(self,progress):
+        progress("Checking local AI engine readiness...")
+        deadline=time.monotonic()+30
+        while time.monotonic()<deadline:
+            try:
+                models=local_models()
+                return self._inventory_result(models)
+            except (OSError,ValueError,KeyError,TypeError):
+                # Windows login may start its own Ollama concurrently. A child
+                # exiting on a port conflict does not prove the service is down.
+                time.sleep(.3)
+        # Keep a still-starting owned server alive for the next request; never
+        # kill an external server or discard a live handle on a slow boot.
+        if self.owned is not None and self.owned.poll() is not None:
+            self.owned=None
+        return self._report("unavailable","Local service did not respond within the startup window. Retry is available.")
+
+    def request_vulkan(self,enabled,progress):
+        """Restart only an engine launched by this instance; never stop external Ollama."""
+        if type(enabled) is not bool:
+            raise ValueError("Invalid Vulkan preference")
+        if self.owned is None or self.owned.poll() is not None:
+            try:
+                models=local_models()
+                self._inventory_result(models)
+                return "Existing Ollama service is external to MIA; no restart or backend change performed. Its Vulkan support depends on its installed version and startup configuration."
+            except (OSError,ValueError,KeyError,TypeError):
+                pass
+        previous=self.vulkan_override
+        self.close()
+        self.vulkan_override=enabled
+        state=self.prepare(progress)
+        if state!="ready":
+            self.close()
+            self.vulkan_override=previous
+            state=self.prepare(progress)
+            return "Experimental Vulkan request did not become ready. Previous launch configuration restored; runtime: "+state+". No external service was stopped."
+        if self.owned is None or self.owned.poll() is not None:
+            return "An external Ollama service became available; Vulkan request was not applied to it."
+        return "MIA-owned Ollama restarted with Vulkan "+("requested" if enabled else "disabled")+". Actual model allocation and performance must be measured; backend is not yet verified."
+
+    def close(self):
+        if self.owned is not None and self.owned.poll() is None:
+            self.owned.terminate()
+            try:
+                self.owned.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.owned.kill()
+                self.owned.wait()
+        self.owned=None

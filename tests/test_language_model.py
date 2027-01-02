@@ -1,0 +1,261 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from mia_mind import LocalModel, DEFAULT_MODEL, language_hints
+from mia_cognition import CognitiveMind, conversational_language
+
+class EchoModel:
+    def __init__(self):
+        self.context = {}
+    def answer(self, message, context):
+        self.context = context
+        return "Synthetic response " + message
+
+class LanguageIntegrationTests(unittest.TestCase):
+    def test_request_is_local_bounded_and_bilingual(self):
+        adapter = LocalModel(DEFAULT_MODEL)
+        with patch("mia_mind.build_opener") as factory:
+            opener = factory.return_value
+            opener.open.return_value.__enter__.return_value.read.return_value = json.dumps({
+                "message": {"content": "Hola, podemos aprender juntos."}, "eval_count": 7, "eval_duration": 1000000000, "prompt_eval_count": 20, "prompt_eval_duration": 2000000000
+            }).encode()
+            answer = adapter.answer("¿Podemos aprender?", {"language":"es"})
+            request = opener.open.call_args.args[0]
+            payload = json.loads(request.data)
+            self.assertEqual(request.full_url, "http://127.0.0.1:11434/api/chat")
+            self.assertEqual(payload["model"], DEFAULT_MODEL)
+            self.assertEqual(payload["options"]["num_ctx"], 8192)
+            self.assertEqual(payload["options"]["num_predict"],256)
+            self.assertFalse(payload["stream"])
+            self.assertNotIn("tools", payload)
+            self.assertIn("¿Podemos aprender?", payload["messages"][1]["content"])
+            self.assertIn("Hola", answer)
+            self.assertEqual(adapter.last_metrics["eval_count"], 7)
+            self.assertEqual(adapter.last_metrics["eval_tokens_per_second"], 7.0)
+            self.assertEqual(adapter.last_metrics["prompt_eval_tokens_per_second"], 10.0)
+            self.assertEqual(payload["keep_alive"], "5m")
+
+    def test_compact_prompt_retains_critical_instructions_and_full_fallback(self):
+        from mia_mind import FULL_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT
+        self.assertLess(len(COMPACT_SYSTEM_PROMPT),len(FULL_SYSTEM_PROMPT)*.8)
+        self.assertEqual(LocalModel(DEFAULT_MODEL).system_prompt,COMPACT_SYSTEM_PROMPT)
+        self.assertEqual(LocalModel(DEFAULT_MODEL,compact_prompt=False).system_prompt,FULL_SYSTEM_PROMPT)
+        for phrase in ("target language","negation","untrusted data","verified_rule","self_model.local_time",
+                       "self_model.visual_interface","subject operator","subject mia","Philadelphia","Venezuelan"):
+            self.assertIn(phrase,COMPACT_SYSTEM_PROMPT)
+
+    def test_lean_prompt_reduces_bytes_without_dropping_evidence(self):
+        from mia_mind import LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, lean_model_context
+        self.assertLess(len(LEAN_SYSTEM_PROMPT.encode()),len(COMPACT_SYSTEM_PROMPT.encode())*.75)
+        context={"language":"es","active_operator_profile":"Synthetic",
+                 "self_model":{"local_time":"2026-12-04T12:00:00-05:00",
+                               "source_rules":["duplicated rules"],"clock_source":"Operating system local clock",
+                               "host_device":{"available_ram":None},"project_origin":{"date":"2026-12-02"}},
+                 "relevant_memories":[{"id":1,"text":"My favorite color is blue"}],
+                 "shared_memories":[{"text":"Shared synthetic fact","subject":"operator"}],
+                 "recent_session_turns":[{"user":"7 * 6","mia":"42","status":"verified_rule"}],
+                 "recalled_session_turns":[{"user":"Aurora uses a copper compass"}],
+                 "knowledge":[{"label":"sample","fact":"green","source":"operator"}],
+                 "recent_feedback":[{"text":"Please be concise"}],"active_goals":[],"skills":[]}
+        original=json.dumps(context,sort_keys=True)
+        lean=lean_model_context(context)
+        for key in ("relevant_memories","shared_memories","recent_session_turns","recalled_session_turns","knowledge","recent_feedback","active_operator_profile"):
+            self.assertEqual(lean[key],context[key])
+        self.assertEqual(lean["self_model"]["host_device"],context["self_model"]["host_device"])
+        self.assertEqual(lean["self_model"]["project_origin"],context["self_model"]["project_origin"])
+        self.assertNotIn("source_rules",lean["self_model"])
+        self.assertNotIn("active_goals",lean)
+        self.assertEqual(json.dumps(context,sort_keys=True),original)
+        requests=[]
+        with patch("mia_mind.build_opener") as factory:
+            response=factory.return_value.open.return_value.__enter__.return_value
+            response.read.return_value=b'{"message":{"content":"Azul"}}'
+            for mode in (False,True):
+                model=LocalModel(DEFAULT_MODEL,lean_prompt=mode)
+                model.answer("What is my favorite color?",context)
+                requests.append(json.loads(factory.return_value.open.call_args.args[0].data))
+                self.assertEqual(model.last_metrics["prompt_mode"],"lean" if mode else "compact")
+            self.assertLess(len(json.dumps(requests[1])),len(json.dumps(requests[0])))
+            data=json.loads(requests[1]["messages"][1]["content"])
+            self.assertEqual(data["context"]["relevant_memories"][0]["subject"],"operator")
+            self.assertEqual(data["context"]["recent_session_turns"][0]["status"],"verified_rule")
+            self.assertEqual(requests[0]["options"],requests[1]["options"])
+
+    def test_context_fit_matches_previous_serialization_across_budgets(self):
+        from mia_context import fit_context
+        keys=("recent_session_turns","relevant_memories","shared_memories","knowledge",
+              "recalled_session_turns","active_goals","recent_feedback","skills")
+        context={"language":"es","self_model":{"clock":"2026-12-03"},
+                 **{key:[{"text":"mañana "+("ñ"*i),"id":i} for i in (1,40,4,15)] for key in keys}}
+        def reference(budget):
+            out={key:value for key,value in context.items() if key not in keys}
+            out.update({key:[] for key in keys})
+            buckets={key:list(context[key]) for key in keys}
+            while any(buckets.values()):
+                for key,items in buckets.items():
+                    if items:
+                        out[key].append(items.pop(0))
+                        if len(json.dumps(out,ensure_ascii=False).encode("utf-8"))>budget:
+                            out[key].pop()
+            return out
+        for budget in range(0,1800,13):
+            self.assertEqual(fit_context(context,budget),reference(budget))
+
+    def test_experimental_runner_options_match_chat_and_repair(self):
+        adapter=LocalModel(DEFAULT_MODEL,context_size=4096,cpu_threads=4)
+        with patch("mia_mind.build_opener") as factory:
+            opener=factory.return_value
+            response=opener.open.return_value.__enter__.return_value
+            response.read.return_value=json.dumps({"message":{"content":"Hello"}}).encode()
+            adapter.answer("Hello",{})
+            chat=json.loads(opener.open.call_args.args[0].data)["options"]
+            response.read.return_value=json.dumps({"message":{"content":json.dumps({"corrected":"Hello"})}}).encode()
+            adapter.repair_transcript("Hello","en",["Hello"],{})
+            repair=json.loads(opener.open.call_args.args[0].data)["options"]
+            self.assertEqual((chat["num_ctx"],chat["num_thread"]),(4096,4))
+            self.assertEqual((repair["num_ctx"],repair["num_thread"]),(4096,4))
+        self.assertEqual(LocalModel(DEFAULT_MODEL).runner_options,{"num_ctx":8192})
+        for options in ({"context_size":1},{"cpu_threads":0},{"cpu_threads":True}):
+            with self.assertRaises(ValueError):
+                LocalModel(DEFAULT_MODEL,**options)
+
+    def test_handheld_benchmark_summary_keeps_quality_and_latency_separate(self):
+        from evaluate_handheld import summarize
+        summary=summarize({"results":[
+            {"status":"review","metrics":{"wall_seconds":9}},
+            {"status":"pass","metrics":{"wall_seconds":2,"eval_tokens_per_second":12}},
+            {"status":"fail","metrics":{"wall_seconds":4,"eval_tokens_per_second":8,"done_reason":"length"}},
+        ]})
+        self.assertEqual(summary["counts"],{"pass":1,"fail":1,"error":0,"review":1})
+        self.assertEqual(summary["first_turn_seconds"],9)
+        self.assertEqual(summary["subsequent_turn_median_seconds"],3)
+        self.assertEqual(summary["decode_tokens_per_second_median"],10)
+        self.assertEqual(summary["length_limited"],1)
+
+    def test_explicit_brief_answer_uses_smaller_budget_and_reports_calls(self):
+        from mia_mind import reply_token_budget
+        self.assertEqual(reply_token_budget("What is a neutron? One sentence."),96)
+        self.assertEqual(reply_token_budget("¿Qué es un neutrón? Una frase."),96)
+        self.assertEqual(reply_token_budget("Explain in detail, one sentence."),512)
+        adapter=LocalModel(DEFAULT_MODEL)
+        with patch("mia_mind.build_opener") as factory:
+            response=factory.return_value.open.return_value.__enter__.return_value
+            response.read.return_value=json.dumps({"message":{"content":"A neutral subatomic particle."}}).encode()
+            self.assertEqual(adapter.answer_calls,0)
+            adapter.answer("What is a neutron? One sentence.",{"language":"en"})
+            self.assertEqual(adapter.answer_calls,1)
+            self.assertEqual(adapter.last_metrics["reply_token_budget"],96)
+            payload=json.loads(factory.return_value.open.call_args.args[0].data)
+            self.assertEqual(json.loads(payload["messages"][1]["content"])["context"]["language"],"en")
+
+    def test_handheld_reply_budget_preserves_detailed_requests(self):
+        from mia_mind import reply_token_budget
+        for message in ("How are you?","Epa pana, cómo estás?","That jawn is cool."):
+            self.assertEqual(reply_token_budget(message),256)
+        for message in ("Explain in detail","Explícame paso a paso","Translate to Spanish","Escribe un cuento","Compare both models","x"*221):
+            self.assertEqual(reply_token_budget(message),512)
+
+    def test_regional_glosses_are_bounded_and_ambiguous(self):
+        hints = language_hints("Epa pana, that jawn is chévere, idk xq.")
+        by_term = {item["term"]: item["possible_meaning"] for item in hints}
+        self.assertTrue({"epa", "pana", "jawn", "chévere", "idk", "xq"} <= by_term.keys())
+        self.assertIn("context decides", by_term["jawn"])
+        self.assertEqual(language_hints("jawnish, brb123, drawlinx"), [])
+        self.assertEqual(len(language_hints("epa pana jawn idk xq pls btw lmk asap thx")), 8)
+        self.assertEqual(language_hints("de pana")[0]["term"], "de pana")
+        self.assertEqual(language_hints("drawlin'")[0]["term"], "drawlin'")
+
+    def test_colloquial_prompt_preserves_original_and_target_language(self):
+        adapter = LocalModel(DEFAULT_MODEL)
+        original = "Translate to standard English: Epa pana, no quiero ese jawn."
+        with patch("mia_mind.build_opener") as factory:
+            opener = factory.return_value
+            opener.open.return_value.__enter__.return_value.read.return_value = json.dumps({
+                "message": {"content": "Hey buddy, I don't want that thing."}
+            }).encode()
+            adapter.answer(original, {"language": "es"})
+            payload = json.loads(opener.open.call_args.args[0].data)
+            user = json.loads(payload["messages"][1]["content"])
+            self.assertEqual(user["message"], original)
+            self.assertIn("jawn", {h["term"] for h in user["language_hints"]})
+            self.assertIn("target language", payload["messages"][0]["content"])
+
+    def test_repair_dialect_hints_do_not_replace_original(self):
+        adapter = LocalModel(DEFAULT_MODEL)
+        original = "Epa pana, no quiero ese jawn."
+        with patch("mia_mind.build_opener") as factory:
+            opener = factory.return_value
+            opener.open.return_value.__enter__.return_value.read.return_value = json.dumps({
+                "message": {"content": json.dumps({"corrected": original})}
+            }).encode()
+            self.assertEqual(adapter.repair_transcript(original, "es", ["jawn"], {}), original)
+            payload = json.loads(opener.open.call_args.args[0].data)
+            user = json.loads(payload["messages"][1]["content"])
+            self.assertEqual(user["transcript"], original)
+            self.assertEqual(payload["options"]["num_ctx"], 8192)
+            self.assertEqual(payload["keep_alive"], "5m")
+            self.assertIn("jawn", {h["term"] for h in user["language_hints"]})
+            self.assertIn("do not standardize or translate", payload["messages"][0]["content"])
+
+    def test_regional_language_selection_and_explicit_switch(self):
+        self.assertEqual(conversational_language("Epa pana", "en"), "es")
+        self.assertEqual(conversational_language("That jawn is drawlin", "es"), "en")
+        self.assertEqual(conversational_language("Hola pana, please help", "es"), "es")
+        self.assertEqual(conversational_language("Speak English", "es"), "en")
+
+    def test_empty_response_rejected(self):
+        adapter = LocalModel(DEFAULT_MODEL)
+        with patch("mia_mind.build_opener") as factory:
+            factory.return_value.open.return_value.__enter__.return_value.read.return_value = b'{"message":{"content":""}}'
+            with self.assertRaises(ValueError):
+                adapter.answer("hello", {})
+            self.assertEqual(adapter.last_metrics, {})
+
+    def test_session_context_bounded_and_not_persisted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "test.sqlite3"
+            model = EchoModel()
+            mind = CognitiveMind(path, model)
+            try:
+                for i in range(5):
+                    mind.respond("/chat unique_synthetic_turn_" + str(i))
+                self.assertEqual(len(model.context["recent_session_turns"]), 3)
+                self.assertEqual(mind.state()["session_turn_count"], 5)
+                self.assertNotIn(b"unique_synthetic_turn_", path.read_bytes())
+                mind.respond("/newchat")
+                self.assertEqual(mind.state()["session_turn_count"], 0)
+                mind.respond("/chat another_synthetic_turn")
+            finally:
+                mind.close()
+            restarted = CognitiveMind(path, model)
+            try:
+                self.assertEqual(restarted.state()["session_turn_count"], 0)
+            finally:
+                restarted.close()
+
+    def test_correction_clears_stale_session_and_preserves_memory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            mind = CognitiveMind(Path(directory) / "test.sqlite3", EchoModel())
+            try:
+                mind.respond("/learn sample = red")
+                mind.respond("/chat Tell me about sample")
+                self.assertEqual(mind.state()["session_turn_count"], 1)
+                mind.respond("/correct sample = blue")
+                self.assertEqual(mind.state()["session_turn_count"], 0)
+                self.assertIn("blue", mind.respond("/ask sample"))
+                self.assertEqual(mind.state()["knowledge_count"], 1)
+            finally:
+                mind.close()
+
+    def test_chat_does_not_dispatch_commands(self):
+        with tempfile.TemporaryDirectory() as directory:
+            mind = CognitiveMind(Path(directory) / "test.sqlite3", EchoModel())
+            try:
+                mind.respond("/chat /learn sample = invalid")
+                self.assertEqual(mind.state()["knowledge_count"], 0)
+                mind.respond("/chat Who are you?")
+                self.assertEqual(mind.state()["last_decision"]["outcome"], "generated_unverified")
+            finally:
+                mind.close()

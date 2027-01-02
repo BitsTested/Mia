@@ -1,0 +1,16 @@
+name: MIA cognitive tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  cognitive-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python mind functional tests
+        run: python3 mia_cognition.py --self-test
+      - name: Full Python regression suite
+        run: python3 -m unittest discover -s tests
+      - name: Browser core regression tests
+        run: node tests/core.test.js

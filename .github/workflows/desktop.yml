@@ -1,0 +1,115 @@
+name: MIA desktop smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mia_desktop.pyw'
+      - 'mia_app_icon.py'
+      - 'mia_touch_keyboard.py'
+      - 'mia_desktop_session.py'
+      - 'mia_sprite.py'
+      - 'mia_atlas_cleanup.py'
+      - 'mia_character.py'
+      - 'mia_lipsync.py'
+      - 'mia_release.py'
+      - 'mia_runtime.py'
+      - 'mia_update.py'
+      - 'mia_maintenance.py'
+      - 'mia_update_window.py'
+      - 'mia_profiles.py'
+      - 'mia_memory.py'
+      - 'mia_cognition.py'
+      - 'mia_mind.py'
+      - 'mia_voice.py'
+      - 'mia_neural_voice.py'
+      - 'mia_wardrobe.py'
+      - 'tests/**'
+      - 'MIA-VERSION.txt'
+      - 'assets/sprites/**'
+      - 'tools/build_character_art.py'
+      - 'evaluate_desktop.py'
+      - 'evaluate_animation_cells.py'
+      - 'evaluate_legacy_update.py'
+      - 'evaluate_installed_update.py'
+      - '.github/workflows/desktop.yml'
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install virtual display and Tk
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk python3-pil xvfb xauth imagemagick
+      - name: Audit every animation cell and export review sheets
+        run: /usr/bin/python3 evaluate_animation_cells.py animation-audit
+      - name: Save all animation review sheets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-animation-cell-audit
+          path: animation-audit/
+          if-no-files-found: error
+      - name: Exercise native window
+        env:
+          MIA_TEST_SCREENSHOTS: screenshots
+        run: xvfb-run -a /usr/bin/python3 evaluate_desktop.py
+      - name: Save actual test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-desktop-test-screenshots
+          path: screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+  windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exercise real Windows filesystem and cognition
+        run: python mia_cognition.py --self-test
+      - name: Exercise Windows desktop with synthetic voice and model
+        run: python evaluate_desktop.py
+      - name: Exercise exact currently installed Ally archive, public release discovery and rollback
+        run: python evaluate_installed_update.py
+      - name: Exercise original 0.7.0 archive with verified compatibility bridge
+        run: python evaluate_legacy_update.py
+      - name: Create and verify real desktop shortcut on clean Windows runner
+        run: |
+          python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
+          python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
+      - name: Launch the versioned app through its real Windows shortcut
+        shell: pwsh
+        run: |
+          $shortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Project Mia.lnk'
+          $version = (Get-Content -Raw -LiteralPath 'MIA-VERSION.txt').Trim()
+          $app = Start-Process -FilePath $shortcut -PassThru
+          if (-not $app) { throw "The shortcut did not start a process." }
+          try {
+            $deadline = (Get-Date).AddSeconds(35)
+            do {
+              Start-Sleep -Milliseconds 250
+              $app.Refresh()
+              if ($app.HasExited) { throw "Project Mia exited before showing a window." }
+              if ($app.MainWindowTitle -like "Project Mia *$version") { break }
+            } while ((Get-Date) -lt $deadline)
+            if ($app.MainWindowTitle -notlike "Project Mia *$version") {
+              throw "Expected the versioned Project Mia window. Observed: $($app.MainWindowTitle)"
+            }
+            Write-Output "Shortcut opened $($app.MainWindowTitle)"
+          } finally {
+            if (-not $app.HasExited) {
+              $null = $app.CloseMainWindow()
+              if (-not $app.WaitForExit(10000)) { Stop-Process -Id $app.Id }
+            }
+          }

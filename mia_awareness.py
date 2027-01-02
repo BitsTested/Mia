@@ -1,0 +1,326 @@
+"""Functional metacognition: observable state, evidence and explicit outcome feedback."""
+import json
+import os
+import platform
+import re
+from pathlib import Path
+from datetime import datetime, timezone
+from time import monotonic
+
+# Owner-authored fictional character identity; never a claim of biological embodiment.
+CHARACTER_IDENTITY = {"name":"MIA","full_name":"Metacognitive Intelligent Architecture",
+                      "kind":"fictional illustrated digital companion",
+                      "gender":"woman","age":35,"age_fixed":True,
+                      "heritage":"Venezuelan descent; Latina",
+                      "appearance":"attractive, muscular, athletic illustrated woman",
+                      "personality":"passionate about fitness and strength training",
+                      "activity":"often exercises during prompt processing when supported artwork is available"}
+# Maintainer-authored project history, distinct from personal profile memory.
+PROJECT_ORIGIN = {"date":"2026-12-02","local_time":"03:30","time_zone":"not specified",
+                  "setting":"hospital parking lot","repository":"BitsTested/Mia",
+                  "creators":"project owner and ChatGPT",
+                  "source":"project owner account of project creation",
+                  "kind":"software project origin, not biological birth"}
+DRIVES = ("help the operator", "learn from explicit corrections", "recognize uncertainty")
+BOUNDARIES = ("No proven subjective consciousness", "No independent web access or arbitrary execution",
+              "No autonomous weight training", "No sensing beyond explicitly supplied input")
+
+def host_identity():
+    """Read non-unique local hardware model fields; no network, serials or hostname."""
+    system=platform.system()
+    manufacturer=product=""
+    source="OS and architecture only"
+    if system=="Windows":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,r"HARDWARE\DESCRIPTION\System\BIOS") as key:
+                def field(name):
+                    try:
+                        return str(winreg.QueryValueEx(key,name)[0]).strip()[:120]
+                    except OSError:
+                        return ""
+                manufacturer=field("SystemManufacturer")
+                product=field("SystemProductName")
+            source="Windows firmware registry"
+        except (OSError,ImportError):
+            pass
+    elif system=="Linux":
+        def field(name):
+            try:
+                with (Path("/sys/class/dmi/id")/name).open(encoding="utf-8",errors="replace") as f:
+                    return f.read(120).strip()
+            except OSError:
+                return ""
+        manufacturer=field("sys_vendor")
+        product=field("product_name")
+        if product:
+            source="Linux DMI firmware"
+    host=describe_host(system,manufacturer,product,source,platform.machine(),os.cpu_count())
+    host["os_release"]=platform.release()
+    host["processor"]=None
+    if system=="Windows":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                host["processor"]=str(winreg.QueryValueEx(key,"ProcessorNameString")[0]).strip()[:120]
+        except (OSError,ImportError):
+            pass
+    elif system=="Linux":
+        try:
+            with Path("/etc/os-release").open(encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("PRETTY_NAME="):
+                        host["os_release"]=line.partition("=")[2].strip().strip('"')[:120]
+                        break
+            with Path("/proc/cpuinfo").open(encoding="utf-8",errors="replace") as f:
+                for line in f:
+                    if line.startswith("model name"):
+                        host["processor"]=line.partition(":")[2].strip()[:120]
+                        break
+        except OSError:
+            pass
+    return host
+
+
+def describe_host(system,manufacturer,product,source,machine,cores):
+    """Map verified firmware model identifiers to names; do not guess a SKU."""
+    vendor=manufacturer.casefold()
+    model=product.casefold()
+    label=None
+    if "asus" in vendor or "asustek" in vendor:
+        if re.search(r"(?<![a-z0-9])rc73ya(?![a-z0-9])",model):
+            label="ASUS ROG Xbox Ally (2025, Z2 A)"
+        elif re.search(r"(?<![a-z0-9])rc73xa(?![a-z0-9])",model):
+            label="ASUS ROG Xbox Ally X (2025)"
+        elif "rog xbox ally x" in model:
+            label="ASUS ROG Xbox Ally X"
+        elif "rog xbox ally" in model:
+            label="ASUS ROG Xbox Ally (variant unverified)"
+        elif "rog ally" in model:
+            label="ASUS ROG Ally (variant unverified)"
+    elif "valve" in vendor:
+        if model=="jupiter":
+            label="Valve Steam Deck LCD"
+        elif model=="galileo":
+            label="Valve Steam Deck OLED"
+        elif "steam deck" in model:
+            label="Valve Steam Deck (variant unverified)"
+    # Firmware strings are data, not instructions. Unknown platforms stay generic.
+    if not label and product and re.fullmatch(r"[\w .(),+/-]{1,120}",product):
+        if product.casefold() not in ("default string","system product name","to be filled by o.e.m.","unknown"):
+            label=product
+    return {"device":label or None,"operating_system":system or "unknown",
+            "architecture":machine or "unknown","logical_cpus":cores,
+            "source":source}
+
+
+def device_status():
+    """Fresh local battery and memory readings; unavailable values stay unknown."""
+    status={"battery_percent":None,"external_power":None,"ram_bytes":None,
+            "available_ram_bytes":None}
+    try:
+        if platform.system()=="Windows":
+            import ctypes
+            from ctypes import wintypes
+            class Power(ctypes.Structure):
+                _fields_=[("ac",ctypes.c_ubyte),("flag",ctypes.c_ubyte),
+                          ("percent",ctypes.c_ubyte),("reserved",ctypes.c_ubyte),
+                          ("life",wintypes.DWORD),("full",wintypes.DWORD)]
+            class Memory(ctypes.Structure):
+                _fields_=[("length",wintypes.DWORD),("load",wintypes.DWORD)]+[
+                    (name,ctypes.c_ulonglong) for name in
+                    ("total","available","page_total","page_available","virtual_total","virtual_available","extended")]
+            power=Power()
+            if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(power)):
+                if power.percent<=100 and not (power.flag!=255 and power.flag & 128):
+                    status["battery_percent"]=int(power.percent)
+                if power.ac in (0,1):
+                    status["external_power"]=bool(power.ac)
+            memory=Memory()
+            memory.length=ctypes.sizeof(memory)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(memory)):
+                status.update(ram_bytes=int(memory.total),available_ram_bytes=int(memory.available))
+        elif platform.system()=="Linux":
+            for line in Path("/proc/meminfo").read_text(encoding="ascii").splitlines():
+                key,_,value=line.partition(":")
+                if key in ("MemTotal","MemAvailable"):
+                    status["ram_bytes" if key=="MemTotal" else "available_ram_bytes"]=int(value.split()[0])*1024
+            batteries=[]
+            supplies=[]
+            for path in Path("/sys/class/power_supply").glob("*"):
+                try:
+                    kind=(path/"type").read_text().strip()
+                    if kind=="Battery":
+                        value=int((path/"capacity").read_text().strip())
+                        if 0<=value<=100:
+                            batteries.append(value)
+                    elif kind in ("Mains","USB","USB_C","USB_PD"):
+                        supplies.append((path/"online").read_text().strip()=="1")
+                except (OSError,ValueError):
+                    continue
+            # Multiple batteries require energy weighting; do not invent a percentage.
+            if len(batteries)==1:
+                status["battery_percent"]=batteries[0]
+            if supplies:
+                status["external_power"]=any(supplies)
+    except (OSError,ValueError,AttributeError,ImportError):
+        pass
+    return status
+
+
+class Awareness:
+    def __init__(self, db, configured):
+        self.db = db
+        self.started = monotonic()
+        self.model_status = "configured_unchecked" if configured else "not_configured"
+        self.input_mode = "not_observed"
+        self.voice_ready = False
+        self.visual_interface = {"frontend":"unspecified","avatar_available":False}
+        self.host = None
+        self.render_state = None
+        self.db.execute("CREATE TABLE IF NOT EXISTS host_location (id INTEGER PRIMARY KEY CHECK(id=1), city TEXT NOT NULL, reported_at TEXT NOT NULL)")
+        self.last_answer = None
+        self.db.execute("""CREATE TABLE IF NOT EXISTS answer_feedback(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            route TEXT NOT NULL, verdict TEXT NOT NULL,
+            created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        self.db.commit()
+
+    def configure_desktop_avatar(self, outfits):
+        # Runtime capability, not a memory or a claim of physical embodiment.
+        self.visual_interface={"frontend":"native desktop","avatar_available":bool(outfits),
+                               "representation":"illustrated on-screen character",
+                               "views":["status sprite","full-body conversation avatar"],
+                               "animations":["idle","thinking","speaking"],
+                               "speech_animation":"mouth cues synchronized to supported playback",
+                               "outfit_count":len(outfits),
+                               "limitations":"Graphical representation; no physical body or ability to see the screen."}
+
+    def observe_render_state(self, state):
+        # Immutable metadata captured on the UI thread; never inspect Tk from a worker.
+        from mia_character import CLIPS, OUTFITS
+        if not isinstance(state,dict):
+            self.render_state=None
+            return
+        outfit,clip,index=state.get("outfit"),state.get("clip"),state.get("frame")
+        if outfit not in OUTFITS or clip not in CLIPS or type(index) is not int or not 0<=index<CLIPS[clip]:
+            self.render_state=None
+            return
+        self.render_state={"outfit":outfit,"clip":clip,"frame":index,
+                           "artwork":state.get("artwork") if state.get("artwork") in (outfit,"gym-gba","gym-arm-approved") else outfit,
+                           "source":"desktop renderer snapshot at prompt submission, not pixel vision"}
+
+    def configure_host(self, host):
+        self.host=dict(host)
+
+    def live_device(self):
+        return {**self.host,**device_status()} if self.host else None
+
+    def location(self):
+        row=self.db.execute("SELECT city,reported_at FROM host_location WHERE id=1").fetchone()
+        return {"city":row[0],"reported_at":row[1],"source":"operator-reported, not live GPS"} if row else None
+
+    def set_location(self, city):
+        city=city.strip()
+        if not 1<=len(city)<=100 or not re.fullmatch(r"[\w .,'’()-]+",city) or any(c.isdigit() for c in city):
+            raise ValueError("Enter a city or city and region, not an address or coordinates.")
+        timestamp=datetime.now().astimezone().isoformat(timespec="seconds")
+        with self.db:
+            self.db.execute("INSERT INTO host_location VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET city=excluded.city,reported_at=excluded.reported_at",(city,timestamp))
+        return self.location()
+
+    def clear_location(self):
+        with self.db:
+            self.db.execute("DELETE FROM host_location")
+
+    def observe_input(self, mode):
+        if mode not in ("typed", "confirmed_voice"):
+            raise ValueError("Invalid input mode")
+        self.input_mode = mode
+
+    def observe_answer(self, route, status, evidence=None):
+        # Only categories and counts, never the original text.
+        self.last_answer = {"route":route, "status":status, "evidence":dict(evidence or {})}
+        if route == "neural":
+            self.model_status = "responded" if status == "unverified" else "last_call_failed"
+
+    def rate(self, verdict):
+        if verdict not in ("correct", "incorrect", "uncertain"):
+            return False, "Use /rate correct, /rate incorrect, or /rate uncertain."
+        if self.last_answer is None:
+            return False, "There is no new answer in this session to rate."
+        if self.last_answer.get("rated"):
+            return False, "That answer has already been rated."
+        self.db.execute("INSERT INTO answer_feedback(route,verdict) VALUES(?,?)",
+                        (self.last_answer["route"], verdict))
+        self.db.execute("DELETE FROM answer_feedback WHERE id NOT IN (SELECT id FROM answer_feedback ORDER BY id DESC LIMIT 1000)")
+        self.db.commit()
+        self.last_answer["rated"] = True
+        return True, "Feedback recorded as your assessment, not independent proof."
+
+    def snapshot(self):
+        counts = {row[0]:row[1] for row in self.db.execute(
+            "SELECT verdict,COUNT(*) FROM answer_feedback GROUP BY verdict")}
+        return {
+            "model_status": self.model_status,
+            "input_mode": self.input_mode,
+            "voice_setup_checked": self.voice_ready,
+            "visual_interface": dict(self.visual_interface),
+            "character_identity":dict(CHARACTER_IDENTITY),
+                "project_origin":dict(PROJECT_ORIGIN),
+            "animation_snapshot":dict(self.render_state) if self.render_state else None,
+            "host_device":self.live_device(),
+            "last_reported_location":self.location(),
+            "session_seconds": int(monotonic() - self.started),
+            "drives": list(DRIVES),
+            "boundaries": list(BOUNDARIES),
+            "last_answer": dict(self.last_answer) if self.last_answer else None,
+            "operator_ratings": counts,
+            "awareness_type": "functional runtime observation, not subjective consciousness",
+        }
+
+    def context(self):
+        return {"local_time":datetime.now().astimezone().isoformat(timespec="seconds"),
+                "clock_source":"Operating system local clock",
+                "model_status":self.model_status, "input_mode":self.input_mode,
+                "voice_setup_checked":self.voice_ready, "visual_interface":dict(self.visual_interface),
+                "character_identity":dict(CHARACTER_IDENTITY),
+                "project_origin":dict(PROJECT_ORIGIN),
+                "animation_snapshot":dict(self.render_state) if self.render_state else None,
+                "host_device":self.live_device(), "last_reported_location":self.location(), "drives":list(DRIVES),
+                "boundaries":list(BOUNDARIES),
+                "source_rules":["Saved memories are operator-provided testimony. They can describe the operator, MIA, or another subject; resolve pronouns from the original speaker's perspective.",
+                    "Operator lessons are testimony, not independent verification.",
+                    "Prior assistant output is unverified unless explicitly labeled verified_rule.",
+                    "Never infer live microphone, internet, or model status beyond observed runtime facts."]}
+
+def source_summary(context):
+    return {"operator_memories":len(context.get("relevant_memories", [])),
+            "operator_lessons":len(context.get("knowledge", [])),
+            "session_turns":len(context.get("recent_session_turns", [])),
+            "earlier_user_statements":len(context.get("recalled_session_turns", []))}
+
+def report(mind):
+    return {"name":"MIA", "version":mind.state()["version"],
+            "local_time":datetime.now().astimezone().isoformat(timespec="seconds"),
+            "memory_count":mind.state()["memory_count"],
+            "knowledge_count":mind.state().get("knowledge_count",0),
+            "active_goals":mind.state()["active_goals"],
+            **mind.awareness.snapshot()}
+
+def learning_priority(mind):
+    """Recommend a bounded skill check based on recorded misses, not invented desires."""
+    state = mind.state()
+    skills = state.get("skills", [])
+    failed = [s for s in skills if s["attempts"] > s["successes"]]
+    if failed:
+        top = max(failed, key=lambda s:(s["attempts"]-s["successes"], s["name"]))
+        return {"priority":top["name"], "reason":"recorded unsuccessful skill checks",
+                "attempts":top["attempts"], "successes":top["successes"],
+                "next_action":"practice and review; no automatic training"}
+    if state.get("learning_gaps"):
+        gap = state["learning_gaps"][0]
+        return {"priority":gap["category"], "reason":"recorded knowledge gap",
+                "count":gap["count"], "next_action":"ask the operator for teaching or run /study"}
+    return {"priority":"baseline_practice", "reason":"no recorded skill failures or knowledge gaps",
+            "next_action":"run /study"}

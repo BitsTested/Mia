@@ -1,0 +1,35 @@
+name: MIA live speech baseline
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MIA-VERSION.txt'
+      - '.github/workflows/live-voice.yml'
+      - 'evaluate_voice.py'
+      - 'mia_voice.py'
+permissions:
+  contents: read
+jobs:
+  speech:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install speech dependencies and synthetic speech generator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt
+      - name: Download multilingual speech model explicitly
+        run: python mia_voice.py --prepare
+      - name: Verify local model and dependency readiness without downloads
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python mia_voice.py --check --headless
+      - name: Run local transcription on synthetic bilingual audio
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python evaluate_voice.py
